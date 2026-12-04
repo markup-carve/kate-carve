@@ -1,7 +1,7 @@
 # Carve for Kate
 
 Syntax highlighting for the [Carve](https://github.com/markup-carve/carve)
-markup language (`.crv`, `.carve`) in Kate, KWrite, KDevelop and any other
+markup language (`.crv`) in Kate, KWrite, KDevelop and any other
 editor built on [KSyntaxHighlighting](https://invent.kde.org/frameworks/syntax-highlighting).
 It reads Carve 0.2.
 

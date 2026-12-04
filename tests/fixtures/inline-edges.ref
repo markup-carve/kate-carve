@@ -1,0 +1,16 @@
+Use and/or here, see https://example.com/a/b and 2*3*4.
+|
+Normal Text
+A path /usr/bin is fine, a *bold* /em/ word.
+|                          |     ||   |
+Normal Text                Strong|Emphasis
+                                 |    |
+                                 Normal Text
+                                      |
+                                      Normal Text
+Unclosed *star here
+|
+Normal Text
+next line
+|
+Normal Text

@@ -1,0 +1,467 @@
+---
+|
+Frontmatter Marker
+title: Carve 0.2 samples
+|    | |
+Attribute
+     | |
+     Error
+       |
+       Attribute
+author: Mark
+|     | |
+Attribute
+      | |
+      Error
+        |
+        Attribute
+---
+|
+Frontmatter Marker
+
+|
+Normal Text
+= some.crv
+||
+Heading Marker
+ |
+ Heading
+
+|
+Normal Text
+dfdf
+|
+Normal Text
+
+|
+Normal Text
+== Inline formatting
+| |
+Heading Marker
+  |
+  Heading
+
+|
+Normal Text
+A paragraph with /emphasis/, *strong text* and *strong with /emphasis/ inside*.
+|                |         | |            |    |            |         |       |
+Normal Text      Emphasis  Normal Text    Normal Text       Emphasis  Strong  Normal Text
+                             |                 |
+                             Strong            Strong
+
+|
+Normal Text
+Braced forms: {_underline_}, {~strike~}, {=highlight=}, x{^2^} and H{,2,}O.
+|             |            | |         | |            |  |    |     |    |
+Normal Text   Underline    Normal Text Normal Text    Normal Text   Subscript
+                             |           |               |    |          |
+                             Strike      Highlight       Superscript     Normal Text
+                                                              |
+                                                              Normal Text
+
+|
+Normal Text
+Inside words the braces are needed: un{*believ*}able.
+|                                     |         |
+Normal Text                           Strong    Normal Text
+
+|
+Normal Text
+Code `let x = 1;`, math $`e = mc^2` and an escaped \*star*.
+|    |           |      |          |               | |
+Normal Text      Normal Text       Normal Text     Escape
+     |                  |                            |
+     Code               Math                         Normal Text
+
+|
+Normal Text
+== Links and images
+| |
+Heading Marker
+  |
+  Heading
+
+|
+Normal Text
+An inline [link](https://example.com) and a [reference link][guide].
+|         |     |                    |      |               |      |
+Normal Text     URL                  Normal Text            Reference
+          |                                 |                      |
+          Link                              Link                   Normal Text
+
+|
+Normal Text
+[guide]: https://example.com/guide
+|       |
+Reference
+        |
+        URL
+
+|
+Normal Text
+A cross-reference back to </#Inline-formatting>.
+|                         |                    |
+Normal Text               Cross Reference      Normal Text
+
+|
+Normal Text
+![A small logo](logo.png)
+|              |
+Link           URL
+^ Caption under the image
+||
+Caption Marker
+ |
+ Caption
+
+|
+Normal Text
+== Footnotes
+| |
+Heading Marker
+  |
+  Heading
+
+|
+Normal Text
+A claim with a footnote.[^source] And an inline one.^[Written right here.]
+|                       |        |                  |
+Normal Text             Footnote Normal Text        Footnote
+
+|
+Normal Text
+[^source]: The footnote text.
+|         |
+Footnote  Normal Text
+
+|
+Normal Text
+== Lists
+| |
+Heading Marker
+  |
+  Heading
+
+|
+Normal Text
+- First item
+||
+List Marker
+ |
+ Normal Text
+- Second item
+||
+List Marker
+ |
+ Normal Text
+  - Nested item
+|  |
+List Marker
+   |
+   Normal Text
+  - Another nested item
+|  |
+List Marker
+   |
+   Normal Text
+- Third item
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+1. First step
+| |
+List Marker
+  |
+  Normal Text
+2. Second step
+| |
+List Marker
+  |
+  Normal Text
+3. Third step
+| |
+List Marker
+  |
+  Normal Text
+a. Alpha
+| |
+List Marker
+  |
+  Normal Text
+b. Beta
+| |
+List Marker
+  |
+  Normal Text
+
+|
+Normal Text
+- [ ] Open task
+||   |
+List Marker
+ |   |
+ Task|
+     |
+     Normal Text
+- [x] Done task
+||   |
+List Marker
+ |   |
+ Task|
+     |
+     Normal Text
+
+|
+Normal Text
+:: Term
+| |
+Definition Marker
+  |
+  Term
+: Its definition.
+||
+Definition Marker
+ |
+ Normal Text
+:: Another term
+| |
+Definition Marker
+  |
+  Term
+: Another definition.
+||
+Definition Marker
+ |
+ Normal Text
+
+|
+Normal Text
+== Quotes
+| |
+Heading Marker
+  |
+  Heading
+
+|
+Normal Text
+> A quotation
+||
+Quote Marker
+ |
+ Normal Text
+> over two lines.
+||
+Quote Marker
+ |
+ Normal Text
+>
+|
+Quote Marker
+> > A nested quote.
+|  |
+Quote Marker
+   |
+   Normal Text
+
+|
+Normal Text
+== Code
+| |
+Heading Marker
+  |
+  Heading
+
+|
+Normal Text
+```js
+|
+Fence
+const answer = 42
+|    |       |||
+Keyword      Symbol
+     |        ||
+     Normal Text
+              ||
+              Normal Text
+               |
+               Decimal
+console.log(answer)
+|      ||  |
+Built-in Objects
+       ||  |
+       Symbol
+        |  |
+        Object Method (Built-in)
+           |
+           Normal Text
+```
+|
+Fence
+^ A caption for the code
+||
+Caption Marker
+ |
+ Caption
+
+|
+Normal Text
+{table}
+|
+Attribute
+```csv
+|
+Fence
+Name,Qty
+|
+Column 0
+Apples,3
+|
+Column 0
+Pears,5
+|
+Column 0
+```
+|
+Fence
+
+|
+Normal Text
+== Tables
+| |
+Heading Marker
+  |
+  Heading
+
+|
+Normal Text
+|= Name |={>} Qty |={~} Note |
+| |     |    |    |    |     |
+Table Pipe   Table Header    Table Pipe
+  |     |         |    |
+  Table Header    Table Pipe
+        |              |
+        Table Pipe     Table Header
+| Apples | 3 | fresh |
+||       ||  ||      |
+Table Pipe|  Table Pipe
+ |       ||   |      |
+ Normal Text  Normal Text
+         ||          |
+         Table Pipe  Table Pipe
+          |
+          Normal Text
+| Pears | 5 | ripe |
+||      ||  ||     |
+Table Pipe  Table Pipe
+ |      ||   |     |
+ Normal Text Normal Text
+        ||         |
+        Table Pipe Table Pipe
+         |
+         Normal Text
+^ Inventory
+||
+Caption Marker
+ |
+ Caption
+
+|
+Normal Text
+== Divs and admonitions
+| |
+Heading Marker
+  |
+  Heading
+
+|
+Normal Text
+::: note "Remember"
+|  |    |
+Div|    Div Title
+   |
+   Div Name
+An admonition with a title.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: warning
+|  |
+Div|
+   |
+   Div Name
+Careful with this one.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+{.lead}
+|
+Attribute
+A paragraph with a class attribute.
+|
+Normal Text
+
+|
+Normal Text
+[Some text]{#span-id .marked} with an attribute span.
+|          |                 |
+Link       Attribute         Normal Text
+
+|
+Normal Text
+== Line blocks
+| |
+Heading Marker
+  |
+  Heading
+
+|
+Normal Text
+::: |
+|  |
+Div|
+   |
+   Div Name
+Roses are red,
+|
+Normal Text
+  violets are blue.
+|
+Normal Text
+:::
+|
+Div
+%%%
+|
+Comment
+A comment block, not rendered.
+|
+Comment
+%%%
+|
+Comment
+
+|
+Normal Text
+***
+|
+Thematic Break
+
+|
+Normal Text
+The end.
+|
+Normal Text

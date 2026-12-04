@@ -1,0 +1,115 @@
+---
+title: Carve 0.2 samples
+author: Mark
+---
+
+= some.crv
+
+dfdf
+
+== Inline formatting
+
+A paragraph with /emphasis/, *strong text* and *strong with /emphasis/ inside*.
+
+Braced forms: {_underline_}, {~strike~}, {=highlight=}, x{^2^} and H{,2,}O.
+
+Inside words the braces are needed: un{*believ*}able.
+
+Code `let x = 1;`, math $`e = mc^2` and an escaped \*star*.
+
+== Links and images
+
+An inline [link](https://example.com) and a [reference link][guide].
+
+[guide]: https://example.com/guide
+
+A cross-reference back to </#Inline-formatting>.
+
+![A small logo](logo.png)
+^ Caption under the image
+
+== Footnotes
+
+A claim with a footnote.[^source] And an inline one.^[Written right here.]
+
+[^source]: The footnote text.
+
+== Lists
+
+- First item
+- Second item
+  - Nested item
+  - Another nested item
+- Third item
+
+1. First step
+2. Second step
+3. Third step
+a. Alpha
+b. Beta
+
+- [ ] Open task
+- [x] Done task
+
+:: Term
+: Its definition.
+:: Another term
+: Another definition.
+
+== Quotes
+
+> A quotation
+> over two lines.
+>
+> > A nested quote.
+
+== Code
+
+```js
+const answer = 42
+console.log(answer)
+```
+^ A caption for the code
+
+{table}
+```csv
+Name,Qty
+Apples,3
+Pears,5
+```
+
+== Tables
+
+|= Name |={>} Qty |={~} Note |
+| Apples | 3 | fresh |
+| Pears | 5 | ripe |
+^ Inventory
+
+== Divs and admonitions
+
+::: note "Remember"
+An admonition with a title.
+:::
+
+::: warning
+Careful with this one.
+:::
+
+{.lead}
+A paragraph with a class attribute.
+
+[Some text]{#span-id .marked} with an attribute span.
+
+== Line blocks
+
+::: |
+Roses are red,
+  violets are blue.
+:::
+%%%
+A comment block, not rendered.
+%%%
+
+***
+
+The end.

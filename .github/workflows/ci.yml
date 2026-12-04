@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Syntax tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Arch ships current KDE Frameworks; the .ref traces are recorded against them.
+    container: archlinux:latest
+    steps:
+      - name: Install KSyntaxHighlighting
+        run: pacman -Syu --noconfirm --needed syntax-highlighting python libxml2 git curl diffutils
+
+      - uses: actions/checkout@v7
+
+      - name: carve.xml is generated from the current sources
+        run: python3 tools/generate.py --check
+
+      - name: carve.xml validates against KDE's language schema
+        run: |
+          curl -fsSL -o /tmp/language.xsd \
+            https://invent.kde.org/frameworks/syntax-highlighting/-/raw/v6.8.0/data/schema/language.xsd
+          xmllint --noout --schema /tmp/language.xsd carve.xml
+
+      - name: Highlighting tests
+        run: python3 tests/run.py
+
+      - name: The vendored fence-language table matches carve-grammars
+        run: ./tools/check-fence-languages-drift.sh
+        env:
+          CARVE_GRAMMARS_REV: v0.2.0

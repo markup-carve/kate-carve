@@ -31,7 +31,8 @@ def main():
     expected = "Unreleased" if not tags else version
     if sections[0] != expected:
         fail(f"The newest changelog section must be [{expected}].")
-    body = re.split(r"^## \[", text, flags=re.M)[1]
+    section = re.search(r"^## \[[^]]+\][^\n]*\n(.*?)(?=^## \[|\Z)", text, re.M | re.S)
+    body = section.group(1) if section else ""
     if not re.search(r"^\s*-\s+\S", body, re.M):
         fail(f"The [{expected}] changelog section has no entries.")
     exemptions = [line.strip() for line in Path(".changelog-exempt").read_text().splitlines()

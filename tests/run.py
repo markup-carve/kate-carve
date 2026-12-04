@@ -6,6 +6,8 @@ Usage: tests/run.py [--update]
 - Each tests/fixtures/*.crv must highlight exactly as its .ref records
   (format names only, so the color theme does not matter). --update rewrites them.
 - Every fence word that embeds a language must close its fence again.
+- Embedded code, frontmatter and metadata blocks must highlight exactly as the
+  same text does in a file of that language.
 - The highlighter must print nothing to stderr (it warns there on bad contexts).
 """
 import json
@@ -40,6 +42,16 @@ class Highlighter:
         (syntax / "carve.xml").symlink_to(ROOT / "carve.xml")
         self.env = dict(os.environ, XDG_DATA_HOME=self.home)
         self.errors = []
+
+    def html_lines(self, path, syntax):
+        proc = subprocess.run(
+            [self.bin, "-s", syntax, "-f", "html", str(path)],
+            capture_output=True, text=True, encoding="utf-8", env=self.env, check=False,
+        )
+        if proc.returncode != 0 or proc.stderr.strip():
+            self.errors.append(f"{path.name} ({syntax}): exit {proc.returncode}: {proc.stderr.strip()}")
+        body = proc.stdout.split("<pre>\n", 1)[-1].split("</pre>", 1)[0]
+        return body.split("\n")
 
     def trace(self, path):
         proc = subprocess.run(
@@ -88,10 +100,84 @@ def check_fence_closing(hl):
     return failures
 
 
+# A sample per language where a generic line would miss its typical forms.
+SAMPLES = {
+    "javascript": 'const a = { b: "x" }; // c\nfunction f(n) { return n * 2 }',
+    "typescript": 'let a: number = 1; // c\ninterface I { x: string }',
+    "json": '{"a": [1, true, null], "b": "x"}',
+    "yaml": 'title: Carve\ntags: [a, b]\nnested:\n  key: "v" # c',
+    "toml": '[table]\nkey = "v" # c\nn = 1',
+    "html": '<p class="x">t <b>b</b></p>\n<!-- c -->',
+    "xml": '<a x="1"><b/></a>',
+    "css": 'a.b { color: red; } /* c */',
+    "scss": '$x: 1px;\n.a { .b { margin: $x; } }',
+    "php": '$a = ["k" => 1]; // c\nfunction f(int $n): int { return $n; }',
+    "python": 'def f(a: int) -> str:\n    return "x"  # c',
+    "ruby": 'def f(a)\n  "x#{a}" # c\nend',
+    "rust": 'fn main() { let a: u8 = 1; } // c',
+    "go": 'func f(a int) string { return "x" } // c',
+    "shellscript": 'echo "x $HOME" # c\nif [ -f a ]; then ls; fi',
+    "sql": 'SELECT a, b FROM t WHERE c = 1; -- c',
+    "markdown": '# H\n*e* and `code`\n- item',
+    "diff": '--- a\n+++ b\n@@ -1 +1 @@\n-old\n+new',
+    "dockerfile": 'FROM alpine:3\nRUN echo x',
+    "makefile": 'all: dep\n\techo $(X)',
+    "ini": '[s]\nkey = v ; c',
+    "csv": 'a,b\n1,"x,y"',
+}
+GENERIC = 'x = 1 # c\ny = "s"'
+# A fence holds bare code; a file of the language needs its opener first.
+FILE_PREFIX = {"PHP/PHP": "<?php\n"}
+
+
+def syntax_name(context):
+    return context.split("##", 1)[1]
+
+
+def check_embeds(hl):
+    table = json.loads((ROOT / "tools/fence-languages.json").read_text(encoding="utf-8"))
+    contexts = json.loads((ROOT / "tools/kate-contexts.json").read_text(encoding="utf-8"))["contexts"]
+    cases = []
+    seen = set()
+    for row in table["languages"]:
+        ctx = contexts.get(row["language"])
+        if ctx in (None, "self") or row["language"] in seen:
+            continue
+        seen.add(row["language"])
+        sample = SAMPLES.get(row["language"], GENERIC)
+        cases.append((f"fence {row['words'][0]}", f"```{row['words'][0]}\n{sample}\n```\n", syntax_name(ctx), sample))
+    for word, syntax, sample in (("yaml", "YAML", SAMPLES["yaml"]), ("toml", "TOML", SAMPLES["toml"]),
+                                 ("json", "JSON", SAMPLES["json"])):
+        cases.append((f"metadata ---{word}", f"Text.\n\n---{word}\n{sample}\n---\n", syntax, sample))
+    cases.append(("frontmatter", f"---\n{SAMPLES['yaml']}\n---\n", "YAML", SAMPLES["yaml"]))
+
+    failures = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for i, (label, doc, syntax, sample) in enumerate(cases):
+            n = sample.count("\n") + 1
+            embedded = Path(tmp) / f"e{i}.crv"
+            embedded.write_text(doc, encoding="utf-8")
+            alone = Path(tmp) / f"a{i}.txt"
+            prefix = FILE_PREFIX.get(syntax, "")
+            alone.write_text(prefix + sample + "\n", encoding="utf-8")
+            got = hl.html_lines(embedded, "Carve")
+            start = next(j for j, l in enumerate(got) if l and ("```" in l or "---" in l)) + 1
+            if label.startswith("metadata"):
+                start = next(j for j, l in enumerate(got) if "---" in l) + 1
+            skip = prefix.count("\n")
+            if got[start:start + n] != hl.html_lines(alone, syntax)[skip:skip + n]:
+                failures += 1
+                print(f"FAIL {label}: highlights differently than a {syntax} file")
+    if not failures:
+        print(f"ok   {len(cases)} embedded languages highlight as in their own files")
+    return failures
+
+
 def main():
     hl = Highlighter()
     failures = check_fixtures(hl, "--update" in sys.argv[1:])
     failures += check_fence_closing(hl)
+    failures += check_embeds(hl)
     for err in hl.errors:
         print(f"FAIL stderr: {err}")
     failures += len(hl.errors)

@@ -1,0 +1,5 @@
+[a]: https://x.org/p "Title" {.c}
+[b]:  <https://y.org>
+[c]: /u 'T' {.x}
+[d]: /u>a
+[e]: /u v

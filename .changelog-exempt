@@ -1,0 +1,5 @@
+# Paths whose changes do not need a user-facing changelog entry.
+.github/**
+docs/development.md
+.changelog-exempt
+tools/release-check.py

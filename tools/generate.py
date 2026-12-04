@@ -22,9 +22,13 @@ def rule(kind, **kw):
     return f"        <{kind} {attrs}/>"
 
 
+def kate_contexts():
+    return json.loads((ROOT / "tools/kate-contexts.json").read_text(encoding="utf-8"))["contexts"]
+
+
 def fence_languages():
     table = json.loads((ROOT / "tools/fence-languages.json").read_text(encoding="utf-8"))
-    contexts = json.loads((ROOT / "tools/kate-contexts.json").read_text(encoding="utf-8"))["contexts"]
+    contexts = kate_contexts()
     merged = {}
     for row in table["languages"]:
         lang = row["language"]
@@ -48,7 +52,6 @@ BRACED = (
     ("Superscript", "{^", "^}"), ("Subscript", "{,", ",}"),
     ("Emphasis", "{/", "/}"), ("Strong", "{*", "*}"),
 )
-METADATA = (("yaml", "Lvl0Text##YAML"), ("toml", "##TOML"), ("json", "##JSON"))
 INFO_END = r'(?=$|[\s"\[{])'
 FENCE_CLOSE = r"^\s*%1`*\s*$"
 
@@ -96,6 +99,8 @@ STYLES = [
 
 def build():
     langs = fence_languages()
+    contexts = kate_contexts()
+    metadata = tuple((fmt, contexts[fmt]) for fmt in ("yaml", "toml", "json"))
     lines = []
     w = lines.append
 
@@ -117,14 +122,14 @@ def build():
     w('      <context name="Frontmatter" attribute="Frontmatter" lineEndContext="#stay">')
     w(rule("RegExpr", attribute="Frontmatter Marker", context="#pop!Normal",
            String=r"^---\s*$", endRegion="frontmatter"))
-    w(rule("IncludeRules", context="Lvl0Text##YAML", includeAttrib="true"))
+    w(rule("IncludeRules", context=contexts["yaml"], includeAttrib="true"))
     w("      </context>")
 
     w('      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">')
     w(rule("RegExpr", attribute="Comment", context="CommentBlock",
            String=r"^\s*(%{3,}).*$", beginRegion="comment"))
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"^\s*%%(?!%).*$"))
-    for fmt, _ctx in METADATA:
+    for fmt, _ctx in metadata:
         w(rule("RegExpr", attribute="Frontmatter Marker", context=f"Meta_{fmt}",
                String=rf"^---{fmt}\s*$", beginRegion="frontmatter"))
     w(rule("RegExpr", attribute="Fence", context="RawFence",
@@ -164,7 +169,7 @@ def build():
     w(rule("IncludeRules", context="##Comments"))
     w("      </context>")
 
-    for fmt, ctx in METADATA:
+    for fmt, ctx in metadata:
         w(f'      <context name="Meta_{fmt}" attribute="Frontmatter" lineEndContext="#stay">')
         w(rule("RegExpr", attribute="Frontmatter Marker", context="#pop",
                String=r"^---\s*$", endRegion="frontmatter"))
@@ -197,9 +202,14 @@ def build():
     w(rule("RegExpr", attribute="Attribute", context="#stay", String=r"\s*\{[^}]*\}"))
     w("      </context>")
 
-    w('      <context name="RefDefTail" attribute="URL" lineEndContext="#pop">')
-    w(rule("RegExpr", attribute="Link Title", context="#stay", String=r'\s+"[^"]*"'))
-    w(rule("RegExpr", attribute="Attribute", context="#stay", String=r"\s*\{[^}]*\}"))
+    w('      <context name="RefDefTail" attribute="Normal Text" lineEndContext="#pop">')
+    w(rule("DetectSpaces", attribute="Normal Text"))
+    w(rule("RegExpr", attribute="URL", context="#pop!RefDefRest", String=r"[^ \t]+"))
+    w("      </context>")
+    w('      <context name="RefDefRest" attribute="Normal Text" lineEndContext="#pop">')
+    w(rule("DetectSpaces", attribute="Normal Text"))
+    w(rule("RegExpr", attribute="Link Title", context="#stay", String=r""""[^"]*"|'[^']*'"""))
+    w(rule("RegExpr", attribute="Attribute", context="#stay", String=r"\{[^}]*\}"))
     w("      </context>")
     w('      <context name="InlineLine" attribute="Normal Text" lineEndContext="#pop">')
     w(rule("IncludeRules", context="Inline"))

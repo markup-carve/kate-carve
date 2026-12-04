@@ -3,3 +3,6 @@
 docs/development.md
 .changelog-exempt
 tools/release-check.py
+8: release workflow only.
+9: release check only.
+10: changelog upkeep only.

@@ -1,30 +1,43 @@
-[a]: https://x.org/p "Title" {.c}
-|   ||              ||      ||
+{.c}
+|
+Attribute
+[a]: https://x.org/p "Title"
+|   ||              ||
 Reference           Normal Text
-    ||               |      ||
+    ||               |
     Normal Text      Link Title
-     |                      ||
-     URL                    Normal Text
-                             |
-                             Attribute
-[b]:  <https://y.org>
-|   | |
+     |
+     URL
+
+|
+Normal Text
+[b]: <https://y.org>
+|   ||
 Reference
-    | |
+    ||
     Normal Text
-      |
-      URL
-[c]: /u 'T' {.x}
-|   || ||  ||
-Reference  Normal Text
-    || ||   |
+     |
+     URL
+
+|
+Normal Text
+{.x}
+|
+Attribute
+[c]: /u "T"
+|   || ||
+Reference
+    || ||
     Normal Text
-     | ||   |
-     URL|   Attribute
+     | ||
+     URL|
        ||
        Normal Text
         |
         Link Title
+
+|
+Normal Text
 [d]: /u>a
 |   ||
 Reference
@@ -32,6 +45,9 @@ Reference
     Normal Text
      |
      URL
+
+|
+Normal Text
 [e]: /u v
 |   ||
 Reference

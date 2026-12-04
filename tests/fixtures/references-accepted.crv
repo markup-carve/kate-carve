@@ -1,0 +1,4 @@
+%% Accepted spellings that carve fmt rewrites: single-quoted title, attributes on the line.
+
+[a]: https://x.org/p 'Title' {.c}
+[b]:  <https://y.org>

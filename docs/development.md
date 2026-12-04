@@ -21,6 +21,10 @@ CI always runs this against the pinned Carve release.
 After an intended change, `python3 tests/run.py --update` rewrites the `.ref`
 files; review that diff before committing.
 
+`tests/corpus.py <dir>` runs the same comparison over any directory of `.crv`
+files and groups what differs, without failing. The examples in the Carve spec
+are a good corpus.
+
 `tools/check-fence-languages-drift.sh` checks the vendored fence table against
 carve-grammars.
 

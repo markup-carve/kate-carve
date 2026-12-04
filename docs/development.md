@@ -38,8 +38,8 @@ highlighting with the released Carve parser.
 
 Before dispatching a release, review the entries in `CHANGELOG.md` and prepare a
 **draft** GitHub release for the version, targeting `main`, with approved notes.
-The first release uses the current `[Unreleased]` section; later releases need
-a version heading. Keep `.changelog-exempt` limited to files whose changes
+Each release needs its own dated version heading in `CHANGELOG.md`, with nothing
+left under `[Unreleased]`. Keep `.changelog-exempt` limited to files whose changes
 have no user-visible effect. Run `python3 tools/release-check.py 0.2.0` and the
 build and test commands above.
 

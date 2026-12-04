@@ -23,18 +23,18 @@ def main():
     if git("tag", "--list", version):
         fail(f"Tag {version} already exists; tags must never move.")
     text = Path("CHANGELOG.md").read_text(encoding="utf-8")
-    sections = re.findall(r"^## \[([^]]+)\]\s*$", text, re.M)
-    if not sections:
-        fail("CHANGELOG.md has no version section.")
-    # The first release is cut from Unreleased; later releases need their own heading.
     tags = git("tag", "--list")
-    expected = "Unreleased" if not tags else version
-    if sections[0] != expected:
-        fail(f"The newest changelog section must be [{expected}].")
-    section = re.search(r"^## \[[^]]+\][^\n]*\n(.*?)(?=^## \[|\Z)", text, re.M | re.S)
-    body = section.group(1) if section else ""
-    if not re.search(r"^\s*-\s+\S", body, re.M):
-        fail(f"The [{expected}] changelog section has no entries.")
+    section = re.search(
+        r"^## \[(?!Unreleased\])([^]\n]+)\]([^\n]*)\n(.*?)(?=^## \[|\Z)", text, re.M | re.S)
+    if not section or section.group(1) != version:
+        fail(f"The newest version section of CHANGELOG.md must be [{version}].")
+    if not re.fullmatch(r" - \d{4}-\d{2}-\d{2}", section.group(2).rstrip()):
+        fail(f"The [{version}] heading needs a date, for example: ## [{version}] - 2026-12-05")
+    if not re.search(r"^\s*-\s+\S", section.group(3), re.M):
+        fail(f"The [{version}] changelog section has no entries.")
+    unreleased = re.search(r"^## \[Unreleased\][^\n]*\n(.*?)(?=^## \[|\Z)", text, re.M | re.S)
+    if unreleased and re.search(r"^\s*-\s+\S", unreleased.group(1), re.M):
+        fail(f"[Unreleased] still has entries; move them to [{version}].")
     exemptions = [line.strip() for line in Path(".changelog-exempt").read_text().splitlines()
                   if line.strip() and not line.startswith("#")]
     if not tags:
@@ -45,7 +45,7 @@ def main():
     substantive = [p for p in changed if not any(fnmatch.fnmatch(p, pat) for pat in exemptions)]
     if tags and substantive and not git("diff", "--name-only", f"{prior}..HEAD", "--", "CHANGELOG.md"):
         fail("Release files changed since the previous tag, but CHANGELOG.md did not. Add an entry or exempt the non-user-facing paths.")
-    print(f"ok: {version}, [{expected}] changelog, {len(substantive)} release files")
+    print(f"ok: {version}, {len(substantive)} release files")
 
 
 if __name__ == "__main__":

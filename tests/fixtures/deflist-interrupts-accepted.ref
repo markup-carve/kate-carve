@@ -1,0 +1,149 @@
+%% Accepted spellings carve fmt rewrites: blocks right below a description, and
+|
+Comment
+%% lines that hold only spaces.
+|
+Comment
+
+|
+Normal Text
+:: T
+| |
+Definition Marker
+  |
+  Term
+: d
+||
+Definition Marker
+ |
+ Normal Text
+| a | b |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
+
+|
+Normal Text
+:: T
+| |
+Definition Marker
+  |
+  Term
+: d
+||
+Definition Marker
+ |
+ Normal Text
+```js
+|
+Fence
+x
+|
+Normal Text
+```
+|
+Fence
+
+|
+Normal Text
+:: T
+| |
+Definition Marker
+  |
+  Term
+: d
+||
+Definition Marker
+ |
+ Normal Text
+***
+|
+Thematic Break
+
+|
+Normal Text
+:: T
+| |
+Definition Marker
+  |
+  Term
+: d
+||
+Definition Marker
+ |
+ Normal Text
+   
+|
+Normal Text
+= Heading after spaces
+||
+Heading Marker
+ |
+ Heading
+
+|
+Normal Text
+| a | b |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
+   
+|
+Normal Text
++ c | d |
+|
+Normal Text
+
+|
+Normal Text
+:: T
+| |
+Definition Marker
+  |
+  Term
+: d
+||
+Definition Marker
+ |
+ Normal Text
+::: note
+|  |
+Div|
+   |
+   Div Name
+Inside.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+:: T
+| |
+Definition Marker
+  |
+  Term
+: d
+||
+Definition Marker
+ |
+ Normal Text
+- lazy list marker
+|
+Normal Text

@@ -1,0 +1,43 @@
+%% Lazy lines carve fmt rewrites: block openers right below paragraph text
+%% belong to the paragraph, except interrupters and captions of a lone image.
+
+para
+- x
+= H
+> q
+:: T
+{.c}
+[a]: /u
+
+para
+***
+
+para
+| a |
+
+- a
+lazy
+- b
+= lazy heading
+
+![a](b.png)
+^ cap
+
+![a](b.png) more
+^ not a caption
+
+$$`x`
+^ math cap
+
+![x][ref]
+^ ref caption
+
+![ref][]
+^ collapsed caption
+
+[ref]: b.png
+
+![a [b]](u(1).png)
+^ nested caption
+
+中 @user and 😀 @two and é @three

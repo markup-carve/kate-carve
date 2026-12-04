@@ -1,0 +1,25 @@
+%% Accepted spellings carve fmt rewrites: comment-only lines inside paragraphs,
+%% lists, description lists, tables and between an image and its caption.
+
+text
+%% comment
+more
+= still lazy
+
+- a
+%% c
+- b
+
+:: T
+%% c
+: d
+%% c
+lazy
+
+| a | b |
+%% c
++ c | d |
+
+![a](b.png)
+%% c
+^ caption after a comment

@@ -1,0 +1,22 @@
+* * *
+
+- - x
+
+- > q
+
+: lone desc
+
+:: T
+: d1
+  lazy
+: d2
+:: U
+: e
+
+para after
+
+: not a desc
+
+> * * *
+
+> : desc

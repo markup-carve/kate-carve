@@ -1,0 +1,43 @@
+%% Accepted spellings carve fmt rewrites: a brace block before a span mark,
+|
+Comment
+%% and an escaped backtick before a brace block.
+|
+Comment
+
+|
+Normal Text
+| a | b |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
+|{.x}^| c |
+||   |||  |
+Table Pipe|
+ |   |||  |
+ Attribute|
+     |||  |
+     Span Mark
+      ||  |
+      Table Pipe
+       |  |
+       Normal Text
+          |
+          Table Pipe
+
+|
+Normal Text
+Escaped \`{=html} stays text.
+|       | |
+Normal Text
+        | |
+        Escape
+          |
+          Normal Text

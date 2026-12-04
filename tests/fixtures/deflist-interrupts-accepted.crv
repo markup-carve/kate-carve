@@ -1,0 +1,35 @@
+%% Accepted spellings carve fmt rewrites: blocks right below a description, and
+%% lines that hold only spaces.
+
+:: T
+: d
+| a | b |
+
+:: T
+: d
+```js
+x
+```
+
+:: T
+: d
+***
+
+:: T
+: d
+   
+= Heading after spaces
+
+| a | b |
+   
++ c | d |
+
+:: T
+: d
+::: note
+Inside.
+:::
+
+:: T
+: d
+- lazy list marker

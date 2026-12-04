@@ -1,0 +1,132 @@
+%% Accepted spellings carve fmt rewrites: blocks right below a term, a blank
+|
+Comment
+%% line between a term and its description, escaped brackets in labels.
+|
+Comment
+
+|
+Normal Text
+:: T
+| |
+Definition Marker
+  |
+  Term
+= H
+||
+Heading Marker
+ |
+ Heading
+
+|
+Normal Text
+:: T
+| |
+Definition Marker
+  |
+  Term
+- x
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+:: T
+| |
+Definition Marker
+  |
+  Term
+not lazy
+|
+Normal Text
+
+|
+Normal Text
+:: T
+| |
+Definition Marker
+  |
+  Term
+
+|
+Normal Text
+: d
+||
+Definition Marker
+ |
+ Normal Text
+
+|
+Normal Text
+:: A
+| |
+Definition Marker
+  |
+  Term
+:: B
+| |
+Definition Marker
+  |
+  Term
+: d
+||
+Definition Marker
+ |
+ Normal Text
+
+|
+Normal Text
+[hello \[world](u)
+|      | |     |
+Link   Escape  URL
+         |
+         Link
+
+|
+Normal Text
+![a \[b](u)
+|   | | |
+Link| Link
+    |   |
+    Escape
+        |
+        URL
+^ cap
+||
+Caption Marker
+ |
+ Caption
+
+|
+Normal Text
+  :: indented term
+| | |
+Normal Text
+  | |
+  Definition Marker
+    |
+    Term
+  : indented description
+| ||
+Normal Text
+  ||
+  Definition Marker
+   |
+   Normal Text
+
+|
+Normal Text
+![a](b.png)
+|   |
+Link|
+    |
+    URL
+  ^ indented caption
+| ||
+Normal Text
+  ||
+  Caption Marker
+   |
+   Caption

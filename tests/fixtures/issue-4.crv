@@ -1,0 +1,96 @@
+{$who}: World
+
+Hello {$who}, @mark and #tag and :smile: and :ext[x].
+
+Not forms: mail a@b.com, #größe, 10:30:00, a#b and C#.
+
+*[HTML]: HyperText Markup Language
+
+HTML here.
+
+|= Head |={>} Qty |
+| a | b |
++ c | d |
+| e | < |
+| g | h |
+| ^ | i |
+|{.c} x | y |
+
+`<br>`{=html}
+
+== Section after raw HTML
+
+An unclosed {_underline here.
+
+== Section after an unclosed brace
+
+- [_] Not started
+- [/] Partial
+- [!] Important
+- [-] Dropped
+- [>] Moved
+- [?] Question
+
+> - Item in a quote
+
+> > Nested quote
+
+```php
+<?php
+echo "x";
+```
+
+> text # heading
+> hello - item
+
++ a | b |
+
+> | a | b |
+> + c | d |
+
+Text :foo[unclosed [x] and [open ^[note [x] end.
+
+> *[HTML]: /Hyper/ Text
+
+> [a]: https://x.org
+
+>> # Heading
+
+># Heading
+
+> > = Heading
+
+@-foo and #-bar and :fooe9: and :fooé: x
+
+- [ ] Task
+
+> > > deep
+
+{$1foo}: text
+
+@foo.é and #foo.é and @foo.bar and {_a {_b_} c_}
+
+```php
+<?php echo 1; ?>
+<div>Hi</div>
+<?php echo 2;
+```
+
+````php
+<?php echo 1; ?>
+```
+<b>x</b>
+````
+
+= After long php
+
+foo{#id} and Hello {#id} world, {@user} and (#tag).
+
+١. is text, :foo-[x] and :foo_[x] are text, :f_o[x] is an extension.
+
+`x`{} keeps the braces as text, `y`{.c} takes them.
+
+A {_wrapped
+underline_} stays uncolored.
+
+{#tag and {#open are tags, {#id} is not.

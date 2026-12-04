@@ -1,0 +1,124 @@
+. First step
+||
+List Marker
+ |
+ Normal Text
+. Second step
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+2) Two
+| |
+List Marker
+  |
+  Normal Text
+3) Three
+| |
+List Marker
+  |
+  Normal Text
+
+|
+Normal Text
+a. Alpha
+| |
+List Marker
+  |
+  Normal Text
+b. Beta
+| |
+List Marker
+  |
+  Normal Text
+ii. Roman
+|  |
+List Marker
+   |
+   Normal Text
+iii. Roman
+|   |
+List Marker
+    |
+    Normal Text
+
+|
+Normal Text
+B) Upper with paren
+| |
+List Marker
+  |
+  Normal Text
+
+|
+Normal Text
+C.  Upper with dot and two spaces
+| |
+List Marker
+  |
+  Normal Text
+
+|
+Normal Text
+- [ ] Open
+||   |
+List Marker
+ |   |
+ Task|
+     |
+     Normal Text
+- [/] Partial
+||   |
+List Marker
+ |   |
+ Task|
+     |
+     Normal Text
+- [>] Moved
+||   |
+List Marker
+ |   |
+ Task|
+     |
+     Normal Text
+
+|
+Normal Text
+* Star bullet
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+A. Smith is a paragraph.
+|
+Normal Text
+
+|
+Normal Text
+. . . and then silence
+|
+Normal Text
+
+|
+Normal Text
+(1) is no marker.
+|
+Normal Text
+
+|
+Normal Text
+.x is text.
+|
+Normal Text
+
+|
+Normal Text
+civil. is text.
+|
+Normal Text

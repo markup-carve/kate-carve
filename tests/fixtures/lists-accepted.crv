@@ -1,0 +1,14 @@
+%% Accepted spellings carve fmt rewrites: a tab after the required space of a
+%% marker.
+
+- 	space then tab
+
+1. 	space then tab
+
+. 	space then tab
+
+A.  	space then tab
+
+= 	Heading after a tab
+
+- [ ] 	task after a tab

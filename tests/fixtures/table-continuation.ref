@@ -1,0 +1,149 @@
+| a | b |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
++ c | d |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
++ e | f |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
+
+|
+Normal Text
+after
+|
+Normal Text
+
+|
+Normal Text
+> | a | b |
+||||  ||  |
+Quote Marker
+ |||  ||  |
+ Normal Text
+  ||  ||  |
+  Table Pipe
+   |  ||  |
+   Normal Text
+      ||  |
+      Table Pipe
+       |  |
+       Normal Text
+          |
+          Table Pipe
+> + c | d |
+||||  ||  |
+Quote Marker
+ |||  ||  |
+ Normal Text
+  ||  ||  |
+  Table Pipe
+   |  ||  |
+   Normal Text
+      ||  |
+      Table Pipe
+       |  |
+       Normal Text
+          |
+          Table Pipe
+
+|
+Normal Text
++ a | b |
+|
+Normal Text
+
+|
+Normal Text
+| a | b |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
++ c | d |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
+
+|
+Normal Text
+| a | b |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
+
+|
+Normal Text
+> + c | d |
+||
+Quote Marker
+ |
+ Normal Text
+
+|
+Normal Text
+> | a | b |
+||||  ||  |
+Quote Marker
+ |||  ||  |
+ Normal Text
+  ||  ||  |
+  Table Pipe
+   |  ||  |
+   Normal Text
+      ||  |
+      Table Pipe
+       |  |
+       Normal Text
+          |
+          Table Pipe
+
+|
+Normal Text
++ c | d |
+|
+Normal Text

@@ -12,96 +12,188 @@
         <IncludeRules context="##YAML" includeAttrib="true"/>
       </context>
       <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
-        <RegExpr attribute="Comment" context="CommentBlock" String="^\s*(%{3,}).*$" beginRegion="comment"/>
-        <RegExpr attribute="Comment" context="#stay" String="^\s*%%(?!%).*$"/>
-        <RegExpr attribute="Frontmatter Marker" context="Meta_yaml" String="^---yaml\s*$" beginRegion="frontmatter"/>
-        <RegExpr attribute="Frontmatter Marker" context="Meta_toml" String="^---toml\s*$" beginRegion="frontmatter"/>
-        <RegExpr attribute="Frontmatter Marker" context="Meta_json" String="^---json\s*$" beginRegion="frontmatter"/>
-        <RegExpr attribute="Fence" context="RawFence" String="^\s*(`{3,})=[A-Za-z]\w*\s*$" beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_carve" String='^\s*(`{3,})(?:carve|crv)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_javascript" String='^\s*(`{3,})(?:js|javascript|mjs|cjs|node)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_javascriptreact" String='^\s*(`{3,})(?:jsx)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_typescript" String='^\s*(`{3,})(?:ts|typescript|mts|cts)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_typescriptreact" String='^\s*(`{3,})(?:tsx)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_json" String='^\s*(`{3,})(?:json|json5)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_jsonc" String='^\s*(`{3,})(?:jsonc)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_jsonl" String='^\s*(`{3,})(?:jsonl)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_yaml" String='^\s*(`{3,})(?:yaml|yml)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_toml" String='^\s*(`{3,})(?:toml)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_tsv" String='^\s*(`{3,})(?:tsv)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_html" String='^\s*(`{3,})(?:html|htm|xhtml)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_xml" String='^\s*(`{3,})(?:xml|svg|xsd)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_xsl" String='^\s*(`{3,})(?:xsl|xslt)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_css" String='^\s*(`{3,})(?:css)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_scss" String='^\s*(`{3,})(?:scss)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_less" String='^\s*(`{3,})(?:less)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_php" String='^\s*(`{3,})(?:php)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_python" String='^\s*(`{3,})(?:python|py|py3)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_ruby" String='^\s*(`{3,})(?:ruby|rb)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_rust" String='^\s*(`{3,})(?:rust|rs)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_go" String='^\s*(`{3,})(?:go|golang)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_java" String='^\s*(`{3,})(?:java)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_kotlin" String='^\s*(`{3,})(?:kotlin|kt|kts)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_swift" String='^\s*(`{3,})(?:swift)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_dart" String='^\s*(`{3,})(?:dart)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_c" String='^\s*(`{3,})(?:c|h)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_cpp" String='^\s*(`{3,})(?:cpp|c\+\+|cxx|cc|hpp)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_csharp" String='^\s*(`{3,})(?:cs|csharp|c\#)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_fsharp" String='^\s*(`{3,})(?:fsharp|fs|f\#)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_objective-c" String='^\s*(`{3,})(?:objc|objectivec|objective-c)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_objective-cpp" String='^\s*(`{3,})(?:objcpp|objective-cpp)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_shellscript" String='^\s*(`{3,})(?:sh|bash|shell|zsh)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_powershell" String='^\s*(`{3,})(?:powershell|ps1|pwsh)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_bat" String='^\s*(`{3,})(?:bat|batch|cmd|dosbatch)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_dotenv" String='^\s*(`{3,})(?:dotenv|env)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_sql" String='^\s*(`{3,})(?:sql)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_lua" String='^\s*(`{3,})(?:lua)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_perl" String='^\s*(`{3,})(?:perl|pl)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_r" String='^\s*(`{3,})(?:r)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_julia" String='^\s*(`{3,})(?:julia|jl)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_clojure" String='^\s*(`{3,})(?:clojure|clj|cljs|edn)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_coffeescript" String='^\s*(`{3,})(?:coffeescript|coffee)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_groovy" String='^\s*(`{3,})(?:groovy|gradle)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_markdown" String='^\s*(`{3,})(?:markdown|md)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_restructuredtext" String='^\s*(`{3,})(?:rst|restructuredtext)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_latex" String='^\s*(`{3,})(?:latex|tex)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_bibtex" String='^\s*(`{3,})(?:bibtex|bib)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_jade" String='^\s*(`{3,})(?:pug|jade)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_handlebars" String='^\s*(`{3,})(?:handlebars|hbs)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_diff" String='^\s*(`{3,})(?:diff|patch)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_dockerfile" String='^\s*(`{3,})(?:dockerfile|docker)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_makefile" String='^\s*(`{3,})(?:makefile|make)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_ini" String='^\s*(`{3,})(?:ini|cfg)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_twig" String='^\s*(`{3,})(?:twig)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_vue" String='^\s*(`{3,})(?:vue)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_graphql" String='^\s*(`{3,})(?:graphql|gql)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_haskell" String='^\s*(`{3,})(?:haskell|hs)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_scala" String='^\s*(`{3,})(?:scala)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_erlang" String='^\s*(`{3,})(?:erlang|erl)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_ocaml" String='^\s*(`{3,})(?:ocaml)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_lisp" String='^\s*(`{3,})(?:lisp)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_d" String='^\s*(`{3,})(?:d)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_matlab" String='^\s*(`{3,})(?:matlab)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_pascal" String='^\s*(`{3,})(?:pascal)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_tcl" String='^\s*(`{3,})(?:tcl)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_dot" String='^\s*(`{3,})(?:dot|graphviz)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_erb" String='^\s*(`{3,})(?:erb)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="Fence_haml" String='^\s*(`{3,})(?:haml)(?=$|[\s"\[{]).*$' beginRegion="fence"/>
-        <RegExpr attribute="Fence" context="FenceGeneric" String="^\s*(`{3,}).*$" beginRegion="fence"/>
-        <RegExpr attribute="Heading Marker" context="Heading" String="^\s*(#{1,6}|={1,6})(?= +\S)"/>
-        <RegExpr attribute="Thematic Break" context="#stay" String="^\s*\*(?:\s*\*){2,}\s*$"/>
-        <RegExpr attribute="Div" context="DivLine" String="^\s*:{3,}"/>
-        <RegExpr attribute="Attribute" context="#stay" String="^\s*\{[#.a-zA-Z%][^{}]*\}\s*$"/>
-        <RegExpr attribute="Footnote" context="InlineLine" String="^\s*\[\^[^\]\s]+\]:"/>
-        <RegExpr attribute="Reference" context="RefDefTail" String="^\s*\[[^\]]+\]:(?=\s)"/>
-        <RegExpr attribute="Quote Marker" context="#stay" String="^\s*&gt;(?:\s*&gt;)*"/>
-        <RegExpr attribute="Definition Marker" context="Term" String="^\s*::(?=\s)"/>
-        <RegExpr attribute="Definition Marker" context="#stay" String="^\s*:(?=\s)"/>
-        <RegExpr attribute="List Marker" context="AfterListMarker" String="^\s*(?:[-*]|\d{1,9}[.)]|[a-zA-Z][.)]|[ivxlcdmIVXLCDM]+[.)]|\(\w{1,9}\))(?=\s)"/>
-        <RegExpr attribute="Table Pipe" context="TableRow" String="^\s*\|" lookAhead="true"/>
-        <RegExpr attribute="Caption Marker" context="Caption" String="^\s*\^(?=\s)"/>
+        <RegExpr attribute="Comment" context="CommentBlock" String="(%{3,}).*$" firstNonSpace="true" beginRegion="comment"/>
+        <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
+        <RegExpr attribute="Frontmatter Marker" context="Meta_yaml" String="---yaml\s*$" column="0" beginRegion="frontmatter"/>
+        <RegExpr attribute="Frontmatter Marker" context="Meta_toml" String="---toml\s*$" column="0" beginRegion="frontmatter"/>
+        <RegExpr attribute="Frontmatter Marker" context="Meta_json" String="---json\s*$" column="0" beginRegion="frontmatter"/>
+        <RegExpr attribute="Fence" context="RawFence" String="(`{3,})=[A-Za-z]\w*\s*$" firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="FencePhp3" String='`{3}(?!`)(?:php)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="FencePhp4" String='`{4}(?!`)(?:php)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="FencePhp5" String='`{5}(?!`)(?:php)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="FencePhp6" String='`{6}(?!`)(?:php)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="FencePhp7" String='`{7}(?!`)(?:php)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="FencePhp8" String='`{8}(?!`)(?:php)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="FencePhp9" String='`{9}(?!`)(?:php)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_carve" String='(`{3,})(?:carve|crv)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_javascript" String='(`{3,})(?:js|javascript|mjs|cjs|node)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_javascriptreact" String='(`{3,})(?:jsx)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_typescript" String='(`{3,})(?:ts|typescript|mts|cts)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_typescriptreact" String='(`{3,})(?:tsx)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_json" String='(`{3,})(?:json|json5)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_jsonc" String='(`{3,})(?:jsonc)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_jsonl" String='(`{3,})(?:jsonl)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_yaml" String='(`{3,})(?:yaml|yml)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_toml" String='(`{3,})(?:toml)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_tsv" String='(`{3,})(?:tsv)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_html" String='(`{3,})(?:html|htm|xhtml)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_xml" String='(`{3,})(?:xml|svg|xsd)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_xsl" String='(`{3,})(?:xsl|xslt)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_css" String='(`{3,})(?:css)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_scss" String='(`{3,})(?:scss)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_less" String='(`{3,})(?:less)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_php" String='(`{3,})(?:php)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_python" String='(`{3,})(?:python|py|py3)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_ruby" String='(`{3,})(?:ruby|rb)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_rust" String='(`{3,})(?:rust|rs)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_go" String='(`{3,})(?:go|golang)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_java" String='(`{3,})(?:java)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_kotlin" String='(`{3,})(?:kotlin|kt|kts)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_swift" String='(`{3,})(?:swift)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_dart" String='(`{3,})(?:dart)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_c" String='(`{3,})(?:c|h)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_cpp" String='(`{3,})(?:cpp|c\+\+|cxx|cc|hpp)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_csharp" String='(`{3,})(?:cs|csharp|c\#)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_fsharp" String='(`{3,})(?:fsharp|fs|f\#)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_objective-c" String='(`{3,})(?:objc|objectivec|objective-c)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_objective-cpp" String='(`{3,})(?:objcpp|objective-cpp)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_shellscript" String='(`{3,})(?:sh|bash|shell|zsh)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_powershell" String='(`{3,})(?:powershell|ps1|pwsh)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_bat" String='(`{3,})(?:bat|batch|cmd|dosbatch)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_dotenv" String='(`{3,})(?:dotenv|env)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_sql" String='(`{3,})(?:sql)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_lua" String='(`{3,})(?:lua)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_perl" String='(`{3,})(?:perl|pl)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_r" String='(`{3,})(?:r)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_julia" String='(`{3,})(?:julia|jl)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_clojure" String='(`{3,})(?:clojure|clj|cljs|edn)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_coffeescript" String='(`{3,})(?:coffeescript|coffee)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_groovy" String='(`{3,})(?:groovy|gradle)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_markdown" String='(`{3,})(?:markdown|md)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_restructuredtext" String='(`{3,})(?:rst|restructuredtext)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_latex" String='(`{3,})(?:latex|tex)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_bibtex" String='(`{3,})(?:bibtex|bib)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_jade" String='(`{3,})(?:pug|jade)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_handlebars" String='(`{3,})(?:handlebars|hbs)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_diff" String='(`{3,})(?:diff|patch)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_dockerfile" String='(`{3,})(?:dockerfile|docker)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_makefile" String='(`{3,})(?:makefile|make)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_ini" String='(`{3,})(?:ini|cfg)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_twig" String='(`{3,})(?:twig)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_vue" String='(`{3,})(?:vue)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_graphql" String='(`{3,})(?:graphql|gql)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_haskell" String='(`{3,})(?:haskell|hs)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_scala" String='(`{3,})(?:scala)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_erlang" String='(`{3,})(?:erlang|erl)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_ocaml" String='(`{3,})(?:ocaml)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_lisp" String='(`{3,})(?:lisp)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_d" String='(`{3,})(?:d)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_matlab" String='(`{3,})(?:matlab)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_pascal" String='(`{3,})(?:pascal)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_tcl" String='(`{3,})(?:tcl)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_dot" String='(`{3,})(?:dot|graphviz)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_erb" String='(`{3,})(?:erb)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="Fence_haml" String='(`{3,})(?:haml)(?=$|[\s"\[{]).*$' firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="FenceGeneric" String="(`{3,}).*$" firstNonSpace="true" beginRegion="fence"/>
+        <RegExpr attribute="Heading Marker" context="Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)" firstNonSpace="true"/>
+        <RegExpr attribute="Thematic Break" context="#stay" String="\*{3,}[ \t]*$" firstNonSpace="true"/>
+        <RegExpr attribute="Div" context="DivLine" String=":{3,}" firstNonSpace="true"/>
+        <RegExpr attribute="Attribute" context="#stay" String="\{[#.a-zA-Z%][^{}]*\}[ \t]*$" firstNonSpace="true"/>
+        <RegExpr attribute="Footnote" context="InlineLine" String="\[\^[^\]\s]+\]:" firstNonSpace="true"/>
+        <RegExpr attribute="Abbreviation" context="PlainLine" String="\*\[[A-Za-z0-9]+\]:(?= \S)" firstNonSpace="true"/>
+        <RegExpr attribute="Snippet" context="InlineLine" String="\{\$[A-Za-z0-9_-]+\}:(?= )" firstNonSpace="true"/>
+        <RegExpr attribute="Reference" context="RefDefTail" String="\[[^\]]+\]:(?=\s)" firstNonSpace="true"/>
+        <RegExpr attribute="Quote Marker" context="QuoteMarks1" String="&gt;(?= |$)" firstNonSpace="true"/>
+        <RegExpr attribute="Definition Marker" context="DefList" String="::(?= )" firstNonSpace="true" lookAhead="true"/>
+        <RegExpr attribute="List Marker" context="AfterListMarker" String="(?:[-*](?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S))" firstNonSpace="true"/>
+        <RegExpr attribute="Table Pipe" context="TableRow" String="\|" firstNonSpace="true" lookAhead="true"/>
+        <RegExpr attribute="Caption Marker" context="Caption" String="\^(?=\s)" firstNonSpace="true"/>
+        <RegExpr attribute="Normal Text" context="ImageLine" String="(?:!(?&lt;alt&gt;\[(?:[^\[\]\\]|\\.|(?&amp;alt))*\])(?:(?&lt;dst&gt;\((?:[^()\\]|\\.|(?&amp;dst))*\))|\[[^\]]*\])|\$\$(?&lt;ticks&gt;`+)[^`].*?\k&lt;ticks&gt;)(?:\{[^{}]*\})*[ \t]*$" firstNonSpace="true" lookAhead="true"/>
+        <RegExpr attribute="Normal Text" context="Paragraph" String="\S" firstNonSpace="true" lookAhead="true"/>
         <IncludeRules context="Inline"/>
       </context>
+      <context name="QuoteMarks1" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteBody1">
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuoteMarks2" String="&gt;(?= |$)"/>
+      </context>
+      <context name="QuoteBody1" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteInline">
+        <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
+        <RegExpr attribute="Thematic Break" context="#pop!QuoteInline" String="\*{3,}[ \t]*$"/>
+        <RegExpr attribute="Div" context="#pop!DivLine" String=":{3,}"/>
+        <RegExpr attribute="Attribute" context="#pop!QuoteInline" String="\{[#.a-zA-Z%][^{}]*\}[ \t]*$"/>
+        <RegExpr attribute="Definition Marker" context="#pop!QuotedTerm" String="::(?= )"/>
+        <RegExpr attribute="List Marker" context="#pop!AfterListMarkerInQuote" String="(?:[-*](?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S))"/>
+        <RegExpr attribute="Table Pipe" context="#pop!Q1TableRow" String="\|" lookAhead="true"/>
+      </context>
+      <context name="QuoteMarks2" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteBody2">
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuoteMarks3" String="&gt;(?= |$)"/>
+      </context>
+      <context name="QuoteBody2" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteInline">
+        <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
+        <RegExpr attribute="Thematic Break" context="#pop!QuoteInline" String="\*{3,}[ \t]*$"/>
+        <RegExpr attribute="Div" context="#pop!DivLine" String=":{3,}"/>
+        <RegExpr attribute="Attribute" context="#pop!QuoteInline" String="\{[#.a-zA-Z%][^{}]*\}[ \t]*$"/>
+        <RegExpr attribute="Definition Marker" context="#pop!QuotedTerm" String="::(?= )"/>
+        <RegExpr attribute="List Marker" context="#pop!AfterListMarkerInQuote" String="(?:[-*](?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S))"/>
+        <RegExpr attribute="Table Pipe" context="#pop!Q2TableRow" String="\|" lookAhead="true"/>
+      </context>
+      <context name="QuoteMarks3" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteBody3">
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuoteMarks4" String="&gt;(?= |$)"/>
+      </context>
+      <context name="QuoteBody3" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteInline">
+        <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
+        <RegExpr attribute="Thematic Break" context="#pop!QuoteInline" String="\*{3,}[ \t]*$"/>
+        <RegExpr attribute="Div" context="#pop!DivLine" String=":{3,}"/>
+        <RegExpr attribute="Attribute" context="#pop!QuoteInline" String="\{[#.a-zA-Z%][^{}]*\}[ \t]*$"/>
+        <RegExpr attribute="Definition Marker" context="#pop!QuotedTerm" String="::(?= )"/>
+        <RegExpr attribute="List Marker" context="#pop!AfterListMarkerInQuote" String="(?:[-*](?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S))"/>
+        <RegExpr attribute="Table Pipe" context="#pop!Q3TableRow" String="\|" lookAhead="true"/>
+      </context>
+      <context name="QuoteMarks4" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteBody4">
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuoteMarks5" String="&gt;(?= |$)"/>
+      </context>
+      <context name="QuoteBody4" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteInline">
+        <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
+        <RegExpr attribute="Thematic Break" context="#pop!QuoteInline" String="\*{3,}[ \t]*$"/>
+        <RegExpr attribute="Div" context="#pop!DivLine" String=":{3,}"/>
+        <RegExpr attribute="Attribute" context="#pop!QuoteInline" String="\{[#.a-zA-Z%][^{}]*\}[ \t]*$"/>
+        <RegExpr attribute="Definition Marker" context="#pop!QuotedTerm" String="::(?= )"/>
+        <RegExpr attribute="List Marker" context="#pop!AfterListMarkerInQuote" String="(?:[-*](?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S))"/>
+        <RegExpr attribute="Table Pipe" context="#pop!Q4TableRow" String="\|" lookAhead="true"/>
+      </context>
+      <context name="QuoteMarks5" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteBody5">
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuoteMarks6" String="&gt;(?= |$)"/>
+      </context>
+      <context name="QuoteBody5" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteInline">
+        <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
+        <RegExpr attribute="Thematic Break" context="#pop!QuoteInline" String="\*{3,}[ \t]*$"/>
+        <RegExpr attribute="Div" context="#pop!DivLine" String=":{3,}"/>
+        <RegExpr attribute="Attribute" context="#pop!QuoteInline" String="\{[#.a-zA-Z%][^{}]*\}[ \t]*$"/>
+        <RegExpr attribute="Definition Marker" context="#pop!QuotedTerm" String="::(?= )"/>
+        <RegExpr attribute="List Marker" context="#pop!AfterListMarkerInQuote" String="(?:[-*](?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S))"/>
+        <RegExpr attribute="Table Pipe" context="#pop!Q5TableRow" String="\|" lookAhead="true"/>
+      </context>
+      <context name="QuoteMarks6" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteBody6">
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuoteMarks6" String="&gt;(?= |$)"/>
+      </context>
+      <context name="QuoteBody6" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteInline">
+        <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
+        <RegExpr attribute="Thematic Break" context="#pop!QuoteInline" String="\*{3,}[ \t]*$"/>
+        <RegExpr attribute="Div" context="#pop!DivLine" String=":{3,}"/>
+        <RegExpr attribute="Attribute" context="#pop!QuoteInline" String="\{[#.a-zA-Z%][^{}]*\}[ \t]*$"/>
+        <RegExpr attribute="Definition Marker" context="#pop!QuotedTerm" String="::(?= )"/>
+        <RegExpr attribute="List Marker" context="#pop!AfterListMarkerInQuote" String="(?:[-*](?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S))"/>
+        <RegExpr attribute="Table Pipe" context="#pop!Q6TableRow" String="\|" lookAhead="true"/>
+      </context>
+      <context name="QuoteInline" attribute="Normal Text" lineEndContext="#pop">
+        <IncludeRules context="Inline"/>
+      </context>
+      <context name="PlainLine" attribute="Normal Text" lineEndContext="#pop"/>
       <context name="CommentBlock" attribute="Comment" lineEndContext="#stay" dynamic="true">
         <RegExpr attribute="Comment" context="#pop" String="^\s*%1(?!%)\s*$" dynamic="true" endRegion="comment"/>
         <DetectSpaces attribute="Comment"/>
@@ -195,6 +287,7 @@
       </context>
       <context name="Fence_php" attribute="Code" lineEndContext="#stay" dynamic="true">
         <RegExpr attribute="Fence" context="#pop" String="^\s*%1`*\s*$" dynamic="true" endRegion="fence"/>
+        <RegExpr context="#stay" attribute="Embedded Keyword" String="&lt;\?(?:php\b|=)?"/>
         <IncludeRules context="phpsource##PHP/PHP" includeAttrib="true"/>
       </context>
       <context name="Fence_python" attribute="Code" lineEndContext="#stay" dynamic="true">
@@ -401,6 +494,83 @@
         <RegExpr attribute="Fence" context="#pop" String="^\s*%1`*\s*$" dynamic="true" endRegion="fence"/>
         <IncludeRules context="Text##Haml" includeAttrib="true"/>
       </context>
+      <context name="FencePhp3" attribute="Code" lineEndContext="#stay">
+        <RegExpr attribute="Fence" context="#pop" String="^\s*`{3,}\s*$" endRegion="fence"/>
+        <RegExpr attribute="Embedded Keyword" context="#stay" String="&lt;\?(?:php\b|=)?"/>
+        <StringDetect attribute="Embedded Keyword" context="FencePhpHtml3" String="?&gt;"/>
+        <IncludeRules context="phpsource##PHP/PHP" includeAttrib="true"/>
+      </context>
+      <context name="FencePhpHtml3" attribute="Code" lineEndContext="#stay">
+        <RegExpr attribute="Fence" context="#pop" String="^\s*`{3,}\s*$" lookAhead="true"/>
+        <RegExpr attribute="Embedded Keyword" context="#pop" String="&lt;\?(?:php\b|=)?"/>
+        <IncludeRules context="##HTML" includeAttrib="true"/>
+      </context>
+      <context name="FencePhp4" attribute="Code" lineEndContext="#stay">
+        <RegExpr attribute="Fence" context="#pop" String="^\s*`{4,}\s*$" endRegion="fence"/>
+        <RegExpr attribute="Embedded Keyword" context="#stay" String="&lt;\?(?:php\b|=)?"/>
+        <StringDetect attribute="Embedded Keyword" context="FencePhpHtml4" String="?&gt;"/>
+        <IncludeRules context="phpsource##PHP/PHP" includeAttrib="true"/>
+      </context>
+      <context name="FencePhpHtml4" attribute="Code" lineEndContext="#stay">
+        <RegExpr attribute="Fence" context="#pop" String="^\s*`{4,}\s*$" lookAhead="true"/>
+        <RegExpr attribute="Embedded Keyword" context="#pop" String="&lt;\?(?:php\b|=)?"/>
+        <IncludeRules context="##HTML" includeAttrib="true"/>
+      </context>
+      <context name="FencePhp5" attribute="Code" lineEndContext="#stay">
+        <RegExpr attribute="Fence" context="#pop" String="^\s*`{5,}\s*$" endRegion="fence"/>
+        <RegExpr attribute="Embedded Keyword" context="#stay" String="&lt;\?(?:php\b|=)?"/>
+        <StringDetect attribute="Embedded Keyword" context="FencePhpHtml5" String="?&gt;"/>
+        <IncludeRules context="phpsource##PHP/PHP" includeAttrib="true"/>
+      </context>
+      <context name="FencePhpHtml5" attribute="Code" lineEndContext="#stay">
+        <RegExpr attribute="Fence" context="#pop" String="^\s*`{5,}\s*$" lookAhead="true"/>
+        <RegExpr attribute="Embedded Keyword" context="#pop" String="&lt;\?(?:php\b|=)?"/>
+        <IncludeRules context="##HTML" includeAttrib="true"/>
+      </context>
+      <context name="FencePhp6" attribute="Code" lineEndContext="#stay">
+        <RegExpr attribute="Fence" context="#pop" String="^\s*`{6,}\s*$" endRegion="fence"/>
+        <RegExpr attribute="Embedded Keyword" context="#stay" String="&lt;\?(?:php\b|=)?"/>
+        <StringDetect attribute="Embedded Keyword" context="FencePhpHtml6" String="?&gt;"/>
+        <IncludeRules context="phpsource##PHP/PHP" includeAttrib="true"/>
+      </context>
+      <context name="FencePhpHtml6" attribute="Code" lineEndContext="#stay">
+        <RegExpr attribute="Fence" context="#pop" String="^\s*`{6,}\s*$" lookAhead="true"/>
+        <RegExpr attribute="Embedded Keyword" context="#pop" String="&lt;\?(?:php\b|=)?"/>
+        <IncludeRules context="##HTML" includeAttrib="true"/>
+      </context>
+      <context name="FencePhp7" attribute="Code" lineEndContext="#stay">
+        <RegExpr attribute="Fence" context="#pop" String="^\s*`{7,}\s*$" endRegion="fence"/>
+        <RegExpr attribute="Embedded Keyword" context="#stay" String="&lt;\?(?:php\b|=)?"/>
+        <StringDetect attribute="Embedded Keyword" context="FencePhpHtml7" String="?&gt;"/>
+        <IncludeRules context="phpsource##PHP/PHP" includeAttrib="true"/>
+      </context>
+      <context name="FencePhpHtml7" attribute="Code" lineEndContext="#stay">
+        <RegExpr attribute="Fence" context="#pop" String="^\s*`{7,}\s*$" lookAhead="true"/>
+        <RegExpr attribute="Embedded Keyword" context="#pop" String="&lt;\?(?:php\b|=)?"/>
+        <IncludeRules context="##HTML" includeAttrib="true"/>
+      </context>
+      <context name="FencePhp8" attribute="Code" lineEndContext="#stay">
+        <RegExpr attribute="Fence" context="#pop" String="^\s*`{8,}\s*$" endRegion="fence"/>
+        <RegExpr attribute="Embedded Keyword" context="#stay" String="&lt;\?(?:php\b|=)?"/>
+        <StringDetect attribute="Embedded Keyword" context="FencePhpHtml8" String="?&gt;"/>
+        <IncludeRules context="phpsource##PHP/PHP" includeAttrib="true"/>
+      </context>
+      <context name="FencePhpHtml8" attribute="Code" lineEndContext="#stay">
+        <RegExpr attribute="Fence" context="#pop" String="^\s*`{8,}\s*$" lookAhead="true"/>
+        <RegExpr attribute="Embedded Keyword" context="#pop" String="&lt;\?(?:php\b|=)?"/>
+        <IncludeRules context="##HTML" includeAttrib="true"/>
+      </context>
+      <context name="FencePhp9" attribute="Code" lineEndContext="#stay">
+        <RegExpr attribute="Fence" context="#pop" String="^\s*`{9,}\s*$" endRegion="fence"/>
+        <RegExpr attribute="Embedded Keyword" context="#stay" String="&lt;\?(?:php\b|=)?"/>
+        <StringDetect attribute="Embedded Keyword" context="FencePhpHtml9" String="?&gt;"/>
+        <IncludeRules context="phpsource##PHP/PHP" includeAttrib="true"/>
+      </context>
+      <context name="FencePhpHtml9" attribute="Code" lineEndContext="#stay">
+        <RegExpr attribute="Fence" context="#pop" String="^\s*`{9,}\s*$" lookAhead="true"/>
+        <RegExpr attribute="Embedded Keyword" context="#pop" String="&lt;\?(?:php\b|=)?"/>
+        <IncludeRules context="##HTML" includeAttrib="true"/>
+      </context>
       <context name="Heading" attribute="Heading" lineEndContext="#pop">
         <IncludeRules context="Inline"/>
       </context>
@@ -422,23 +592,217 @@
       <context name="InlineLine" attribute="Normal Text" lineEndContext="#pop">
         <IncludeRules context="Inline"/>
       </context>
-      <context name="Term" attribute="Term" lineEndContext="#pop">
+      <context name="DefList" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="DefListGap">
+        <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
+        <RegExpr attribute="Normal Text" context="DefListGap" String="[ \t]+$" column="0"/>
+        <RegExpr attribute="Definition Marker" context="Term" String="::(?= )" firstNonSpace="true"/>
+        <RegExpr attribute="Definition Marker" context="#stay" String=":(?= )" firstNonSpace="true"/>
+        <RegExpr attribute="Normal Text" context="#pop" firstNonSpace="true" lookAhead="true" String="`{3,}|:{3,}|%{3,}|\||\*{3,}[ \t]*$"/>
         <IncludeRules context="Inline"/>
       </context>
-      <context name="AfterListMarker" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop">
-        <RegExpr attribute="Task" context="#pop" String="\s\[[ xX]\](?=\s)"/>
+      <context name="DefListGap" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#stay" fallthroughContext="#pop#pop">
+        <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
+        <RegExpr attribute="Normal Text" context="#stay" String="[ \t]+$" column="0"/>
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Definition Marker" context="#pop" String="::?(?= )" firstNonSpace="true" lookAhead="true"/>
       </context>
-      <context name="TableRow" attribute="Normal Text" lineEndContext="#pop">
-        <RegExpr attribute="Table Pipe" context="TableHeaderCell" String="\|=(?:\{[^}]*\})?"/>
-        <RegExpr attribute="Table Pipe" context="TableCell" String="\|(?:\{[^}]*\})?"/>
+      <context name="QuotedTerm" attribute="Term" lineEndContext="#pop">
+        <IncludeRules context="Inline"/>
+      </context>
+      <context name="Term" attribute="Term" lineEndContext="AfterTerm">
+        <IncludeRules context="Inline"/>
+      </context>
+      <context name="AfterTerm" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop!DefListGap" fallthroughContext="#pop#pop#pop">
+        <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
+        <RegExpr attribute="Normal Text" context="#pop#pop!DefListGap" String="[ \t]+$" column="0"/>
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Definition Marker" context="#pop#pop" String="::?(?= )" firstNonSpace="true" lookAhead="true"/>
+      </context>
+      <context name="Paragraph" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop">
+        <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
+        <RegExpr attribute="Normal Text" context="#pop" String="[ \t]+$" column="0"/>
+        <RegExpr attribute="Normal Text" context="#pop" String="`{3,}|:{3,}|%{3,}|\||\*{3,}[ \t]*$" firstNonSpace="true" lookAhead="true"/>
+        <IncludeRules context="Inline"/>
+      </context>
+      <context name="ImageLine" attribute="Normal Text" lineEndContext="AfterImageLine">
+        <IncludeRules context="Inline"/>
+      </context>
+      <context name="AfterImageLine" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop!Paragraph">
+        <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
+        <RegExpr attribute="Normal Text" context="#pop#pop" String="\^(?= )" firstNonSpace="true" lookAhead="true"/>
+        <RegExpr attribute="Normal Text" context="#pop#pop" String="[ \t]+$" column="0"/>
+        <DetectSpaces attribute="Normal Text"/>
+      </context>
+      <context name="ListParagraph" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop">
+        <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
+        <RegExpr attribute="Normal Text" context="#pop" String="[ \t]+$" column="0"/>
+        <RegExpr attribute="Normal Text" context="#pop" String="`{3,}|:{3,}|%{3,}|\||\*{3,}[ \t]*$|(?:[-*](?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S))" firstNonSpace="true" lookAhead="true"/>
+        <IncludeRules context="Inline"/>
+      </context>
+      <context name="AfterListMarker" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!ListParagraph">
+        <RegExpr attribute="Task" context="#pop!ListParagraph" String=" \[[ xX_/!\-&gt;?]\](?= [ \t]*\S)"/>
+        <RegExpr attribute="Normal Text" context="#stay" String=" +(?=(?:[-*](?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S)))"/>
+        <RegExpr attribute="List Marker" context="#stay" String="(?&lt;= )(?:[-*](?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S))"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuoteMarks1" String=" +&gt;(?= |$)"/>
+      </context>
+      <context name="AfterListMarkerInQuote" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop">
+        <RegExpr attribute="Task" context="#pop" String=" \[[ xX_/!\-&gt;?]\](?= [ \t]*\S)"/>
+        <RegExpr attribute="Normal Text" context="#stay" String=" +(?=(?:[-*](?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S)))"/>
+        <RegExpr attribute="List Marker" context="#stay" String="(?&lt;= )(?:[-*](?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S))"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuoteMarks1" String=" +&gt;(?= |$)"/>
+      </context>
+      <context name="TableRow" attribute="Normal Text" lineEndContext="AfterTableRow">
+        <RegExpr attribute="Table Pipe" context="#stay" String="\|(?=[ \t]*$)"/>
+        <RegExpr attribute="Table Pipe" context="TableHeaderCell" String="\|=(?=[ \t{&lt;&gt;?~|]|$)"/>
+        <DetectChar attribute="Table Pipe" context="TableCell" char="|"/>
+      </context>
+      <context name="AfterTableRow" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">
+        <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
+        <RegExpr attribute="Normal Text" context="#pop#pop" String="[ \t]+$" column="0"/>
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Table Pipe" context="#pop#pop!TableContinuation" String="\+(?=.*\|[ \t]*$)" firstNonSpace="true"/>
+      </context>
+      <context name="TableContinuation" attribute="Normal Text" lineEndContext="#pop">
+        <DetectChar attribute="Table Pipe" context="#pop!TableRow" char="|" lookAhead="true"/>
+        <IncludeRules context="Inline"/>
+      </context>
+      <context name="Q1TableRow" attribute="Normal Text" lineEndContext="Q1AfterTableRow">
+        <RegExpr attribute="Table Pipe" context="#stay" String="\|(?=[ \t]*$)"/>
+        <RegExpr attribute="Table Pipe" context="TableHeaderCell" String="\|=(?=[ \t{&lt;&gt;?~|]|$)"/>
+        <DetectChar attribute="Table Pipe" context="TableCell" char="|"/>
+      </context>
+      <context name="Q1AfterTableRow" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">
+        <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
+        <RegExpr attribute="Normal Text" context="#pop#pop" String="[ \t]+$" column="0"/>
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Quote Marker" context="#pop#pop!Q1Continuation" String="&gt;(?=(?: +&gt;){0} +\+.*\|[ \t]*$)" firstNonSpace="true"/>
+      </context>
+      <context name="Q1TableContinuation" attribute="Normal Text" lineEndContext="#pop">
+        <DetectChar attribute="Table Pipe" context="#pop!Q1TableRow" char="|" lookAhead="true"/>
+        <IncludeRules context="Inline"/>
+      </context>
+      <context name="Q1Continuation" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Quote Marker" context="#stay" String="&gt;(?= |$)"/>
+        <DetectChar attribute="Table Pipe" context="#pop!Q1TableContinuation" char="+"/>
+      </context>
+      <context name="Q2TableRow" attribute="Normal Text" lineEndContext="Q2AfterTableRow">
+        <RegExpr attribute="Table Pipe" context="#stay" String="\|(?=[ \t]*$)"/>
+        <RegExpr attribute="Table Pipe" context="TableHeaderCell" String="\|=(?=[ \t{&lt;&gt;?~|]|$)"/>
+        <DetectChar attribute="Table Pipe" context="TableCell" char="|"/>
+      </context>
+      <context name="Q2AfterTableRow" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">
+        <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
+        <RegExpr attribute="Normal Text" context="#pop#pop" String="[ \t]+$" column="0"/>
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Quote Marker" context="#pop#pop!Q2Continuation" String="&gt;(?=(?: +&gt;){1} +\+.*\|[ \t]*$)" firstNonSpace="true"/>
+      </context>
+      <context name="Q2TableContinuation" attribute="Normal Text" lineEndContext="#pop">
+        <DetectChar attribute="Table Pipe" context="#pop!Q2TableRow" char="|" lookAhead="true"/>
+        <IncludeRules context="Inline"/>
+      </context>
+      <context name="Q2Continuation" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Quote Marker" context="#stay" String="&gt;(?= |$)"/>
+        <DetectChar attribute="Table Pipe" context="#pop!Q2TableContinuation" char="+"/>
+      </context>
+      <context name="Q3TableRow" attribute="Normal Text" lineEndContext="Q3AfterTableRow">
+        <RegExpr attribute="Table Pipe" context="#stay" String="\|(?=[ \t]*$)"/>
+        <RegExpr attribute="Table Pipe" context="TableHeaderCell" String="\|=(?=[ \t{&lt;&gt;?~|]|$)"/>
+        <DetectChar attribute="Table Pipe" context="TableCell" char="|"/>
+      </context>
+      <context name="Q3AfterTableRow" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">
+        <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
+        <RegExpr attribute="Normal Text" context="#pop#pop" String="[ \t]+$" column="0"/>
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Quote Marker" context="#pop#pop!Q3Continuation" String="&gt;(?=(?: +&gt;){2} +\+.*\|[ \t]*$)" firstNonSpace="true"/>
+      </context>
+      <context name="Q3TableContinuation" attribute="Normal Text" lineEndContext="#pop">
+        <DetectChar attribute="Table Pipe" context="#pop!Q3TableRow" char="|" lookAhead="true"/>
+        <IncludeRules context="Inline"/>
+      </context>
+      <context name="Q3Continuation" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Quote Marker" context="#stay" String="&gt;(?= |$)"/>
+        <DetectChar attribute="Table Pipe" context="#pop!Q3TableContinuation" char="+"/>
+      </context>
+      <context name="Q4TableRow" attribute="Normal Text" lineEndContext="Q4AfterTableRow">
+        <RegExpr attribute="Table Pipe" context="#stay" String="\|(?=[ \t]*$)"/>
+        <RegExpr attribute="Table Pipe" context="TableHeaderCell" String="\|=(?=[ \t{&lt;&gt;?~|]|$)"/>
+        <DetectChar attribute="Table Pipe" context="TableCell" char="|"/>
+      </context>
+      <context name="Q4AfterTableRow" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">
+        <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
+        <RegExpr attribute="Normal Text" context="#pop#pop" String="[ \t]+$" column="0"/>
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Quote Marker" context="#pop#pop!Q4Continuation" String="&gt;(?=(?: +&gt;){3} +\+.*\|[ \t]*$)" firstNonSpace="true"/>
+      </context>
+      <context name="Q4TableContinuation" attribute="Normal Text" lineEndContext="#pop">
+        <DetectChar attribute="Table Pipe" context="#pop!Q4TableRow" char="|" lookAhead="true"/>
+        <IncludeRules context="Inline"/>
+      </context>
+      <context name="Q4Continuation" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Quote Marker" context="#stay" String="&gt;(?= |$)"/>
+        <DetectChar attribute="Table Pipe" context="#pop!Q4TableContinuation" char="+"/>
+      </context>
+      <context name="Q5TableRow" attribute="Normal Text" lineEndContext="Q5AfterTableRow">
+        <RegExpr attribute="Table Pipe" context="#stay" String="\|(?=[ \t]*$)"/>
+        <RegExpr attribute="Table Pipe" context="TableHeaderCell" String="\|=(?=[ \t{&lt;&gt;?~|]|$)"/>
+        <DetectChar attribute="Table Pipe" context="TableCell" char="|"/>
+      </context>
+      <context name="Q5AfterTableRow" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">
+        <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
+        <RegExpr attribute="Normal Text" context="#pop#pop" String="[ \t]+$" column="0"/>
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Quote Marker" context="#pop#pop!Q5Continuation" String="&gt;(?=(?: +&gt;){4} +\+.*\|[ \t]*$)" firstNonSpace="true"/>
+      </context>
+      <context name="Q5TableContinuation" attribute="Normal Text" lineEndContext="#pop">
+        <DetectChar attribute="Table Pipe" context="#pop!Q5TableRow" char="|" lookAhead="true"/>
+        <IncludeRules context="Inline"/>
+      </context>
+      <context name="Q5Continuation" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Quote Marker" context="#stay" String="&gt;(?= |$)"/>
+        <DetectChar attribute="Table Pipe" context="#pop!Q5TableContinuation" char="+"/>
+      </context>
+      <context name="Q6TableRow" attribute="Normal Text" lineEndContext="Q6AfterTableRow">
+        <RegExpr attribute="Table Pipe" context="#stay" String="\|(?=[ \t]*$)"/>
+        <RegExpr attribute="Table Pipe" context="TableHeaderCell" String="\|=(?=[ \t{&lt;&gt;?~|]|$)"/>
+        <DetectChar attribute="Table Pipe" context="TableCell" char="|"/>
+      </context>
+      <context name="Q6AfterTableRow" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">
+        <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
+        <RegExpr attribute="Normal Text" context="#pop#pop" String="[ \t]+$" column="0"/>
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Quote Marker" context="#pop#pop!Q6Continuation" String="&gt;(?=(?: +&gt;){5} +\+.*\|[ \t]*$)" firstNonSpace="true"/>
+      </context>
+      <context name="Q6TableContinuation" attribute="Normal Text" lineEndContext="#pop">
+        <DetectChar attribute="Table Pipe" context="#pop!Q6TableRow" char="|" lookAhead="true"/>
+        <IncludeRules context="Inline"/>
+      </context>
+      <context name="Q6Continuation" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Quote Marker" context="#stay" String="&gt;(?= |$)"/>
+        <DetectChar attribute="Table Pipe" context="#pop!Q6TableContinuation" char="+"/>
       </context>
       <context name="TableHeaderCell" attribute="Table Header" lineEndContext="#pop">
         <DetectChar attribute="Table Pipe" context="#pop" char="|" lookAhead="true"/>
+        <RegExpr attribute="Attribute" context="CellAfterPrefix" String="(?&lt;=\||\|=)(?:\{[^{}]*\})+"/>
+        <RegExpr attribute="Span Mark" context="#stay" String="(?&lt;=\||\|=)[ \t]*[&lt;^][ \t]*(?=\|)"/>
         <IncludeRules context="Inline"/>
       </context>
       <context name="TableCell" attribute="Normal Text" lineEndContext="#pop">
         <DetectChar attribute="Table Pipe" context="#pop" char="|" lookAhead="true"/>
+        <RegExpr attribute="Attribute" context="CellAfterPrefix" String="(?&lt;=\||\|=)(?:\{[^{}]*\})+"/>
+        <RegExpr attribute="Span Mark" context="#stay" String="(?&lt;=\||\|=)[ \t]*[&lt;^][ \t]*(?=\|)"/>
         <IncludeRules context="Inline"/>
+      </context>
+      <context name="AfterSpan" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop">
+        <RegExpr attribute="Attribute" context="#pop" String="(?:\{[^{}]+\})+"/>
+      </context>
+      <context name="CellAfterPrefix" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop">
+        <RegExpr attribute="Span Mark" context="#pop" String="[ \t]*[&lt;^][ \t]*(?=\|)"/>
       </context>
       <context name="Caption" attribute="Caption" lineEndContext="#pop">
         <IncludeRules context="Inline"/>
@@ -451,31 +815,37 @@
         <RegExpr attribute="Math" context="MathSpan" String="\$\$?(`+)"/>
         <RegExpr attribute="Code" context="CodeSpan" String="(`+)"/>
         <RegExpr attribute="Cross Reference" context="#stay" String="&lt;/#[^&gt;\s]+&gt;"/>
+        <RegExpr attribute="Mention" context="#stay" String="(?&lt;![\p{L}\p{N}])@(?=[A-Za-z0-9_.-]*+(?![\p{L}\p{N}\p{M}]))(?=[\w.-]*[A-Za-z])[A-Za-z0-9_-](?:[A-Za-z0-9_-]|\.(?=[A-Za-z0-9_]))*(?&lt;!-)(?![\p{L}\p{N}\p{M}])"/>
+        <RegExpr attribute="Tag" context="#stay" String="(?&lt;![\p{L}\p{N}])(?:(?&lt;!\{)|(?&lt;=\\\{)|(?![^{}\n]*\}))#(?=[A-Za-z0-9_.-]*+(?![\p{L}\p{N}\p{M}]))(?=[\w.-]*[A-Za-z])[A-Za-z0-9_-](?:[A-Za-z0-9_-]|\.(?=[A-Za-z0-9_]))*(?&lt;!-)(?![\p{L}\p{N}\p{M}])"/>
+        <RegExpr attribute="Extension" context="ExtensionBody" String="(?&lt;![\p{L}\p{N}]):[A-Za-z_](?:[A-Za-z0-9_-]*[A-Za-z0-9])?(?=(\[(?:[^\[\]\n\\]|\\.|(?1))*\]))\["/>
+        <RegExpr attribute="Symbol" context="#stay" String="(?&lt;![\p{L}\p{N}]):[A-Za-z0-9+-][A-Za-z0-9_+-]*(?&lt;!-):"/>
         <RegExpr attribute="URL" context="#stay" String="&lt;(?:https?|ftp|mailto):[^&gt;\s]+&gt;|&lt;[^@&gt;\s]+@[^&gt;\s]+&gt;"/>
         <RegExpr attribute="Footnote" context="#stay" String="\[\^[^\]\s]+\]"/>
-        <StringDetect attribute="Footnote" context="InlineNote" String="^["/>
-        <RegExpr attribute="Link" context="LinkText" String="!?\["/>
-        <StringDetect attribute="Underline" context="Braced_Underline" String="{_"/>
-        <StringDetect attribute="Strike" context="Braced_Strike" String="{~"/>
-        <StringDetect attribute="Highlight" context="Braced_Highlight" String="{="/>
-        <StringDetect attribute="Superscript" context="Braced_Superscript" String="{^"/>
-        <StringDetect attribute="Subscript" context="Braced_Subscript" String="{,"/>
-        <StringDetect attribute="Emphasis" context="Braced_Emphasis" String="{/"/>
-        <StringDetect attribute="Strong" context="Braced_Strong" String="{*"/>
+        <RegExpr attribute="Footnote" context="InlineNote" String="\^(?=(\[(?:[^\[\]\n\\]|\\.|(?1))*\]))\["/>
+        <RegExpr attribute="Link" context="LinkText" String="!?(?=(\[(?:[^\[\]\n\\]|\\.|(?1))*\]))\["/>
+        <RegExpr attribute="Underline" context="Braced_Underline" String="\{_(?=.*?_\})"/>
+        <RegExpr attribute="Strike" context="Braced_Strike" String="\{\~(?=.*?\~\})"/>
+        <RegExpr attribute="Highlight" context="Braced_Highlight" String="\{=(?=.*?=\})"/>
+        <RegExpr attribute="Superscript" context="Braced_Superscript" String="\{\^(?=.*?\^\})"/>
+        <RegExpr attribute="Subscript" context="Braced_Subscript" String="\{,(?=.*?,\})"/>
+        <RegExpr attribute="Emphasis" context="Braced_Emphasis" String="\{/(?=.*?/\})"/>
+        <RegExpr attribute="Strong" context="Braced_Strong" String="\{\*(?=.*?\*\})"/>
         <RegExpr attribute="Strong" context="StrongSpan" String="(?&lt;![\w*\\])\*(?=[^\s*](?:[^*\n]|(?&lt;=\w)\*(?=\w))*?(?&lt;=[^\s\\])\*(?![\w*]))"/>
         <RegExpr attribute="Emphasis" context="EmphSpan" String="(?&lt;![\w/:\\])/(?=[^\s/](?:[^/\n]|(?&lt;=\w)/(?=\w))*?(?&lt;=[^\s\\])/(?![\w/]))"/>
       </context>
       <context name="CodeSpan" attribute="Code" lineEndContext="#pop" dynamic="true">
+        <RegExpr attribute="Code" context="#pop!AfterSpan" String="(?&lt;!`)%1(?![`])(?=\{)" dynamic="true"/>
         <RegExpr attribute="Code" context="#pop" String="(?&lt;!`)%1(?!`)" dynamic="true"/>
       </context>
       <context name="MathSpan" attribute="Math" lineEndContext="#pop" dynamic="true">
+        <RegExpr attribute="Math" context="#pop!AfterSpan" String="(?&lt;!`)%1(?![`])(?=\{)" dynamic="true"/>
         <RegExpr attribute="Math" context="#pop" String="(?&lt;!`)%1(?!`)" dynamic="true"/>
       </context>
-      <context name="InlineNote" attribute="Footnote" lineEndContext="#stay">
+      <context name="InlineNote" attribute="Footnote" lineEndContext="#pop">
         <DetectChar attribute="Footnote" context="#pop" char="]"/>
         <IncludeRules context="Inline"/>
       </context>
-      <context name="LinkText" attribute="Link" lineEndContext="#stay">
+      <context name="LinkText" attribute="Link" lineEndContext="#pop">
         <RegExpr attribute="Link" context="#pop!LinkTail" String="\](?=[(\[{])"/>
         <DetectChar attribute="Link" context="#pop" char="]"/>
         <IncludeRules context="Inline"/>
@@ -485,32 +855,36 @@
         <RegExpr attribute="Reference" context="#pop" String="\[[^\]]*\]"/>
         <RegExpr attribute="Attribute" context="#pop" String="\{[^}]*\}"/>
       </context>
-      <context name="Braced_Underline" attribute="Underline" lineEndContext="#stay">
+      <context name="Braced_Underline" attribute="Underline" lineEndContext="#pop">
         <StringDetect attribute="Underline" context="#pop" String="_}"/>
         <IncludeRules context="Inline"/>
       </context>
-      <context name="Braced_Strike" attribute="Strike" lineEndContext="#stay">
+      <context name="Braced_Strike" attribute="Strike" lineEndContext="#pop">
         <StringDetect attribute="Strike" context="#pop" String="~}"/>
         <IncludeRules context="Inline"/>
       </context>
-      <context name="Braced_Highlight" attribute="Highlight" lineEndContext="#stay">
+      <context name="Braced_Highlight" attribute="Highlight" lineEndContext="#pop">
         <StringDetect attribute="Highlight" context="#pop" String="=}"/>
         <IncludeRules context="Inline"/>
       </context>
-      <context name="Braced_Superscript" attribute="Superscript" lineEndContext="#stay">
+      <context name="Braced_Superscript" attribute="Superscript" lineEndContext="#pop">
         <StringDetect attribute="Superscript" context="#pop" String="^}"/>
         <IncludeRules context="Inline"/>
       </context>
-      <context name="Braced_Subscript" attribute="Subscript" lineEndContext="#stay">
+      <context name="Braced_Subscript" attribute="Subscript" lineEndContext="#pop">
         <StringDetect attribute="Subscript" context="#pop" String=",}"/>
         <IncludeRules context="Inline"/>
       </context>
-      <context name="Braced_Emphasis" attribute="Emphasis" lineEndContext="#stay">
+      <context name="Braced_Emphasis" attribute="Emphasis" lineEndContext="#pop">
         <StringDetect attribute="Emphasis" context="#pop" String="/}"/>
         <IncludeRules context="Inline"/>
       </context>
-      <context name="Braced_Strong" attribute="Strong" lineEndContext="#stay">
+      <context name="Braced_Strong" attribute="Strong" lineEndContext="#pop">
         <StringDetect attribute="Strong" context="#pop" String="*}"/>
+        <IncludeRules context="Inline"/>
+      </context>
+      <context name="ExtensionBody" attribute="Normal Text" lineEndContext="#pop">
+        <DetectChar attribute="Extension" context="#pop" char="]"/>
         <IncludeRules context="Inline"/>
       </context>
       <context name="StrongSpan" attribute="Strong" lineEndContext="#pop">
@@ -561,6 +935,14 @@
       <itemData name="Cross Reference" defStyleNum="dsVariable" underline="1" spellChecking="false"/>
       <itemData name="Footnote" defStyleNum="dsAnnotation" spellChecking="true"/>
       <itemData name="Include" defStyleNum="dsImport" spellChecking="false"/>
+      <itemData name="Abbreviation" defStyleNum="dsVariable" bold="1" spellChecking="false"/>
+      <itemData name="Snippet" defStyleNum="dsVariable" bold="1" spellChecking="false"/>
+      <itemData name="Mention" defStyleNum="dsVariable" spellChecking="false"/>
+      <itemData name="Tag" defStyleNum="dsVariable" spellChecking="false"/>
+      <itemData name="Symbol" defStyleNum="dsSpecialChar" spellChecking="false"/>
+      <itemData name="Extension" defStyleNum="dsExtension" spellChecking="false"/>
+      <itemData name="Span Mark" defStyleNum="dsOperator" bold="1" spellChecking="false"/>
+      <itemData name="Embedded Keyword" defStyleNum="dsKeyword" spellChecking="false"/>
     </itemDatas>
   </highlighting>
   <general>

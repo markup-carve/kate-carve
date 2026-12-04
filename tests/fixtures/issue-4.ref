@@ -1,0 +1,538 @@
+{$who}: World
+|      |
+Snippet|
+       |
+       Normal Text
+
+|
+Normal Text
+Hello {$who}, @mark and #tag and :smile: and :ext[x].
+|             |    |    |   |    |      |    |    |||
+Normal Text   Mention   Tag Normal Text Normal Text|Normal Text
+                   |             |           |    ||
+                   Normal Text   Symbol      Extension
+                                                  ||
+                                                  Normal Text
+                                                   |
+                                                   Extension
+
+|
+Normal Text
+Not forms: mail a@b.com, #größe, 10:30:00, a#b and C#.
+|
+Normal Text
+
+|
+Normal Text
+*[HTML]: HyperText Markup Language
+|       |
+Abbreviation
+        |
+        Normal Text
+
+|
+Normal Text
+HTML here.
+|
+Normal Text
+
+|
+Normal Text
+|= Head |={>} Qty |
+| |     | |  |    |
+Table Pipe|  Table Header
+  |     | |       |
+  Table Header    Table Pipe
+        | |
+        Table Pipe
+          |
+          Attribute
+| a | b |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
++ c | d |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
+| e | < |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Span Mark
+        |
+        Table Pipe
+| g | h |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
+| ^ | i |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Span Mark
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
+|{.c} x | y |
+||   |  ||  |
+Table Pipe  Table Pipe
+ |   |  ||
+ Attribute
+     |  ||
+     Normal Text
+        ||
+        Table Pipe
+         |
+         Normal Text
+
+|
+Normal Text
+`<br>`{=html}
+|     |
+Code  Attribute
+
+|
+Normal Text
+== Section after raw HTML
+| |
+Heading Marker
+  |
+  Heading
+
+|
+Normal Text
+An unclosed {_underline here.
+|
+Normal Text
+
+|
+Normal Text
+== Section after an unclosed brace
+| |
+Heading Marker
+  |
+  Heading
+
+|
+Normal Text
+- [_] Not started
+||   |
+List Marker
+ |   |
+ Task|
+     |
+     Normal Text
+- [/] Partial
+||   |
+List Marker
+ |   |
+ Task|
+     |
+     Normal Text
+- [!] Important
+||   |
+List Marker
+ |   |
+ Task|
+     |
+     Normal Text
+- [-] Dropped
+||   |
+List Marker
+ |   |
+ Task|
+     |
+     Normal Text
+- [>] Moved
+||   |
+List Marker
+ |   |
+ Task|
+     |
+     Normal Text
+- [?] Question
+||   |
+List Marker
+ |   |
+ Task|
+     |
+     Normal Text
+
+|
+Normal Text
+> - Item in a quote
+||||
+Quote Marker
+ |||
+ Normal Text
+  ||
+  List Marker
+   |
+   Normal Text
+
+|
+Normal Text
+> > Nested quote
+||||
+Quote Marker
+ |||
+ Normal Text
+  ||
+  Quote Marker
+   |
+   Normal Text
+
+|
+Normal Text
+```php
+|
+Fence
+<?php
+|
+Embedded Keyword
+echo "x";
+|   ||  |
+Keyword Other
+    ||
+    PHP Text
+     |
+     String
+```
+|
+Fence
+
+|
+Normal Text
+> text # heading
+||
+Quote Marker
+ |
+ Normal Text
+> hello - item
+||
+Quote Marker
+ |
+ Normal Text
+
+|
+Normal Text
++ a | b |
+|
+Normal Text
+
+|
+Normal Text
+> | a | b |
+||||  ||  |
+Quote Marker
+ |||  ||  |
+ Normal Text
+  ||  ||  |
+  Table Pipe
+   |  ||  |
+   Normal Text
+      ||  |
+      Table Pipe
+       |  |
+       Normal Text
+          |
+          Table Pipe
+> + c | d |
+||||  ||  |
+Quote Marker
+ |||  ||  |
+ Normal Text
+  ||  ||  |
+  Table Pipe
+   |  ||  |
+   Normal Text
+      ||  |
+      Table Pipe
+       |  |
+       Normal Text
+          |
+          Table Pipe
+
+|
+Normal Text
+Text :foo[unclosed [x] and [open ^[note [x] end.
+|                  |  |                 |  |
+Normal Text        Link                 Link
+                      |                    |
+                      Normal Text          Normal Text
+
+|
+Normal Text
+> *[HTML]: /Hyper/ Text
+|| |     | |      |
+Quote Marker      Normal Text
+ | |     | |
+ Normal Text
+   |     | |
+   Link  Normal Text
+           |
+           Emphasis
+
+|
+Normal Text
+> [a]: https://x.org
+|||  |
+Quote Marker
+ ||  |
+ Normal Text
+  |  |
+  Link
+     |
+     Normal Text
+
+|
+Normal Text
+>> # Heading
+|
+Normal Text
+
+|
+Normal Text
+># Heading
+|
+Normal Text
+
+|
+Normal Text
+> > = Heading
+||||||
+Quote Marker
+ |||||
+ Normal Text
+  ||||
+  Quote Marker
+   |||
+   Normal Text
+    ||
+    Heading Marker
+     |
+     Heading
+
+|
+Normal Text
+@-foo and #-bar and :fooe9: and :fooé: x
+|    |    |    |    |      |
+Mention   Tag  Normal Text Normal Text
+     |              |
+     Normal Text    Symbol
+
+|
+Normal Text
+- [ ] Task
+||   |
+List Marker
+ |   |
+ Task|
+     |
+     Normal Text
+
+|
+Normal Text
+> > > deep
+||||||
+Quote Marker
+ |||||
+ Normal Text
+  ||||
+  Quote Marker
+   |||
+   Normal Text
+    ||
+    Quote Marker
+     |
+     Normal Text
+
+|
+Normal Text
+{$1foo}: text
+|       |
+Snippet Normal Text
+
+|
+Normal Text
+@foo.é and #foo.é and @foo.bar and {_a {_b_} c_}
+|                     |       |    |
+Normal Text           Mention Normal Text
+                                   |
+                                   Underline
+
+|
+Normal Text
+```php
+|
+Fence
+<?php echo 1; ?>
+|    ||   |||||
+Embedded Keyword
+     ||   |||||
+     PHP Text|Embedded Keyword
+      |   ||||
+      Keyword|
+          ||||
+          PHP Text
+           |||
+           Decimal
+            ||
+            Other
+             |
+             PHP Text
+<div>Hi</div>
+||  || | |  |
+Element Symbols
+ |  || | |  |
+ Element Element
+    || |    |
+    Element Symbols
+     | |    |
+     Normal Text
+       |    |
+       Element Symbols
+            |
+            Element Symbols
+<?php echo 2;
+|    ||   |||
+Embedded Keyword
+     ||   |||
+     PHP Text
+      |   |||
+      Keyword
+          |||
+          PHP Text
+           ||
+           Decimal
+            |
+            Other
+```
+|
+Fence
+
+|
+Normal Text
+````php
+|
+Fence
+<?php echo 1; ?>
+|    ||   |||||
+Embedded Keyword
+     ||   |||||
+     PHP Text|Embedded Keyword
+      |   ||||
+      Keyword|
+          ||||
+          PHP Text
+           |||
+           Decimal
+            ||
+            Other
+             |
+             PHP Text
+```
+|
+Normal Text
+<b>x</b>
+||||| ||
+Element Symbols
+ |||| ||
+ Element
+  ||| ||
+  Element Symbols
+   || ||
+   Normal Text
+    | ||
+    Element Symbols
+      ||
+      Element
+       |
+       Element Symbols
+````
+|
+Fence
+
+|
+Normal Text
+= After long php
+||
+Heading Marker
+ |
+ Heading
+
+|
+Normal Text
+foo{#id} and Hello {#id} world, {@user} and (#tag).
+|                                |    |      |   |
+Normal Text                      Mention     Tag Normal Text
+                                      |
+                                      Normal Text
+
+|
+Normal Text
+١. is text, :foo-[x] and :foo_[x] are text, :f_o[x] is an extension.
+|                |  |         |  |          |    |||
+Normal Text      Link         Link          Extension
+                    |            |               |||
+                    Normal Text  Normal Text     Normal Text
+                                                  ||
+                                                  Extension
+                                                   |
+                                                   Normal Text
+
+|
+Normal Text
+`x`{} keeps the braces as text, `y`{.c} takes them.
+|  |                            |  |   |
+Code                            Code   Normal Text
+   |                               |
+   Normal Text                     Attribute
+
+|
+Normal Text
+A {_wrapped
+|
+Normal Text
+underline_} stays uncolored.
+|
+Normal Text
+
+|
+Normal Text
+{#tag and {#open are tags, {#id} is not.
+||   |     |    |
+Normal Text|    Normal Text
+ |   |     |
+ Tag Normal Text
+           |
+           Tag

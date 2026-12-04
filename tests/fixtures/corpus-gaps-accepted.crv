@@ -46,3 +46,13 @@ inside
 - ```js
 not indented ends the item
 = Heading after it
+
+::: figure {.x}
+![a](a.png)
+:::
+^ Caption of a group with attributes
+
+- ```
+  code
+  ```
+^ not a caption of the item's code

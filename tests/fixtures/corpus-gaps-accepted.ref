@@ -188,3 +188,43 @@ Normal Text
 = Heading after it
 |
 Normal Text
+
+|
+Normal Text
+::: figure {.x}
+|  |      |
+Div|      Attribute
+   |
+   Div Name
+![a](a.png)
+|   |
+Link|
+    |
+    URL
+:::
+|
+Div
+^ Caption of a group with attributes
+||
+Caption Marker
+ |
+ Caption
+
+|
+Normal Text
+- ```
+|||
+List Marker
+ ||
+ Normal Text
+  |
+  Fence
+  code
+|
+Code
+  ```
+|
+Fence
+^ not a caption of the item's code
+|
+Normal Text

@@ -43,4 +43,8 @@ Emphasis and strong pair the way Carve does, so `and/or`, `/usr/bin` and
   example) can hide the closing fence, as it does in Kate's Markdown mode. An
   indented fence, as in a list item, is more exposed to this.
 - Blocks nested in footnotes and descriptions, comments and references that
-  wrap, and captions of includes are not followed.
+  wrap, and captions of includes are not followed. A caption below a quote is
+  recognized only after a quoted text line.
+- An indented paragraph is read as part of a list item, so a list marker right
+  below it shows as an item even outside a list.
+- In a `php` fence that opens after a list marker, `?>` does not switch to HTML.

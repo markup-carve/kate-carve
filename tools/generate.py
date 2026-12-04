@@ -177,7 +177,7 @@ def block_rules(w, depth, chain=False):
     add("Thematic Break", "#stay", r"\*{3,}[ \t]*$")
     if anchored:
         # Of the divs only a figure group and a quote (`::: >`) take a caption (C2-B-147).
-        add("Div", "FigureGroup", r"(:{3,})(?=[ \t]*(?:figure|>)[ \t]*$)")
+        add("Div", "FigureGroup", r"(:{3,})(?=[ \t]*(?:figure|>)[ \t]*(?:\{[^{}]+\}[ \t]*)*$)")
         add("Div", "#stay", r":{3,}[ \t]*$")
         add("Div", "LineBlock", r"(:{3,})(?=[ \t]*[|\\][ \t]*$)")
     add("Div", "DivLine", r":{3,}")
@@ -308,7 +308,7 @@ def build():
     for item in ("", "Item"):
         # In an item, a line that is not indented into it ends the item and the fence.
         leave = [rule("RegExpr", attribute="Normal Text", context="#pop", String=r"^[^ \t]", lookAhead="true")] if item else []
-        for name, after in (("RawFence", "#pop"), ("FenceGeneric", "#pop!AfterFence")):
+        for name, after in (("RawFence", "#pop"), ("FenceGeneric", f"#pop!{item}AfterFence")):
             w(f'      <context name="{item}{name}" attribute="Code" lineEndContext="#stay" dynamic="true">')
             w(rule("RegExpr", attribute="Fence", context=after, String=FENCE_CLOSE,
                    dynamic="true", endRegion="fence"))
@@ -317,7 +317,7 @@ def build():
             w("      </context>")
         for lang, spec in langs.items():
             w(f'      <context name="{item}Fence_{lang}" attribute="Code" lineEndContext="#stay" dynamic="true">')
-            w(rule("RegExpr", attribute="Fence", context="#pop!AfterFence", String=FENCE_CLOSE,
+            w(rule("RegExpr", attribute="Fence", context=f"#pop!{item}AfterFence", String=FENCE_CLOSE,
                    dynamic="true", endRegion="fence"))
             for r in leave:
                 w(r)
@@ -335,6 +335,12 @@ def build():
     w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r"[ \t]+$", column="0"))
     w(rule("DetectSpaces", attribute="Normal Text"))
     w(rule("RegExpr", attribute="Caption Marker", context="#pop!Caption", String=r"\^(?= )", firstNonSpace="true"))
+    w("      </context>")
+    w('      <context name="ItemAfterFence" attribute="Normal Text" lineEndContext="#stay" '
+      'lineEmptyContext="#pop" fallthroughContext="#pop">')
+    w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r"[ \t]+$", column="0"))
+    w(rule("RegExpr", attribute="Caption Marker", context="#pop!Caption", String=r"(?<=[ \t])\^(?= )",
+           firstNonSpace="true"))
     w("      </context>")
 
     if "php" in langs:
@@ -365,7 +371,8 @@ def build():
 
     w('      <context name="FigureGroup" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')
     w(rule("RegExpr", attribute="Div", context="#pop!AfterFence", String=r"^\s*%1:*[ \t]*$", dynamic="true"))
-    w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"[ \t]*(?:figure|>)[ \t]*$"))
+    w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"[ \t]*(?:figure|>)(?=[ \t]*(?:\{|$))"))
+    w(rule("RegExpr", attribute="Attribute", context="#stay", String=r"[ \t]*\{[^{}]+\}"))
     w(rule("RegExpr", attribute="Div", context="NestedDiv", String=r"(:{3,})(?=[ \t]*\S)", firstNonSpace="true"))
     w(rule("IncludeRules", context="Normal"))
     w("      </context>")

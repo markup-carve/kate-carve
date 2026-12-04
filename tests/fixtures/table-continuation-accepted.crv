@@ -1,0 +1,23 @@
+%% Accepted spellings carve fmt rewrites: an indented continuation row, a row
+%% followed directly by a line in another container or quote depth, extra spaces after `>`.
+
+| a | b |
+  + c | d |
+
+| a | b |
+> + c | d |
+
+> | a | b |
++ c | d |
+
+> | a | b |
+>  + c | d |
+
+> | a | b |
+> > + c | d |
+
+> > | a | b |
+> > + c | d |
+
+> > | a | b |
+> + c | d |

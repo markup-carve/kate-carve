@@ -157,13 +157,17 @@ List Marker
  |
  Normal Text
   - Nested item
-|  |
-List Marker
+| ||
+Normal Text
+  ||
+  List Marker
    |
    Normal Text
   - Another nested item
-|  |
-List Marker
+| ||
+Normal Text
+  ||
+  List Marker
    |
    Normal Text
 - Third item
@@ -264,8 +268,12 @@ Quote Marker
 |
 Quote Marker
 > > A nested quote.
-|  |
+||||
 Quote Marker
+ |||
+ Normal Text
+  ||
+  Quote Marker
    |
    Normal Text
 
@@ -341,12 +349,14 @@ Heading Marker
 |
 Normal Text
 |= Name |={>} Qty |={~} Note |
-| |     |    |    |    |     |
-Table Pipe   Table Header    Table Pipe
-  |     |         |    |
+| |     | |  |    | |  |     |
+Table Pipe|  Table Header    Table Pipe
+  |     | |       | |  |
   Table Header    Table Pipe
-        |              |
-        Table Pipe     Table Header
+        | |         |  |
+        Table Pipe  Attribute
+          |            |
+          Attribute    Table Header
 | Apples | 3 | fresh |
 ||       ||  ||      |
 Table Pipe|  Table Pipe

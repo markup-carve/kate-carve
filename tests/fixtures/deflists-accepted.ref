@@ -1,0 +1,42 @@
+%% Accepted spellings carve fmt rewrites: an unindented lazy line and a blank
+|
+Comment
+%% line between two descriptions of one term.
+|
+Comment
+
+|
+Normal Text
+:: T
+| |
+Definition Marker
+  |
+  Term
+: d1
+||
+Definition Marker
+ |
+ Normal Text
+lazy
+|
+Normal Text
+
+|
+Normal Text
+: d2
+||
+Definition Marker
+ |
+ Normal Text
+
+|
+Normal Text
+para after
+|
+Normal Text
+
+|
+Normal Text
+: not a desc
+|
+Normal Text

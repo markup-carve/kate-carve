@@ -1,0 +1,56 @@
+%% Accepted spellings carve fmt rewrites: a tab after the required space of a
+|
+Comment
+%% marker.
+|
+Comment
+
+|
+Normal Text
+- 	space then tab
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+1. 	space then tab
+| |
+List Marker
+  |
+  Normal Text
+
+|
+Normal Text
+. 	space then tab
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+A.  	space then tab
+| |
+List Marker
+  |
+  Normal Text
+
+|
+Normal Text
+= 	Heading after a tab
+||
+Heading Marker
+ |
+ Heading
+
+|
+Normal Text
+- [ ] 	task after a tab
+||   |
+List Marker
+ |   |
+ Task|
+     |
+     Normal Text

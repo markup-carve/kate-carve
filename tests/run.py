@@ -8,6 +8,9 @@ Usage: tests/run.py [--update]
 - Every fence word that embeds a language must close its fence again.
 - Embedded code, frontmatter and metadata blocks must highlight exactly as the
   same text does in a file of that language.
+- Every node Carve 0.2 parses must start where Kate starts the matching format,
+  and Kate's marker formats may appear nowhere else. This needs the Carve CLI:
+  CARVE_CLI=<path to @markup-carve/carve's dist/cli.js>.
 - The highlighter must print nothing to stderr (it warns there on bad contexts).
 """
 import json
@@ -173,11 +176,136 @@ def check_embeds(hl):
     return failures
 
 
+# Carve node type -> the Kate format its first character must carry.
+NODE_FORMATS = {
+    "heading": "Heading Marker", "list_item": "List Marker", "block_quote": "Quote Marker",
+    "definition_term": "Definition Marker", "definition_description": "Definition Marker",
+    "thematic_break": "Thematic Break", "caption": "Caption Marker", "code_block": "Fence",
+    "comment": "Comment", "admonition": "Div", "line_block": "Div",
+    "frontmatter": "Frontmatter Marker", "link_reference_definition": "Reference",
+    "footnote": "Footnote", "footnote_ref": "Footnote", "inline_footnote": "Footnote",
+    "abbreviation_def": "Abbreviation", "snippet_definition": "Snippet",
+    "emphasis": "Emphasis", "strong": "Strong", "underline": "Underline", "strike": "Strike",
+    "highlight": "Highlight", "superscript": "Superscript", "subscript": "Subscript",
+    "code": "Code", "raw_inline": "Code", "math": "Math", "link": "Link", "image": "Link",
+    "span": "Link", "xref": "Cross Reference", "mention": "Mention", "tag": "Tag",
+    "symbol": "Symbol", "inline_extension": "Extension",
+}
+# Inline nodes Kate colors only when they close on their first line (README, Limits).
+ONE_LINE = {"emphasis", "strong", "underline", "strike", "highlight", "superscript", "subscript",
+            "link", "image", "span", "inline_footnote", "inline_extension"}
+# Formats that only ever start one node, so Kate may not show them anywhere else
+# (outside embedded languages, whose own format names can collide with these).
+EXCLUSIVE = {"Heading Marker", "List Marker", "Definition Marker", "Thematic Break",
+             "Caption Marker", "Mention", "Tag", "Symbol", "Abbreviation",
+             "Snippet", "Cross Reference"}
+
+
+def known_formats():
+    sys.path.insert(0, str(ROOT / "tools"))
+    import generate
+    return sorted((name for name, *_ in generate.STYLES), key=len, reverse=True)
+
+
+def kate_runs(trace, source, names):
+    """Per line: where each new format run starts, and every token's format."""
+    out = trace.split("\n")
+    runs, tokens_by_line, j = {}, {}, 0
+    for i, src in enumerate(source):
+        while j < len(out) and out[j] != src:
+            j += 1
+        j += 1
+        nxt = source[i + 1] if i + 1 < len(source) else None
+        tokens = {}
+        while j < len(out) and out[j] != nxt:
+            line, col = out[j], 0
+            while col < len(line):
+                if line[col] not in " |" and (col == 0 or line[col - 1] in " |"):
+                    name = next((n for n in names if line.startswith(n, col)), None)
+                    if name:
+                        tokens[col] = name
+                        col += len(name)
+                        continue
+                    tokens.setdefault(col, "?")
+                col += 1
+            j += 1
+        # The trace counts UTF-16 units, Carve's AST code points.
+        units = [0]
+        for ch in src:
+            units.append(units[-1] + (2 if ord(ch) > 0xFFFF else 1))
+        tokens = {units.index(c) if c in units else c: name for c, name in tokens.items()}
+        tokens_by_line[i + 1] = tokens
+        previous = None
+        for col in sorted(tokens):
+            if tokens[col] != previous and tokens[col] != "Normal Text":
+                runs[(i + 1, col + 1)] = tokens[col]
+            previous = tokens[col]
+    return runs, tokens_by_line
+
+
+def covering(tokens_by_line, line, col):
+    tokens = tokens_by_line.get(line, {})
+    starts = [c for c in tokens if c <= col - 1]
+    return tokens[max(starts)] if starts else None
+
+
+def carve_nodes(cli, path):
+    proc = subprocess.run(["node", cli, "ast", str(path)], capture_output=True, text=True,
+                          encoding="utf-8", check=True)
+    found, embedded = [], set()
+
+    def walk(node):
+        if isinstance(node, dict):
+            wraps = node.get("type") in ONE_LINE and node.get("pos", {}).get("endLine") != node.get("pos", {}).get("startLine")
+            if node.get("type") in NODE_FORMATS and "pos" in node and not wraps:
+                found.append((node["pos"]["startLine"], node["pos"]["startColumn"], node["type"]))
+            if node.get("type") in ("code_block", "frontmatter") and "pos" in node:
+                embedded.update(range(node["pos"]["startLine"] + 1, node["pos"]["endLine"]))
+            for key, value in node.items():
+                if key != "pos":
+                    walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(json.loads(proc.stdout))
+    return found, embedded
+
+
+def check_against_carve(hl):
+    cli = os.environ.get("CARVE_CLI")
+    if not cli:
+        print("SKIP checks against Carve's parse: set CARVE_CLI")
+        return 0
+    names = known_formats()
+    failures = 0
+    for crv in sorted(FIXTURES.glob("*.crv")):
+        source = crv.read_text(encoding="utf-8").split("\n")
+        runs, tokens_by_line = kate_runs(hl.trace(crv), source, names)
+        nodes, embedded = carve_nodes(cli, crv)
+        starts = {(line, col) for line, col, _ in nodes}
+        for line, col, kind in nodes:
+            want = NODE_FORMATS[kind]
+            # A block's node starts on the attribute line above it, when it has one.
+            got = covering(tokens_by_line, line, col)
+            if got not in (want, "Attribute"):
+                failures += 1
+                print(f"FAIL {crv.name}:{line}:{col}: Carve starts {kind}, Kate shows {got} instead of {want}")
+        for (line, col), name in sorted(runs.items()):
+            if name in EXCLUSIVE and (line, col) not in starts and line not in embedded:
+                failures += 1
+                print(f"FAIL {crv.name}:{line}:{col}: Kate shows {name}, Carve parses no such node")
+    if not failures:
+        print("ok   highlighting matches Carve's parse")
+    return failures
+
+
 def main():
     hl = Highlighter()
     failures = check_fixtures(hl, "--update" in sys.argv[1:])
     failures += check_fence_closing(hl)
     failures += check_embeds(hl)
+    failures += check_against_carve(hl)
     for err in hl.errors:
         print(f"FAIL stderr: {err}")
     failures += len(hl.errors)

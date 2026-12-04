@@ -1,0 +1,163 @@
+%% Lazy lines carve fmt rewrites: block openers right below paragraph text
+|
+Comment
+%% belong to the paragraph, except interrupters and captions of a lone image.
+|
+Comment
+
+|
+Normal Text
+para
+|
+Normal Text
+- x
+|
+Normal Text
+= H
+|
+Normal Text
+> q
+|
+Normal Text
+:: T
+|
+Normal Text
+{.c}
+|
+Normal Text
+[a]: /u
+|  |
+Link
+   |
+   Normal Text
+
+|
+Normal Text
+para
+|
+Normal Text
+***
+|
+Thematic Break
+
+|
+Normal Text
+para
+|
+Normal Text
+| a |
+||  |
+Table Pipe
+ |  |
+ Normal Text
+    |
+    Table Pipe
+
+|
+Normal Text
+- a
+||
+List Marker
+ |
+ Normal Text
+lazy
+|
+Normal Text
+- b
+||
+List Marker
+ |
+ Normal Text
+= lazy heading
+|
+Normal Text
+
+|
+Normal Text
+![a](b.png)
+|   |
+Link|
+    |
+    URL
+^ cap
+||
+Caption Marker
+ |
+ Caption
+
+|
+Normal Text
+![a](b.png) more
+|   |      |
+Link|      Normal Text
+    |
+    URL
+^ not a caption
+|
+Normal Text
+
+|
+Normal Text
+$$`x`
+|
+Math
+^ math cap
+||
+Caption Marker
+ |
+ Caption
+
+|
+Normal Text
+![x][ref]
+|   |
+Link|
+    |
+    Reference
+^ ref caption
+||
+Caption Marker
+ |
+ Caption
+
+|
+Normal Text
+![ref][]
+|     |
+Link  Reference
+^ collapsed caption
+||
+Caption Marker
+ |
+ Caption
+
+|
+Normal Text
+[ref]: b.png
+|     ||
+Reference
+      ||
+      Normal Text
+       |
+       URL
+
+|
+Normal Text
+![a [b]](u(1).png)
+|       |
+Link    URL
+^ nested caption
+||
+Caption Marker
+ |
+ Caption
+
+|
+Normal Text
+中 @user and 😀 @two and é @three
+| |    |       |   |      |
+Normal Text    Mention    Mention
+  |    |           |
+  Mention          Normal Text
+       |
+       Normal Text

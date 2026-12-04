@@ -1,0 +1,103 @@
+%% Accepted spellings carve fmt rewrites: comment-only lines inside paragraphs,
+|
+Comment
+%% lists, description lists, tables and between an image and its caption.
+|
+Comment
+
+|
+Normal Text
+text
+|
+Normal Text
+%% comment
+|
+Comment
+more
+|
+Normal Text
+= still lazy
+|
+Normal Text
+
+|
+Normal Text
+- a
+||
+List Marker
+ |
+ Normal Text
+%% c
+|
+Comment
+- b
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+:: T
+| |
+Definition Marker
+  |
+  Term
+%% c
+|
+Comment
+: d
+||
+Definition Marker
+ |
+ Normal Text
+%% c
+|
+Comment
+lazy
+|
+Normal Text
+
+|
+Normal Text
+| a | b |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
+%% c
+|
+Comment
++ c | d |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
+
+|
+Normal Text
+![a](b.png)
+|   |
+Link|
+    |
+    URL
+%% c
+|
+Comment
+^ caption after a comment
+||
+Caption Marker
+ |
+ Caption

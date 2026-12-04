@@ -1,0 +1,12 @@
+%% Accepted spellings carve fmt rewrites: an unindented lazy line and a blank
+%% line between two descriptions of one term.
+
+:: T
+: d1
+lazy
+
+: d2
+
+para after
+
+: not a desc

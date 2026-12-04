@@ -1,0 +1,104 @@
+* * *
+||||
+List Marker
+ |||
+ Normal Text
+  ||
+  List Marker
+   |
+   Normal Text
+
+|
+Normal Text
+- - x
+||||
+List Marker
+ |||
+ Normal Text
+  ||
+  List Marker
+   |
+   Normal Text
+
+|
+Normal Text
+- > q
+|| |
+List Marker
+ | |
+ Quote Marker
+   |
+   Normal Text
+
+|
+Normal Text
+: lone desc
+|
+Normal Text
+
+|
+Normal Text
+:: T
+| |
+Definition Marker
+  |
+  Term
+: d1
+||
+Definition Marker
+ |
+ Normal Text
+  lazy
+|
+Normal Text
+: d2
+||
+Definition Marker
+ |
+ Normal Text
+:: U
+| |
+Definition Marker
+  |
+  Term
+: e
+||
+Definition Marker
+ |
+ Normal Text
+
+|
+Normal Text
+para after
+|
+Normal Text
+
+|
+Normal Text
+: not a desc
+|
+Normal Text
+
+|
+Normal Text
+> * * *
+||||||
+Quote Marker
+ |||||
+ Normal Text
+  ||||
+  List Marker
+   |||
+   Normal Text
+    ||
+    List Marker
+     |
+     Normal Text
+
+|
+Normal Text
+> : desc
+||
+Quote Marker
+ |
+ Normal Text

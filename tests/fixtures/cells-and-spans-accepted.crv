@@ -1,0 +1,7 @@
+%% Accepted spellings carve fmt rewrites: a brace block before a span mark,
+%% and an escaped backtick before a brace block.
+
+| a | b |
+|{.x}^| c |
+
+Escaped \`{=html} stays text.

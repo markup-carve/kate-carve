@@ -1,0 +1,201 @@
+%% Accepted spellings carve fmt rewrites: an indented continuation row, a row
+|
+Comment
+%% followed directly by a line in another container or quote depth, extra spaces after `>`.
+|
+Comment
+
+|
+Normal Text
+| a | b |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
+  + c | d |
+| ||  ||  |
+Normal Text
+  ||  ||  |
+  Table Pipe
+   |  ||  |
+   Normal Text
+      ||  |
+      Table Pipe
+       |  |
+       Normal Text
+          |
+          Table Pipe
+
+|
+Normal Text
+| a | b |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
+> + c | d |
+||
+Quote Marker
+ |
+ Normal Text
+
+|
+Normal Text
+> | a | b |
+||||  ||  |
+Quote Marker
+ |||  ||  |
+ Normal Text
+  ||  ||  |
+  Table Pipe
+   |  ||  |
+   Normal Text
+      ||  |
+      Table Pipe
+       |  |
+       Normal Text
+          |
+          Table Pipe
++ c | d |
+|
+Normal Text
+
+|
+Normal Text
+> | a | b |
+||||  ||  |
+Quote Marker
+ |||  ||  |
+ Normal Text
+  ||  ||  |
+  Table Pipe
+   |  ||  |
+   Normal Text
+      ||  |
+      Table Pipe
+       |  |
+       Normal Text
+          |
+          Table Pipe
+>  + c | d |
+|| ||  ||  |
+Quote Marker
+ | ||  ||  |
+ Normal Text
+   ||  ||  |
+   Table Pipe
+    |  ||  |
+    Normal Text
+       ||  |
+       Table Pipe
+        |  |
+        Normal Text
+           |
+           Table Pipe
+
+|
+Normal Text
+> | a | b |
+||||  ||  |
+Quote Marker
+ |||  ||  |
+ Normal Text
+  ||  ||  |
+  Table Pipe
+   |  ||  |
+   Normal Text
+      ||  |
+      Table Pipe
+       |  |
+       Normal Text
+          |
+          Table Pipe
+> > + c | d |
+||||
+Quote Marker
+ |||
+ Normal Text
+  ||
+  Quote Marker
+   |
+   Normal Text
+
+|
+Normal Text
+> > | a | b |
+||||||  ||  |
+Quote Marker|
+ |||||  ||  |
+ Normal Text|
+  ||||  ||  |
+  Quote Marker
+   |||  ||  |
+   Normal Text
+    ||  ||  |
+    Table Pipe
+     |  ||  |
+     Normal Text
+        ||  |
+        Table Pipe
+         |  |
+         Normal Text
+            |
+            Table Pipe
+> > + c | d |
+||||||  ||  |
+Quote Marker|
+ |||||  ||  |
+ Normal Text|
+  ||||  ||  |
+  Quote Marker
+   |||  ||  |
+   Normal Text
+    ||  ||  |
+    Table Pipe
+     |  ||  |
+     Normal Text
+        ||  |
+        Table Pipe
+         |  |
+         Normal Text
+            |
+            Table Pipe
+
+|
+Normal Text
+> > | a | b |
+||||||  ||  |
+Quote Marker|
+ |||||  ||  |
+ Normal Text|
+  ||||  ||  |
+  Quote Marker
+   |||  ||  |
+   Normal Text
+    ||  ||  |
+    Table Pipe
+     |  ||  |
+     Normal Text
+        ||  |
+        Table Pipe
+         |  |
+         Normal Text
+            |
+            Table Pipe
+> + c | d |
+||
+Quote Marker
+ |
+ Normal Text

@@ -14,7 +14,7 @@ jobs:
     container: archlinux:latest
     steps:
       - name: Install KSyntaxHighlighting
-        run: pacman -Syu --noconfirm --needed syntax-highlighting python libxml2 git curl diffutils
+        run: pacman -Syu --noconfirm --needed syntax-highlighting python libxml2 git curl diffutils nodejs npm
 
       - uses: actions/checkout@v7
 
@@ -27,8 +27,13 @@ jobs:
             https://invent.kde.org/frameworks/syntax-highlighting/-/raw/v6.8.0/data/schema/language.xsd
           xmllint --noout --schema /tmp/language.xsd carve.xml
 
+      - name: Install the Carve CLI the tests compare against
+        run: npm install --prefix /tmp/carve --no-audit --no-fund @markup-carve/carve@0.2.0
+
       - name: Highlighting tests
         run: python3 tests/run.py
+        env:
+          CARVE_CLI: /tmp/carve/node_modules/@markup-carve/carve/dist/cli.js
 
       - name: The vendored fence-language table matches carve-grammars
         run: ./tools/check-fence-languages-drift.sh

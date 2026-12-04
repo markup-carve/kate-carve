@@ -1,0 +1,30 @@
+%% Accepted spellings carve fmt rewrites: blocks right below a term, a blank
+%% line between a term and its description, escaped brackets in labels.
+
+:: T
+= H
+
+:: T
+- x
+
+:: T
+not lazy
+
+:: T
+
+: d
+
+:: A
+:: B
+: d
+
+[hello \[world](u)
+
+![a \[b](u)
+^ cap
+
+  :: indented term
+  : indented description
+
+![a](b.png)
+  ^ indented caption

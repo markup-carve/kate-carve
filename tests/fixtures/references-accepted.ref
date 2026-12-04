@@ -1,0 +1,22 @@
+%% Accepted spellings that carve fmt rewrites: single-quoted title, attributes on the line.
+|
+Comment
+
+|
+Normal Text
+[a]: https://x.org/p 'Title' {.c}
+|   ||              ||      ||
+Reference           Normal Text
+    ||               |      ||
+    Normal Text      Link Title
+     |                      ||
+     URL                    Normal Text
+                             |
+                             Attribute
+[b]:  <https://y.org>
+|   | |
+Reference
+    | |
+    Normal Text
+      |
+      URL

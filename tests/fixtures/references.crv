@@ -1,5 +1,11 @@
-[a]: https://x.org/p "Title" {.c}
-[b]:  <https://y.org>
-[c]: /u 'T' {.x}
+{.c}
+[a]: https://x.org/p "Title"
+
+[b]: <https://y.org>
+
+{.x}
+[c]: /u "T"
+
 [d]: /u>a
+
 [e]: /u v

@@ -146,7 +146,7 @@ jobs:
 
   publish:
     name: Publish the prepared release
-    needs: [tag]
+    needs: [tag, guard]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -160,12 +160,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VER: ${{ inputs.version }}
+          EXPECTED_NOTES_SHA: ${{ needs.guard.outputs.notes_sha256 }}
         run: |
           set -euo pipefail
-          id="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate \
-            --jq ".[] | select(.tag_name == \"$VER\" and .draft) | .id" | head -n 1)"
-          if [ -z "$id" ]; then
+          release="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate \
+            --jq ".[] | select(.tag_name == \"$VER\" and .draft)" | head -n 1)"
+          if [ -z "$release" ]; then
             echo "::error::The prepared draft for $VER disappeared after tagging."
+            exit 1
+          fi
+          id="$(printf '%s' "$release" | jq -r '.id')"
+          actual_notes_sha="$(printf '%s' "$release" | jq -r '.body' | sha256sum | cut -d' ' -f1)"
+          if [ "$actual_notes_sha" != "$EXPECTED_NOTES_SHA" ]; then
+            echo '::error::Draft notes changed after approval. Restore the approved notes before publishing.'
             exit 1
           fi
           gh release upload "$VER" carve.xml --clobber

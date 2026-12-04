@@ -1,0 +1,230 @@
+%% Cases from the spec examples; carve fmt rewrites some of them.
+|
+Comment
+
+|
+Normal Text
+-{.i} item with a class
+|    |
+List Marker
+     |
+     Normal Text
+
+|
+Normal Text
+1.{.c} ordered item with a class
+|     |
+List Marker
+      |
+      Normal Text
+
+|
+Normal Text
+::: figure
+|  |
+Div|
+   |
+   Div Name
+![a](a.png)
+|   |
+Link|
+    |
+    URL
+^ A
+||
+Caption Marker
+ |
+ Caption
+:::
+|
+Div
+^ Figure caption below the group
+||
+Caption Marker
+ |
+ Caption
+
+|
+Normal Text
+::::
+|
+Div
+plain div
+|
+Normal Text
+::::
+|
+Div
+^ not a caption
+|
+Normal Text
+
+|
+Normal Text
+::: |
+|  |
+Div|
+   |
+   Div Name
+- not a list
+|
+Normal Text
+  kept as written
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+![ ][]
+|   |
+Link|
+    |
+    Reference
+^ not a caption
+|
+Normal Text
+
+|
+Normal Text
+See `unclosed and a_*strong* and /em/_b.
+|                   |       |    |   |
+Normal Text         Strong  Normal Text
+                                 |   |
+                                 Emphasis
+                                     |
+                                     Normal Text
+
+|
+Normal Text
+See [*a*][nope]{.c #i} and *a \* b* and /c \/ d/.
+|   ||  ||     |      |    |  | |  |    |  | |  |
+Normal Text    Attribute   Strong  Normal Text  Normal Text
+    ||  ||            |       | |       |  | |
+    Link|Reference    Normal Text       Emphasis
+     |  |                     | |          | |
+     Strong                   Escape       Escape
+        |                       |            |
+        Link                    Strong       Emphasis
+
+|
+Normal Text
+:: a term
+| |
+Definition Marker
+  |
+  Term
+   that continues
+|  |
+Normal Text
+   |
+   Term
+: its description
+||
+Definition Marker
+ |
+ Normal Text
+
+|
+Normal Text
+[nope]: /u
+|      ||
+Reference
+       ||
+       Normal Text
+        |
+        URL
+
+|
+Normal Text
+-{} is text
+|
+Normal Text
+
+|
+Normal Text
+::: figure
+|  |
+Div|
+   |
+   Div Name
+::: note
+|  |
+Div|
+   |
+   Normal Text
+inside
+|
+Normal Text
+:::
+|
+Div
+^ not a caption
+|
+Normal Text
+:::
+|
+Div
+^ Figure caption after nesting
+||
+Caption Marker
+ |
+ Caption
+
+|
+Normal Text
+- ```js
+|||
+List Marker
+ ||
+ Normal Text
+  |
+  Fence
+not indented ends the item
+|
+Normal Text
+= Heading after it
+|
+Normal Text
+
+|
+Normal Text
+::: figure {.x}
+|  |      |
+Div|      Attribute
+   |
+   Div Name
+![a](a.png)
+|   |
+Link|
+    |
+    URL
+:::
+|
+Div
+^ Caption of a group with attributes
+||
+Caption Marker
+ |
+ Caption
+
+|
+Normal Text
+- ```
+|||
+List Marker
+ ||
+ Normal Text
+  |
+  Fence
+  code
+|
+Code
+  ```
+|
+Fence
+^ not a caption of the item's code
+|
+Normal Text

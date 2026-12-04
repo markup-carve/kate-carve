@@ -193,7 +193,7 @@ NODE_FORMATS = {
 }
 # Inline nodes Kate colors only when they close on their first line (docs/highlighting.md, Limits).
 ONE_LINE = {"emphasis", "strong", "underline", "strike", "highlight", "superscript", "subscript",
-            "link", "image", "span", "inline_footnote", "inline_extension"}
+            "code", "math", "link", "image", "span", "inline_footnote", "inline_extension"}
 # Formats that only ever start one node, so Kate may not show them anywhere else
 # (outside embedded languages, whose own format names can collide with these).
 EXCLUSIVE = {"Heading Marker", "List Marker", "Definition Marker", "Thematic Break",
@@ -272,6 +272,31 @@ def carve_nodes(cli, path):
     return found, embedded
 
 
+def carve_mismatches(hl, cli, crv, names):
+    """Where Kate's highlighting of one file disagrees with Carve's parse."""
+    found = []
+    source = crv.read_text(encoding="utf-8").split("\n")
+    runs, tokens_by_line = kate_runs(hl.trace(crv), source, names)
+    nodes, embedded = carve_nodes(cli, crv)
+    starts = {(line, col) for line, col, _ in nodes}
+    for line, col, kind in nodes:
+        want = NODE_FORMATS[kind]
+        if kind == "comment":
+            text = source[line - 1]
+            while col <= len(text) and text[col - 1] in " \t":
+                col += 1
+        got = covering(tokens_by_line, line, col)
+        # A block's node starts on the attribute line above it, when it has one.
+        if got not in (want, "Attribute"):
+            found.append((line, col, f"Carve starts {kind}, Kate shows {got} instead of {want}"))
+    for (line, col), name in sorted(runs.items()):
+        on_attr_line = line > 1 and re.match(r"^\s*(\{[^{}]*\})+\s*$", source[line - 2]) \
+            and any(start_line == line - 1 for start_line, _ in starts)
+        if name in EXCLUSIVE and (line, col) not in starts and line not in embedded and not on_attr_line:
+            found.append((line, col, f"Kate shows {name}, Carve parses no such node"))
+    return found
+
+
 def check_against_carve(hl):
     cli = os.environ.get("CARVE_CLI")
     if not cli:
@@ -280,21 +305,9 @@ def check_against_carve(hl):
     names = known_formats()
     failures = 0
     for crv in sorted(FIXTURES.glob("*.crv")):
-        source = crv.read_text(encoding="utf-8").split("\n")
-        runs, tokens_by_line = kate_runs(hl.trace(crv), source, names)
-        nodes, embedded = carve_nodes(cli, crv)
-        starts = {(line, col) for line, col, _ in nodes}
-        for line, col, kind in nodes:
-            want = NODE_FORMATS[kind]
-            # A block's node starts on the attribute line above it, when it has one.
-            got = covering(tokens_by_line, line, col)
-            if got not in (want, "Attribute"):
-                failures += 1
-                print(f"FAIL {crv.name}:{line}:{col}: Carve starts {kind}, Kate shows {got} instead of {want}")
-        for (line, col), name in sorted(runs.items()):
-            if name in EXCLUSIVE and (line, col) not in starts and line not in embedded:
-                failures += 1
-                print(f"FAIL {crv.name}:{line}:{col}: Kate shows {name}, Carve parses no such node")
+        for line, col, message in carve_mismatches(hl, cli, crv, names):
+            failures += 1
+            print(f"FAIL {crv.name}:{line}:{col}: {message}")
     if not failures:
         print("ok   highlighting matches Carve's parse")
     return failures

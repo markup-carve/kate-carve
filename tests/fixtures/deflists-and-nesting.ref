@@ -23,10 +23,12 @@ List Marker
 |
 Normal Text
 - > q
-|| |
+||||
 List Marker
- | |
- Quote Marker
+ |||
+ Normal Text
+  ||
+  Quote Marker
    |
    Normal Text
 

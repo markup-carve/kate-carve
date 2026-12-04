@@ -1,0 +1,58 @@
+%% Cases from the spec examples; carve fmt rewrites some of them.
+
+-{.i} item with a class
+
+1.{.c} ordered item with a class
+
+::: figure
+![a](a.png)
+^ A
+:::
+^ Figure caption below the group
+
+::::
+plain div
+::::
+^ not a caption
+
+::: |
+- not a list
+  kept as written
+:::
+
+![ ][]
+^ not a caption
+
+See `unclosed and a_*strong* and /em/_b.
+
+See [*a*][nope]{.c #i} and *a \* b* and /c \/ d/.
+
+:: a term
+   that continues
+: its description
+
+[nope]: /u
+
+-{} is text
+
+::: figure
+::: note
+inside
+:::
+^ not a caption
+:::
+^ Figure caption after nesting
+
+- ```js
+not indented ends the item
+= Heading after it
+
+::: figure {.x}
+![a](a.png)
+:::
+^ Caption of a group with attributes
+
+- ```
+  code
+  ```
+^ not a caption of the item's code

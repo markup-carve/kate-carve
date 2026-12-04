@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Carve 0.2 syntax highlighting for Kate, KWrite, KDevelop and every other
-  editor built on KSyntaxHighlighting, for `*.crv` files.
+  editor built on KSyntaxHighlighting, for `*.crv` files (#3, #5, #7).
 - Fenced code embeds the language named after the opener, for every language in
-  carve-grammars' shared fence table that ships with KSyntaxHighlighting.
+  carve-grammars' shared fence table that ships with KSyntaxHighlighting
+  (#1).

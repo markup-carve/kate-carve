@@ -191,7 +191,7 @@ NODE_FORMATS = {
     "span": "Link", "xref": "Cross Reference", "mention": "Mention", "tag": "Tag",
     "symbol": "Symbol", "inline_extension": "Extension",
 }
-# Inline nodes Kate colors only when they close on their first line (README, Limits).
+# Inline nodes Kate colors only when they close on their first line (docs/highlighting.md, Limits).
 ONE_LINE = {"emphasis", "strong", "underline", "strike", "highlight", "superscript", "subscript",
             "link", "image", "span", "inline_footnote", "inline_extension"}
 # Formats that only ever start one node, so Kate may not show them anywhere else

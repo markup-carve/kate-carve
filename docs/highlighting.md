@@ -30,8 +30,8 @@ Emphasis and strong pair the way Carve does, so `and/or`, `/usr/bin` and
 ## Limits
 
 - Lines that continue a heading or caption are not colored as part of it.
-- An inline span (emphasis, a braced form, a link) is colored only when it
-  closes on the line where it opens. A span that wraps stays uncolored, which
+- An inline span (emphasis, a braced form, a code span, a link) is colored only
+  when it closes on the line where it opens. A span that wraps stays uncolored, which
   keeps a missing closer from coloring the rest of the file.
 - Inside a quote, lines are colored one at a time: a block opener on a lazy
   line of a quoted paragraph (`> text` then `> - x`) shows as a block, a
@@ -40,4 +40,7 @@ Emphasis and strong pair the way Carve does, so `and/or`, `/usr/bin` and
 - A bare `[label]` is colored as a link. Carve makes it one only when a
   definition for the label exists, which a highlighter cannot see.
 - An embedded language that ends in an open construct (an unclosed string, for
-  example) can hide the closing fence, as it does in Kate's Markdown mode.
+  example) can hide the closing fence, as it does in Kate's Markdown mode. An
+  indented fence, as in a list item, is more exposed to this.
+- Blocks nested in footnotes and descriptions, comments and references that
+  wrap, and captions of includes are not followed.

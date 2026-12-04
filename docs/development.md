@@ -23,3 +23,26 @@ files; review that diff before committing.
 
 `tools/check-fence-languages-drift.sh` checks the vendored fence table against
 carve-grammars.
+
+## Release
+
+The release tag is a bare SemVer version such as `0.2.0`; it has no `v` prefix.
+The GitHub release carries the generated `carve.xml` file. `docs/install.md`
+asks users to download only that file. The published Carve 0.2 grammar is used
+for the vendored fence-language table, while `tests/run.py` compares Kate's
+highlighting with the released Carve parser.
+
+Before dispatching a release, review the entries in `CHANGELOG.md` and prepare a
+**draft** GitHub release for the version, targeting `main`, with approved notes.
+The first release uses the current `[Unreleased]` section; later releases need
+a version heading. Keep `.changelog-exempt` limited to files whose changes
+have no user-visible effect. Run `python3 tools/release-check.py 0.2.0` and the
+build and test commands above.
+
+Dispatch `.github/workflows/release.yml` on `main` with the bare version. Its
+version and draft checks and full build must pass before the `tag` job waits for
+the `release-approval` environment reviewer. After approval, it checks that
+`main` has not moved, creates the tag, attaches the tested `carve.xml`, and
+publishes the prepared draft. If the approval environment has no required
+reviewer, the tag job fails. Do not push tags manually; `tag.yml` marks such
+tag pushes as failures.

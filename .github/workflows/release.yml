@@ -1,0 +1,151 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Bare SemVer version, for example 0.2.0
+        required: true
+        type: string
+
+concurrency:
+  group: release-${{ inputs.version }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: Version, changelog, and draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # Draft releases require write access even for listing.
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check version and changelog
+        env:
+          VER: ${{ inputs.version }}
+        run: python3 tools/release-check.py "$VER"
+      - name: Check the prepared draft and notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          release="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate \
+            --jq ".[] | select(.tag_name == \"$VER\")" | head -n 1)"
+          if [ -z "$release" ]; then
+            echo "::error::Prepare a draft release with notes for $VER before dispatching."
+            exit 1
+          fi
+          printf '%s' "$release" | jq -e --arg ver "$VER" \
+            '.draft == true and .tag_name == $ver and .target_commitish == "main" and (.body | length >= 40)' >/dev/null || {
+              echo '::error::Release must be a draft targeting main with at least 40 characters of approved notes.'
+              exit 1
+            }
+
+  build:
+    name: Build and test the release asset
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: archlinux:latest
+    steps:
+      - name: Install build and test dependencies
+        run: pacman -Syu --noconfirm --needed syntax-highlighting python libxml2 git curl diffutils nodejs npm
+      - uses: actions/checkout@v7
+      - name: Generate the release asset
+        run: python3 tools/generate.py --check
+      - name: Validate the KDE schema
+        run: |
+          curl -fsSL -o /tmp/language.xsd \
+            https://invent.kde.org/frameworks/syntax-highlighting/-/raw/v6.8.0/data/schema/language.xsd
+          xmllint --noout --schema /tmp/language.xsd carve.xml
+      - name: Install the released Carve CLI
+        run: npm install --prefix /tmp/carve --no-audit --no-fund @markup-carve/carve@0.2.0
+      - name: Run highlighting tests
+        run: python3 tests/run.py
+        env:
+          CARVE_CLI: /tmp/carve/node_modules/@markup-carve/carve/dist/cli.js
+      - name: Check the grammar language table
+        run: ./tools/check-fence-languages-drift.sh
+        env:
+          CARVE_GRAMMARS_REV: v0.2.0
+      - name: Save the asset verified by this job
+        uses: actions/upload-artifact@v4
+        with:
+          name: carve-xml
+          path: carve.xml
+          if-no-files-found: error
+
+  tag:
+    name: Approve and create the tag
+    needs: [guard, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release-approval
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Confirm the approval environment has a reviewer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/environments/release-approval" |
+            jq -e 'any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length > 0))' >/dev/null || {
+              echo '::error::release-approval has no required reviewer (or its settings are unreadable). Configure it before tagging.'
+              exit 1
+            }
+      - name: Recheck source and create the tag
+        env:
+          VER: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 tools/release-check.py "$VER"
+          current="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [ "$current" != "$GITHUB_SHA" ]; then
+            echo '::error::main moved after the build. Dispatch release.yml again.'
+            exit 1
+          fi
+          if git ls-remote --exit-code origin "refs/tags/$VER" >/dev/null; then
+            echo "::error::Tag $VER already exists."
+            exit 1
+          fi
+          git tag "$VER" "$GITHUB_SHA"
+          git push origin "refs/tags/$VER"
+
+  publish:
+    name: Publish the prepared release
+    needs: [tag]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: carve-xml
+      - name: Attach the verified syntax file and publish the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          id="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate \
+            --jq ".[] | select(.tag_name == \"$VER\" and .draft) | .id" | head -n 1)"
+          if [ -z "$id" ]; then
+            echo "::error::The prepared draft for $VER disappeared after tagging."
+            exit 1
+          fi
+          gh release upload "$VER" carve.xml --clobber
+          gh api "repos/$GITHUB_REPOSITORY/releases/$id" -X PATCH \
+            -f tag_name="$VER" -F draft=false >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/releases/$id" |
+            jq -e --arg ver "$VER" '.draft == false and .tag_name == $ver and any(.assets[]; .name == "carve.xml")' >/dev/null

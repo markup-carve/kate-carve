@@ -25,10 +25,12 @@ def main():
     text = Path("CHANGELOG.md").read_text(encoding="utf-8")
     tags = git("tag", "--list")
     section = re.search(
-        rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|\Z)", text, re.M | re.S)
-    if not section:
-        fail(f"CHANGELOG.md has no [{version}] section.")
-    if not re.search(r"^\s*-\s+\S", section.group(1), re.M):
+        r"^## \[(?!Unreleased\])([^]\n]+)\]([^\n]*)\n(.*?)(?=^## \[|\Z)", text, re.M | re.S)
+    if not section or section.group(1) != version:
+        fail(f"The newest version section of CHANGELOG.md must be [{version}].")
+    if not re.fullmatch(r" - \d{4}-\d{2}-\d{2}", section.group(2).rstrip()):
+        fail(f"The [{version}] heading needs a date, for example: ## [{version}] - 2026-12-05")
+    if not re.search(r"^\s*-\s+\S", section.group(3), re.M):
         fail(f"The [{version}] changelog section has no entries.")
     unreleased = re.search(r"^## \[Unreleased\][^\n]*\n(.*?)(?=^## \[|\Z)", text, re.M | re.S)
     if unreleased and re.search(r"^\s*-\s+\S", unreleased.group(1), re.M):

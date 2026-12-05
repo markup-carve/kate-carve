@@ -1,0 +1,91 @@
+> Item
+||
+Quote Marker
+ |
+ Normal Text
+> ::: >
+|||  |
+Quote Marker
+ ||  |
+ Normal Text
+  |  |
+  Quote Marker
+     |
+     Normal Text
+> in quote
+||
+Quote Marker
+ |
+ Normal Text
+> :::
+| |
+Quote Marker
+  |
+  Div
+
+|
+Normal Text
+::: >
+|
+Quote Marker
+Later quote.
+|
+Normal Text
+:::
+|
+Div
+^ Caption.
+||
+Caption Marker
+ |
+ Caption
+
+|
+Normal Text
+> ::: >
+|||  |
+Quote Marker
+ ||  |
+ Normal Text
+  |  |
+  Quote Marker
+     |
+     Normal Text
+> > :::
+|||||
+Quote Marker
+ ||||
+ Normal Text
+  |||
+  Quote Marker
+   ||
+   Normal Text
+    |
+    Div
+> text
+||
+Quote Marker
+ |
+ Normal Text
+> :::
+| |
+Quote Marker
+  |
+  Div
+
+|
+Normal Text
+::: >
+|
+Quote Marker
+After nested quote.
+|
+Normal Text
+:::
+|
+Div
+^ Another caption.
+||
+Caption Marker
+ |
+ Caption

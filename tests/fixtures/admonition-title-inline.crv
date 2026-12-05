@@ -133,3 +133,15 @@ Body.
 ::: note "Hi :note[see [ref2]]"
 Body.
 :::
+
+::: note "Hi {#id} and #tag"
+Body.
+:::
+
+::: note "Hi :note[foo [^bar] baz]"
+Body.
+:::
+
+::: note "Use *[[[[[[[[[[x]]]]]]]]]] end*"
+Body.
+:::

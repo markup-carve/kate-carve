@@ -499,3 +499,47 @@ Normal Text
 :::
 |
 Div
+
+|
+Normal Text
+::: note "Hi {#id} and #tag"
+|  |    |              |   |
+Div|    Div Title      Tag Div Title
+   |
+   Div Name
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Hi :note[foo [^bar] baz]"
+|  |    |    |         |     |    |
+Div|    Div Title      Footnote   Div Title
+   |         |               |
+   Div Name  Extension       Extension
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Use *[[[[[[[[[[x]]]]]]]]]] end*"
+|  |    |     ||                    |    |
+Div|    Div Title                   Strong
+   |          ||                         |
+   Div Name   Strong                     Div Title
+               |
+               Link
+Body.
+|
+Normal Text
+:::
+|
+Div

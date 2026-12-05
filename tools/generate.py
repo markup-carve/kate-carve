@@ -392,18 +392,11 @@ def build():
     # A title ends at its quote; an inline closer in a following label or
     # attribute cannot pair with an opener here. Test the complete span before
     # opening a style context; nested spans then use these same bounded rules.
-    code_inside_title = r'(`++)(?:(?!\1|")[^"\\]|\\.)*\1(?!`)'
+    code_inside_title = r'(?<title_ticks>`++)(?:(?!\k<title_ticks>|")[^"\\]|\\.)*\k<title_ticks>(?!`)'
     title_destination = r'(?<title_dest>\((?:\\.|[^"()\\]|(?&title_dest))*\))'
     title_label = r'(?<title_label>\[(?:\\.|[^"\[\]\\]|(?&title_label))*\])'
     title_link_open = r'!?(?=' + title_label + r')\['
-    label_atom = r'(?:\\.|[^"\[\]\\])'
-    dest_atom = r'(?:\\.|[^"()\\])'
-    label_skip = r'\[(?:' + label_atom + r')*\]'
-    dest_skip = r'\((?:' + dest_atom + r')*\)'
-    for _ in range(8):
-        label_skip = r'\[(?:' + label_atom + '|' + label_skip + r')*\]'
-        dest_skip = r'\((?:' + dest_atom + '|' + dest_skip + r')*\)'
-    link_inside_title = r'!?' + label_skip + r'(?:' + dest_skip + '|' + label_skip + r')?'
+    link_inside_title = r'!?' + title_label + r'(?:' + title_destination + r'|\[[^"\]]*\])?'
     for name, prefix in (("Math", r"\$\$?"), ("Code", "")):
         w(rule("RegExpr", attribute=name, context="#stay",
                String=prefix + r'(?<!`)(`++)(?!`)(?:\\.|[^"\\])*?(?<!`)\1(?!`)'))
@@ -428,7 +421,8 @@ def build():
            String=SIGIL + r':[A-Za-z_](?:[A-Za-z0-9_-]*[A-Za-z0-9])?'
                   r'(?=' + title_label + r')\['))
     w(rule("RegExpr", attribute="Mention", context="#stay", String=SIGIL + "@" + RUN_FREE + NAME))
-    w(rule("RegExpr", attribute="Tag", context="#stay", String=SIGIL + r"#" + RUN_FREE + NAME))
+    w(rule("RegExpr", attribute="Tag", context="#stay",
+           String=SIGIL + r"(?:(?<!\{)|(?<=\\\{)|(?![^{}\n]*\}))#" + RUN_FREE + NAME))
     w(rule("RegExpr", attribute="Symbol", context="#stay",
            String=SIGIL + r":[A-Za-z0-9+-][A-Za-z0-9_+-]*(?<!-):"))
     w(rule("RegExpr", attribute="Footnote", context="#stay", String=r'\[\^[^\]"\s]+\]'))
@@ -480,6 +474,9 @@ def build():
     w("      </context>")
     w('      <context name="TitleExtension" attribute="Extension" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Extension", context="#stay", String=r"\\."))
+    w(rule("RegExpr", attribute="Footnote", context="#stay", String=r'\[\^[^\]"\s]+\]'))
+    w(rule("RegExpr", attribute="Footnote", context="#stay",
+           String=r'\^\[(?:\\.|[^"\]\\])*\]'))
     w(rule("RegExpr", attribute="Link", context="TitleLink", String=title_link_open))
     w(rule("DetectChar", attribute="Extension", context="TitleExtensionNested", char="["))
     w(rule("DetectChar", attribute="Extension", context="#pop", char="]"))
@@ -488,6 +485,9 @@ def build():
     w("      </context>")
     w('      <context name="TitleExtensionNested" attribute="Extension" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Extension", context="#stay", String=r"\\."))
+    w(rule("RegExpr", attribute="Footnote", context="#stay", String=r'\[\^[^\]"\s]+\]'))
+    w(rule("RegExpr", attribute="Footnote", context="#stay",
+           String=r'\^\[(?:\\.|[^"\]\\])*\]'))
     w(rule("RegExpr", attribute="Link", context="TitleLink", String=title_link_open))
     w(rule("DetectChar", attribute="Extension", context="TitleExtensionNested", char="["))
     w(rule("DetectChar", attribute="Extension", context="#pop", char="]"))

@@ -4,21 +4,38 @@ Quote Marker
  |
  Normal Text
 > ::: >
-|||
+|||  |
 Quote Marker
- ||
+ ||  |
  Normal Text
-  |
+  |  |
   Quote Marker
+     |
+     Normal Text
 > in quote
 ||
 Quote Marker
  |
  Normal Text
 > :::
-|||
+| |
 Quote Marker
- ||
- Normal Text
   |
   Div
+
+|
+Normal Text
+::: >
+|
+Quote Marker
+Later quote.
+|
+Normal Text
+:::
+|
+Div
+^ Caption.
+||
+Caption Marker
+ |
+ Caption

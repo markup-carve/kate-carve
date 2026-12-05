@@ -142,7 +142,7 @@
       <context name="QuoteBody1" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteInline">
         <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
         <RegExpr attribute="Thematic Break" context="#pop!QuoteInline" String="\*{3,}[ \t]*$"/>
-        <RegExpr attribute="Quote Marker" context="#pop!FigureGroup" String="(:{3,})(?=[ \t]*&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuotedFigureGroup" String="(:{3,})(?=[ \t]*&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
         <RegExpr attribute="Div" context="#pop!DivLine" String=":{3,}"/>
         <RegExpr attribute="Attribute" context="#pop!QuoteInline" String="(?:\{[#.a-zA-Z%][^{}]*\})+[ \t]*$"/>
         <RegExpr attribute="Definition Marker" context="#pop!QuotedTerm" String="::(?= )"/>
@@ -156,7 +156,7 @@
       <context name="QuoteBody2" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteInline">
         <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
         <RegExpr attribute="Thematic Break" context="#pop!QuoteInline" String="\*{3,}[ \t]*$"/>
-        <RegExpr attribute="Quote Marker" context="#pop!FigureGroup" String="(:{3,})(?=[ \t]*&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuotedFigureGroup" String="(:{3,})(?=[ \t]*&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
         <RegExpr attribute="Div" context="#pop!DivLine" String=":{3,}"/>
         <RegExpr attribute="Attribute" context="#pop!QuoteInline" String="(?:\{[#.a-zA-Z%][^{}]*\})+[ \t]*$"/>
         <RegExpr attribute="Definition Marker" context="#pop!QuotedTerm" String="::(?= )"/>
@@ -170,7 +170,7 @@
       <context name="QuoteBody3" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteInline">
         <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
         <RegExpr attribute="Thematic Break" context="#pop!QuoteInline" String="\*{3,}[ \t]*$"/>
-        <RegExpr attribute="Quote Marker" context="#pop!FigureGroup" String="(:{3,})(?=[ \t]*&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuotedFigureGroup" String="(:{3,})(?=[ \t]*&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
         <RegExpr attribute="Div" context="#pop!DivLine" String=":{3,}"/>
         <RegExpr attribute="Attribute" context="#pop!QuoteInline" String="(?:\{[#.a-zA-Z%][^{}]*\})+[ \t]*$"/>
         <RegExpr attribute="Definition Marker" context="#pop!QuotedTerm" String="::(?= )"/>
@@ -184,7 +184,7 @@
       <context name="QuoteBody4" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteInline">
         <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
         <RegExpr attribute="Thematic Break" context="#pop!QuoteInline" String="\*{3,}[ \t]*$"/>
-        <RegExpr attribute="Quote Marker" context="#pop!FigureGroup" String="(:{3,})(?=[ \t]*&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuotedFigureGroup" String="(:{3,})(?=[ \t]*&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
         <RegExpr attribute="Div" context="#pop!DivLine" String=":{3,}"/>
         <RegExpr attribute="Attribute" context="#pop!QuoteInline" String="(?:\{[#.a-zA-Z%][^{}]*\})+[ \t]*$"/>
         <RegExpr attribute="Definition Marker" context="#pop!QuotedTerm" String="::(?= )"/>
@@ -198,7 +198,7 @@
       <context name="QuoteBody5" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteInline">
         <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
         <RegExpr attribute="Thematic Break" context="#pop!QuoteInline" String="\*{3,}[ \t]*$"/>
-        <RegExpr attribute="Quote Marker" context="#pop!FigureGroup" String="(:{3,})(?=[ \t]*&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuotedFigureGroup" String="(:{3,})(?=[ \t]*&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
         <RegExpr attribute="Div" context="#pop!DivLine" String=":{3,}"/>
         <RegExpr attribute="Attribute" context="#pop!QuoteInline" String="(?:\{[#.a-zA-Z%][^{}]*\})+[ \t]*$"/>
         <RegExpr attribute="Definition Marker" context="#pop!QuotedTerm" String="::(?= )"/>
@@ -212,7 +212,7 @@
       <context name="QuoteBody6" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteInline">
         <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
         <RegExpr attribute="Thematic Break" context="#pop!QuoteInline" String="\*{3,}[ \t]*$"/>
-        <RegExpr attribute="Quote Marker" context="#pop!FigureGroup" String="(:{3,})(?=[ \t]*&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuotedFigureGroup" String="(:{3,})(?=[ \t]*&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
         <RegExpr attribute="Div" context="#pop!DivLine" String=":{3,}"/>
         <RegExpr attribute="Attribute" context="#pop!QuoteInline" String="(?:\{[#.a-zA-Z%][^{}]*\})+[ \t]*$"/>
         <RegExpr attribute="Definition Marker" context="#pop!QuotedTerm" String="::(?= )"/>
@@ -1177,6 +1177,14 @@
         <RegExpr attribute="Quote Marker" context="NestedDiv" String="(:{3,})(?=[ \t]*&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)" firstNonSpace="true"/>
         <RegExpr attribute="Div" context="NestedDiv" String="(:{3,})(?=[ \t]*\S)" firstNonSpace="true"/>
         <IncludeRules context="Normal"/>
+      </context>
+      <context name="QuotedFigureGroup" attribute="Normal Text" lineEndContext="#stay" dynamic="true">
+        <RegExpr attribute="Quote Marker" context="#pop!QuotedFigureClose" String="^\s*(?:&gt;\s*)+%1:*[ \t]*$" dynamic="true" lookAhead="true"/>
+        <IncludeRules context="Normal"/>
+      </context>
+      <context name="QuotedFigureClose" attribute="Normal Text" lineEndContext="#pop">
+        <RegExpr attribute="Quote Marker" context="#stay" String="^\s*(?:&gt;\s*)+"/>
+        <RegExpr attribute="Div" context="#pop!AfterFence" String=":{3,}[ \t]*$"/>
       </context>
       <context name="NestedDiv" attribute="Normal Text" lineEndContext="#stay" dynamic="true">
         <RegExpr attribute="Div" context="#pop" String="^\s*%1:*[ \t]*$" dynamic="true"/>

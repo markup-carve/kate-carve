@@ -1,0 +1,7 @@
+::: note "Say \"%%okay @alice #tag"
+Body.
+:::
+
+::: note "%% @alice #tag :ok:"
+Body.
+:::

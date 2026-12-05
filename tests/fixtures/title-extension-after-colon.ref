@@ -1,0 +1,27 @@
+::: note "x::note[[a](u)][b]"
+|  |    |        |       |  |
+Div|    Div Title|       Reference
+   |             |          |
+   Div Name      Link       Div Title
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "x :note[[a](u)][b]"
+|  |    |   |     |  |  ||  |
+Div|    Div Title Link  Extension
+   |        |        |   |  |
+   Div Name Extension|   Link
+                     |      |
+                     URL    Div Title
+Body.
+|
+Normal Text
+:::
+|
+Div

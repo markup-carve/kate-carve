@@ -379,54 +379,77 @@ def build():
     w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"\s*[|\\]"))
     w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"\s*[A-Za-z][\w-]*"))
     w(rule("RegExpr", attribute="Div Title", context="#stay", String=r'\s*"[^"\\`/*{\[!$<@#:^%]*"'))
-    w(rule("RegExpr", attribute="Div Title", context="DivTitle",
+    w(rule("RegExpr", attribute="Div Title", context="DivTitleStart",
            String=r'\s*"(?=(?:\\.|[^"\\])*")'))
     w(rule("RegExpr", attribute="Attribute", context="#stay", String=r"\s*\{[^}]*\}"))
+    w("      </context>")
+    w('      <context name="DivTitleStart" attribute="Div Title" lineEndContext="#pop" '
+      'fallthroughContext="#pop!DivTitle">')
+    w(rule("RegExpr", attribute="Comment", context="#pop!DivTitle",
+           String=r'%%(?!%)(?:\\.|[^"\\])*'))
     w("      </context>")
     w('      <context name="DivTitle" attribute="Div Title" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Div Title", context="#stay", String=r"\\."))
     w(rule("DetectChar", attribute="Div Title", context="#pop", char='"'))
-    w(rule("RegExpr", attribute="Comment", context="#stay",
-           String=r'(?<=\s)%%(?!%)(?:\\.|[^"\\])*'))
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
     w('      <context name="TitleInline" attribute="Div Title" lineEndContext="#stay">')
+    w(rule("RegExpr", attribute="Comment", context="#stay",
+           String=r'(?<=\s)%%(?!%)(?:\\.|[^"\\])*'))
     # A title ends at its quote; an inline closer in a following label or
     # attribute cannot pair with an opener here. Test the complete span before
     # opening a style context; nested spans then use these same bounded rules.
-    code_inside_title = r'(`++)(?:(?!\1|")[^"\\]|\\.)*\1(?!`)'
+    code_inside_title = r'(?<title_ticks>`++)(?:(?!\k<title_ticks>|")[^"\\]|\\.)*\k<title_ticks>(?!`)'
     title_destination = r'(?<title_dest>\((?:\\.|[^"()\\]|(?&title_dest))*\))'
-    title_label = r'(?<title_label>\[(?:\\.|[^"\[\]\\]|(?&title_label))*\])'
-    link_inside_title = r'!?' + title_label + r'(?:' + title_destination + r'|\[[^"\]]*\])?'
+    title_image_label = r'(?<title_image_label>\[(?:\\.|[^"\[\]\\]|(?&title_image_label))*\])'
+    image_in_label = r'(?<image_in_label>\[(?:\\.|[^"\[\]\\]|(?&image_in_label))*\])'
+    code_in_label = r'(?<label_ticks>`++)(?:(?!\k<label_ticks>|")[^"\\]|\\.)*\k<label_ticks>(?!`)'
+    title_label = (r'(?<title_label>\[(?:\\.|' + code_in_label + r'|!' + image_in_label +
+                   r'|(?!(?<=\s)%%(?!%))[^"\[\]\\]|(?&title_label))*\])')
+    title_link_open = r'(?=' + title_label + r')\['
+    title_image_open = r'!(?=' + title_image_label + r')\['
+    link_inside_title = (r'(?:!' + title_image_label + r'|' + title_label + r')'
+                         r'(?:' + title_destination + r'|\[[^"\]]*\])?')
     for name, prefix in (("Math", r"\$\$?"), ("Code", "")):
         w(rule("RegExpr", attribute=name, context="#stay",
                String=prefix + r'(?<!`)(`++)(?!`)(?:\\.|[^"\\])*?(?<!`)\1(?!`)'))
     for _name, opener, closer in BRACED:
-        plain = r'(?!(?:' + re.escape(closer) + r'))[^"\\`\[]'
+        plain = r'(?!(?:' + re.escape(closer) + r'|(?<=\s)%%(?!%)))[^"\\`\[]'
         bounded = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
         w(rule("RegExpr", attribute=_name, context=f"TitleBraced_{_name}",
                String=re.escape(opener) + "(?=" + bounded + re.escape(closer) + ")"))
     title_strong = (r'(?<![\p{L}\p{N}*\\])\*(?=[^\s*])'
                     r'(?:\\.|' + code_inside_title + '|' + link_inside_title +
-                    r'|[^"*`\[\\])*?'
+                    r'|(?!(?<=\s)%%(?!%))[^"*`\[\\])*?'
                     r'(?<=[^\s\\])\*(?![\p{L}\p{N}*])')
     title_emph = (r'(?<![\p{L}\p{N}/:\\])/(?=[^\s/])'
                   r'(?:\\.|' + code_inside_title + '|' + link_inside_title +
-                  r'|[^"/`\[\\])*?'
+                  r'|(?!(?<=\s)%%(?!%))[^"/`\[\\])*?'
                   r'(?<=[^\s\\])/(?![\p{L}\p{N}/])')
     w(rule("RegExpr", attribute="Strong", context="TitleStrong",
            String=r"(?=" + title_strong + r")\*"))
     w(rule("RegExpr", attribute="Emphasis", context="TitleEmph",
            String=r"(?=" + title_emph + r")/"))
-    w(rule("RegExpr", attribute="Link", context="TitleLink",
-           String=r'!?(?=' + title_label + r')\['))
+    w(rule("RegExpr", attribute="Extension", context="TitleExtension",
+           String=SIGIL + r'(?<!:):[A-Za-z_](?:[A-Za-z0-9_-]*[A-Za-z0-9])?'
+                  r'(?=' + title_label + r')\['))
+    w(rule("RegExpr", attribute="Mention", context="#stay", String=SIGIL + "@" + RUN_FREE + NAME))
+    w(rule("RegExpr", attribute="Tag", context="#stay",
+           String=SIGIL + r"(?:(?<!\{)|(?<=\\\{)|(?![^{}\n]*\}))#" + RUN_FREE + NAME))
+    w(rule("RegExpr", attribute="Symbol", context="#stay",
+           String=SIGIL + r":[A-Za-z0-9+-][A-Za-z0-9_+-]*(?<!-):"))
+    w(rule("RegExpr", attribute="Footnote", context="#stay", String=r'\[\^[^\]"\s]+\]'))
     w(rule("RegExpr", attribute="Footnote", context="#stay",
            String=r'\^\[(?:\\.|[^"\]\\])*\]'))
+    w(rule("RegExpr", attribute="Link", context="TitleImage", String=title_image_open))
+    w(rule("RegExpr", attribute="Link", context="TitleLink",
+           String=title_link_open))
     w(rule("RegExpr", attribute="Cross Reference", context="#stay", String=r'</#[^>"\s]+>'))
     w("      </context>")
     def nested_title_rules(parent_close, parent_attribute):
         for child_name, opener, closer in BRACED:
-            plain = r'(?!(?:' + re.escape(closer) + '|' + parent_close + r'))[^"\\`\[]'
+            plain = (r'(?!(?:' + re.escape(closer) + '|' + parent_close +
+                     r'|(?<=\s)%%(?!%)))[^"\\`\[]')
             body = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
             w(rule("RegExpr", attribute=child_name, context=f"TitleBraced_{child_name}",
                    String=re.escape(opener) + "(?=" + body + re.escape(closer) + ")"))
@@ -459,18 +482,54 @@ def build():
     nested_title_rules(r'\]', "Link")
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
+    w('      <context name="TitleImage" attribute="Link" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Link", context="#stay", String=r"\\."))
+    w(rule("DetectChar", attribute="Link", context="TitleImageNested", char="["))
+    w(rule("DetectChar", attribute="Link", context="#pop!TitleLinkTail", char="]"))
+    w("      </context>")
+    w('      <context name="TitleImageNested" attribute="Link" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Link", context="#stay", String=r"\\."))
+    w(rule("DetectChar", attribute="Link", context="TitleImageNested", char="["))
+    w(rule("DetectChar", attribute="Link", context="#pop", char="]"))
+    w("      </context>")
     w('      <context name="TitleLinkTail" attribute="Div Title" lineEndContext="#pop" '
       'fallthroughContext="#pop">')
     w(rule("RegExpr", attribute="URL", context="#pop", String=title_destination))
     w(rule("RegExpr", attribute="Reference", context="#pop", String=r'\[[^"\]]*\]'))
     w("      </context>")
+    w('      <context name="TitleExtension" attribute="Extension" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Extension", context="#stay", String=r"\\."))
+    w(rule("RegExpr", attribute="Footnote", context="#stay", String=r'\[\^[^\]"\s]+\]'))
+    w(rule("RegExpr", attribute="Footnote", context="#stay",
+           String=r'\^\[(?:\\.|[^"\]\\])*\]'))
+    w(rule("RegExpr", attribute="Link", context="TitleImage", String=title_image_open))
+    w(rule("RegExpr", attribute="Link", context="TitleLink", String=title_link_open))
+    w(rule("DetectChar", attribute="Extension", context="TitleExtensionNested", char="["))
+    w(rule("DetectChar", attribute="Extension", context="#pop", char="]"))
+    nested_title_rules(r'\]', "Extension")
+    w(rule("IncludeRules", context="TitleInline"))
+    w("      </context>")
+    w('      <context name="TitleExtensionNested" attribute="Extension" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Extension", context="#stay", String=r"\\."))
+    w(rule("RegExpr", attribute="Footnote", context="#stay", String=r'\[\^[^\]"\s]+\]'))
+    w(rule("RegExpr", attribute="Footnote", context="#stay",
+           String=r'\^\[(?:\\.|[^"\]\\])*\]'))
+    w(rule("RegExpr", attribute="Link", context="TitleImage", String=title_image_open))
+    w(rule("RegExpr", attribute="Link", context="TitleLink", String=title_link_open))
+    w(rule("DetectChar", attribute="Extension", context="TitleExtensionNested", char="["))
+    w(rule("DetectChar", attribute="Extension", context="#pop", char="]"))
+    nested_title_rules(r'\]', "Extension")
+    w(rule("IncludeRules", context="TitleInline"))
+    w("      </context>")
     w('      <context name="TitleStrong" attribute="Strong" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Strong", context="#stay", String=r"\\."))
     w(rule("RegExpr", attribute="Strong", context="#pop",
            String=r'(?<=[^\s\\])\*(?![\p{L}\p{N}*])'))
     nested_title_rules(r'\*', "Strong")
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
     w('      <context name="TitleEmph" attribute="Emphasis" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Emphasis", context="#stay", String=r"\\."))
     w(rule("RegExpr", attribute="Emphasis", context="#pop",
            String=r'(?<=[^\s\\])/(?![\p{L}\p{N}/])'))
     nested_title_rules(r'/', "Emphasis")

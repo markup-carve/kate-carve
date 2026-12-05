@@ -339,3 +339,223 @@ Normal Text
 :::
 |
 Div
+
+|
+Normal Text
+::: note "*a `b` c* and /a `b` c/ and {_a `b` c_}"
+|  |    | |  |  |  |    |  |  |  |    |   |  |   |
+Div|    Div Title  Div Title  Emphasis|   Code   Div Title
+   |      |  |  |       |  |     |    |      |
+   Div Name  Code       Emphasis Div Title   Underline
+          |     |          |          |
+          Strong|          Code       Underline
+                |
+                Strong
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Hi :note[okay]"
+|  |    |    |          |
+Div|    Div Title       Div Title
+   |         |
+   Div Name  Extension
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Use *[a [b]](url)*"
+|  |    |     ||      |    ||
+Div|    Div Title     URL  Strong
+   |          ||            |
+   Div Name   Strong        Div Title
+               |
+               Link
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Use *[x](a(b(c)d)e) rest*"
+|  |    |     ||  |          |     |
+Div|    Div Title URL        Strong|
+   |          ||                   |
+   Div Name   Strong               Div Title
+               |
+               Link
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Hi :note[a [b]"
+|  |    |            |  |
+Div|    Div Title    Link
+   |                    |
+   Div Name             Div Title
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Hi :note[a [b]]"
+|  |    |    |       |  ||
+Div|    Div Title    Link|
+   |         |          ||
+   Div Name  Extension  Extension
+                         |
+                         Div Title
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Hi :note[unfinished *yes*"
+|  |    |                     |    |
+Div|    Div Title             Strong
+   |                               |
+   Div Name                        Div Title
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Hi :note[[yes](url)]"
+|  |    |    |     |    |    ||
+Div|    Div Title  Link URL  Extension
+   |         |                |
+   Div Name  Extension        Div Title
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Hi :note[unfinished @user and #tag"
+|  |    |                     |    |    |   |
+Div|    Div Title             Mention   Tag Div Title
+   |                               |
+   Div Name                        Div Title
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+[ref2]: /url
+|      ||
+Reference
+       ||
+       Normal Text
+        |
+        URL
+
+|
+Normal Text
+::: note "Hi :note[see [ref2]]"
+|  |    |    |         |     ||
+Div|    Div Title      Link  Extension
+   |         |                |
+   Div Name  Extension        Div Title
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Hi {#id} and #tag"
+|  |    |              |   |
+Div|    Div Title      Tag Div Title
+   |
+   Div Name
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Hi :note[foo [^bar] baz]"
+|  |    |    |         |     |    |
+Div|    Div Title      Footnote   Div Title
+   |         |               |
+   Div Name  Extension       Extension
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Use *[[[[[[[[[[x]]]]]]]]]] end*"
+|  |    |     ||                    |    |
+Div|    Div Title                   Strong
+   |          ||                         |
+   Div Name   Strong                     Div Title
+               |
+               Link
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "![@user #tag :ok:](url) *yes*"
+|  |    | |                 |    ||    |
+Div|    Div Title           URL  Div Title
+   |      |                       |    |
+   Div Name                       Strong
+          |                            |
+          Link                         Div Title
+Body.
+|
+Normal Text
+:::
+|
+Div

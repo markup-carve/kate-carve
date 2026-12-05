@@ -1,0 +1,43 @@
+::: note ":outer[![a %% b](u)]"
+|  |    | |      |        |  ||
+Div|    Div Title|        URL|Div Title
+   |      |      |           |
+   Div Name      Link        Extension
+          |
+          Extension
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note ":outer[`x %% y`]"
+|  |    | |      |       ||
+Div|    Div Title|       Extension
+   |      |      |        |
+   Div Name      Code     Div Title
+          |
+          Extension
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "*hi %% comment*"
+|  |    |     |          |
+Div|    Div Title        Div Title
+   |          |
+   Div Name   Comment
+Body.
+|
+Normal Text
+:::
+|
+Div

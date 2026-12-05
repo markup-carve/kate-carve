@@ -91,3 +91,61 @@ Body.
 ::: note "Read [ref]"
 Body.
 :::
+
+::: note "*a `b` c* and /a `b` c/ and {_a `b` c_}"
+Body.
+:::
+
+::: note "Hi :note[okay]"
+Body.
+:::
+
+::: note "Use *[a [b]](url)*"
+Body.
+:::
+
+::: note "Use *[x](a(b(c)d)e) rest*"
+Body.
+:::
+
+::: note "Hi :note[a [b]"
+Body.
+:::
+
+::: note "Hi :note[a [b]]"
+Body.
+:::
+
+::: note "Hi :note[unfinished *yes*"
+Body.
+:::
+
+::: note "Hi :note[[yes](url)]"
+Body.
+:::
+
+::: note "Hi :note[unfinished @user and #tag"
+Body.
+:::
+
+[ref2]: /url
+
+::: note "Hi :note[see [ref2]]"
+Body.
+:::
+
+::: note "Hi {#id} and #tag"
+Body.
+:::
+
+::: note "Hi :note[foo [^bar] baz]"
+Body.
+:::
+
+::: note "Use *[[[[[[[[[[x]]]]]]]]]] end*"
+Body.
+:::
+
+::: note "![@user #tag :ok:](url) *yes*"
+Body.
+:::

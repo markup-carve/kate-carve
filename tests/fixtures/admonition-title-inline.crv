@@ -41,3 +41,11 @@ Body.
 ::: note "Use *bold /italic/* and {_under *bold*_}"
 Body.
 :::
+
+::: note "Use {_under\_} more_}"
+Body.
+:::
+
+::: note "Read [*bold*](https://example.com)"
+Body.
+:::

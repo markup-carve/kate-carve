@@ -85,8 +85,8 @@ Div
 |
 Normal Text
 ::: note "Math $`x` and [docs](https://example.com)"
-|  |    |      |   |    |                          |
-Div|    Div Title  Div Title                       Div Title
+|  |    |      |   |    |     |                    |
+Div|    Div Title  Div Title  URL                  Div Title
    |           |        |
    Div Name    Math     Link
 Body.
@@ -151,6 +151,36 @@ Div|    Div Title   Emphasis|Div Title    Strong| Div Title
    Div Name   Strong        Strong|             Underline
                                   |
                                   Underline
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Use {_under\_} more_}"
+|  |    |     |                |
+Div|    Div Title              Div Title
+   |          |
+   Div Name   Underline
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Read [*bold*](https://example.com)"
+|  |    |      ||     ||                    |
+Div|    Div Title     Link                  Div Title
+   |           ||      |
+   Div Name    Link    URL
+                |
+                Strong
 Body.
 |
 Normal Text

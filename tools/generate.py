@@ -408,17 +408,28 @@ def build():
            String=r"(?=" + title_strong + r")\*"))
     w(rule("RegExpr", attribute="Emphasis", context="TitleEmph",
            String=r"(?=" + title_emph + r")/"))
-    w(rule("RegExpr", attribute="Link", context="#stay",
-           String=r'!?\[(?:\\.|[^"\[\]\\])*\](?:\([^"()]*\)|\[[^"\]]*\])'))
+    w(rule("RegExpr", attribute="Link", context="TitleLink",
+           String=r'!?\[(?=(?:\\.|[^"\[\]\\])*\](?:\([^"()]*\)|\[[^"\]]*\]))'))
     w(rule("RegExpr", attribute="Footnote", context="#stay",
            String=r'\^\[(?:\\.|[^"\]\\])*\]'))
     w(rule("RegExpr", attribute="Cross Reference", context="#stay", String=r'</#[^>"\s]+>'))
     w("      </context>")
     for name, _opener, closer in BRACED:
         w(f'      <context name="TitleBraced_{name}" attribute="{name}" lineEndContext="#pop">')
+        w(rule("RegExpr", attribute=name, context="#stay", String=r"\\."))
         w(rule("StringDetect", attribute=name, context="#pop", String=closer))
         w(rule("IncludeRules", context="TitleInline"))
         w("      </context>")
+    w('      <context name="TitleLink" attribute="Link" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Link", context="#stay", String=r"\\."))
+    w(rule("DetectChar", attribute="Link", context="#pop!TitleLinkTail", char="]"))
+    w(rule("IncludeRules", context="TitleInline"))
+    w("      </context>")
+    w('      <context name="TitleLinkTail" attribute="Div Title" lineEndContext="#pop" '
+      'fallthroughContext="#pop">')
+    w(rule("RegExpr", attribute="URL", context="#pop", String=r'\([^"()]*\)'))
+    w(rule("RegExpr", attribute="Reference", context="#pop", String=r'\[[^"\]]*\]'))
+    w("      </context>")
     w('      <context name="TitleStrong" attribute="Strong" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Strong", context="#pop",
            String=r'(?<=[^\s\\])\*(?![\p{L}\p{N}*])'))

@@ -431,3 +431,31 @@ Normal Text
 :::
 |
 Div
+
+|
+Normal Text
+::: note "Hi :note[unfinished *yes*"
+|  |    |                     |    |
+Div|    Div Title             Strong
+   |                               |
+   Div Name                        Div Title
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Hi :note[[yes](url)]"
+|  |    |    |     |    |    ||
+Div|    Div Title  Link URL  Extension
+   |         |                |
+   Div Name  Extension        Div Title
+Body.
+|
+Normal Text
+:::
+|
+Div

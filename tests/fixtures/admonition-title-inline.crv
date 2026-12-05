@@ -115,3 +115,11 @@ Body.
 ::: note "Hi :note[a [b]]"
 Body.
 :::
+
+::: note "Hi :note[unfinished *yes*"
+Body.
+:::
+
+::: note "Hi :note[[yes](url)]"
+Body.
+:::

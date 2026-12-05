@@ -394,7 +394,7 @@ def build():
     # opening a style context; nested spans then use these same bounded rules.
     code_inside_title = r'(?<title_ticks>`++)(?:(?!\k<title_ticks>|")[^"\\]|\\.)*\k<title_ticks>(?!`)'
     title_destination = r'(?<title_dest>\((?:\\.|[^"()\\]|(?&title_dest))*\))'
-    title_label = r'(?<title_label>\[(?:\\.|[^"\[\]\\]|(?&title_label))*\])'
+    title_label = r'(?<title_label>\[(?:\\.|(?!(?<=\s)%%(?!%))[^"\[\]\\]|(?&title_label))*\])'
     title_link_open = r'(?=' + title_label + r')\['
     title_image_open = r'!(?=' + title_label + r')\['
     link_inside_title = r'!?' + title_label + r'(?:' + title_destination + r'|\[[^"\]]*\])?'
@@ -509,12 +509,14 @@ def build():
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
     w('      <context name="TitleStrong" attribute="Strong" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Strong", context="#stay", String=r"\\."))
     w(rule("RegExpr", attribute="Strong", context="#pop",
            String=r'(?<=[^\s\\])\*(?![\p{L}\p{N}*])'))
     nested_title_rules(r'\*', "Strong")
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
     w('      <context name="TitleEmph" attribute="Emphasis" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Emphasis", context="#stay", String=r"\\."))
     w(rule("RegExpr", attribute="Emphasis", context="#pop",
            String=r'(?<=[^\s\\])/(?![\p{L}\p{N}/])'))
     nested_title_rules(r'/', "Emphasis")

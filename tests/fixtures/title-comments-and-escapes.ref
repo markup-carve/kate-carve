@@ -1,0 +1,43 @@
+::: note ":outer[text %% comment]"
+|  |    |             |          |
+Div|    Div Title     Comment    Div Title
+   |
+   Div Name
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note ":outer[text%%suffix]"
+|  |    | |                   |
+Div|    Div Title             Div Title
+   |      |
+   Div Name
+          |
+          Extension
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "*\@alice* and /\#tag/"
+|  |    | |        |    |      |
+Div|    Div Title  Div Title   Div Title
+   |      |             |
+   Div Name             Emphasis
+          |
+          Strong
+Body.
+|
+Normal Text
+:::
+|
+Div

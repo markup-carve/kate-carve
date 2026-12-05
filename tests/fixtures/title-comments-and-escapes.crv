@@ -1,0 +1,11 @@
+::: note ":outer[text %% comment]"
+Body.
+:::
+
+::: note ":outer[text%%suffix]"
+Body.
+:::
+
+::: note "*\@alice* and /\#tag/"
+Body.
+:::

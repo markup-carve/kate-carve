@@ -65,3 +65,7 @@ Body.
 ::: note "See [docs](https://site.test/a(b)c)"
 Body.
 :::
+
+::: note "[foo *bar](url) baz*" {#id}
+Body.
+:::

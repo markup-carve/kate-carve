@@ -243,3 +243,19 @@ Normal Text
 :::
 |
 Div
+
+|
+Normal Text
+::: note "[foo *bar](url) baz*" {#id}
+|  |    | |         |    |     |
+Div|    Div Title   URL  Div Title
+   |      |                    |
+   Div Name                    Attribute
+          |
+          Link
+Body.
+|
+Normal Text
+:::
+|
+Div

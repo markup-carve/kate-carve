@@ -429,6 +429,18 @@ def build():
     w('      <context name="TitleLink" attribute="Link" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Link", context="#stay", String=r"\\."))
     w(rule("DetectChar", attribute="Link", context="#pop!TitleLinkTail", char="]"))
+    for name, opener, closer in BRACED:
+        plain = r'(?!(?:' + re.escape(closer) + r'|\]))[^"\\`\[]'
+        bounded = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
+        w(rule("RegExpr", attribute=name, context=f"TitleBraced_{name}",
+               String=re.escape(opener) + "(?=" + bounded + re.escape(closer) + ")"))
+    strong_in_link = title_strong.replace(r'[^"*`\[\\]', r'[^"*`\[\]\\]')
+    emph_in_link = title_emph.replace(r'[^"/`\[\\]', r'[^"/`\[\]\\]')
+    w(rule("RegExpr", attribute="Strong", context="TitleStrong",
+           String=r"(?=" + strong_in_link + r")\*"))
+    w(rule("RegExpr", attribute="Emphasis", context="TitleEmph",
+           String=r"(?=" + emph_in_link + r")/"))
+    w(rule("RegExpr", attribute="Link", context="#stay", String=r'[*/]|\{[_~=^,/*]'))
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
     w('      <context name="TitleLinkTail" attribute="Div Title" lineEndContext="#pop" '

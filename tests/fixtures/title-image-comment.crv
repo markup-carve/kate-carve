@@ -1,0 +1,7 @@
+::: note "![a %% c](u)"
+Body.
+:::
+
+::: note "%% @alice #tag :ok:"
+Body.
+:::

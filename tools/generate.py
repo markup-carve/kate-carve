@@ -384,20 +384,22 @@ def build():
     w('      <context name="DivTitle" attribute="Div Title" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Div Title", context="#stay", String=r"\\."))
     w(rule("DetectChar", attribute="Div Title", context="#pop", char='"'))
-    w(rule("RegExpr", attribute="Comment", context="#stay",
-           String=r'(?<=\s)%%(?!%)(?:\\.|[^"\\])*'))
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
     w('      <context name="TitleInline" attribute="Div Title" lineEndContext="#stay">')
+    w(rule("RegExpr", attribute="Comment", context="#stay",
+           String=r'(?:(?<=\s)|(?<="))%%(?!%)(?:\\.|[^"\\])*'))
     # A title ends at its quote; an inline closer in a following label or
     # attribute cannot pair with an opener here. Test the complete span before
     # opening a style context; nested spans then use these same bounded rules.
     code_inside_title = r'(?<title_ticks>`++)(?:(?!\k<title_ticks>|")[^"\\]|\\.)*\k<title_ticks>(?!`)'
     title_destination = r'(?<title_dest>\((?:\\.|[^"()\\]|(?&title_dest))*\))'
     title_label = r'(?<title_label>\[(?:\\.|(?!(?<=\s)%%(?!%))[^"\[\]\\]|(?&title_label))*\])'
+    title_image_label = r'(?<title_image_label>\[(?:\\.|[^"\[\]\\]|(?&title_image_label))*\])'
     title_link_open = r'(?=' + title_label + r')\['
-    title_image_open = r'!(?=' + title_label + r')\['
-    link_inside_title = r'!?' + title_label + r'(?:' + title_destination + r'|\[[^"\]]*\])?'
+    title_image_open = r'!(?=' + title_image_label + r')\['
+    link_inside_title = (r'(?:!' + title_image_label + r'|' + title_label + r')'
+                         r'(?:' + title_destination + r'|\[[^"\]]*\])?')
     for name, prefix in (("Math", r"\$\$?"), ("Code", "")):
         w(rule("RegExpr", attribute=name, context="#stay",
                String=prefix + r'(?<!`)(`++)(?!`)(?:\\.|[^"\\])*?(?<!`)\1(?!`)'))

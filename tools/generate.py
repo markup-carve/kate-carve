@@ -375,7 +375,7 @@ def build():
     w('      <context name="DivLine" attribute="Div" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"\s*[|\\]"))
     w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"\s*[A-Za-z][\w-]*"))
-    w(rule("RegExpr", attribute="Div Title", context="#stay", String=r'\s*"[^"\\`/*{\[!$<@#:^]*"'))
+    w(rule("RegExpr", attribute="Div Title", context="#stay", String=r'\s*"[^"\\`/*{\[!$<@#:^%]*"'))
     w(rule("RegExpr", attribute="Div Title", context="DivTitle",
            String=r'\s*"(?=(?:\\.|[^"\\])*")'))
     w(rule("RegExpr", attribute="Attribute", context="#stay", String=r"\s*\{[^}]*\}"))
@@ -383,6 +383,22 @@ def build():
     w('      <context name="DivTitle" attribute="Div Title" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Div Title", context="#stay", String=r"\\."))
     w(rule("DetectChar", attribute="Div Title", context="#pop", char='"'))
+    # Inline's pairing rules search the whole line. Eat an opener whose mate is
+    # beyond the title quote, so a group label cannot close a title span.
+    title_rest = r'(?:\\.|[^"\\])*'
+    for opener, closer in ((r"\*", r"\*"), (r"/", r"/"), (r"`+", r"`"),
+                           (r"\[", r"\]")):
+        w(rule("RegExpr", attribute="Div Title", context="#stay",
+               String=opener + "(?!" + title_rest + closer + ")"))
+    w(rule("RegExpr", attribute="Div Title", context="#stay",
+           String=r"\$(`+)(?!" + title_rest + r"\1)"))
+    for opener, closer in ((r"\^(?=\[)", r"\]"), (r"!(?=\[)", r"\]"), (r"<", r">"),
+                           (r"\{\{", r"\}\}")):
+        w(rule("RegExpr", attribute="Div Title", context="#stay",
+               String=opener + "(?!" + title_rest + closer + ")"))
+    for _name, opener, closer in BRACED:
+        w(rule("RegExpr", attribute="Div Title", context="#stay",
+               String=re.escape(opener) + "(?!" + title_rest + re.escape(closer) + ")"))
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
 

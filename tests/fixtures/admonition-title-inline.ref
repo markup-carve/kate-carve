@@ -37,3 +37,61 @@ Normal Text
 :::
 |
 Div
+
+|
+Normal Text
+::: note "Foo *bar" [x*]
+|  |    |          | ||
+Div|    Div Title  Div|
+   |                 ||
+   Div Name          Div Name
+                      |
+                      Div
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Foo `bar" [`]
+|  |    |          |
+Div|    Div Title  Div
+   |
+   Div Name
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Title %% comment"
+|  |    |       |
+Div|    Div Title
+   |            |
+   Div Name     Comment
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Math $`x` and [docs](https://example.com)"
+|  |    |      |   |    |     |                    |
+Div|    Div Title  Div Title  URL                  Div Title
+   |           |        |
+   Div Name    Math     Link
+Body.
+|
+Normal Text
+:::
+|
+Div

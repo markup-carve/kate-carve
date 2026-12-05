@@ -967,13 +967,29 @@
       <context name="DivLine" attribute="Div" lineEndContext="#pop">
         <RegExpr attribute="Div Name" context="#stay" String="\s*[|\\]"/>
         <RegExpr attribute="Div Name" context="#stay" String="\s*[A-Za-z][\w-]*"/>
-        <RegExpr attribute="Div Title" context="#stay" String='\s*"[^"\\`/*{\[!$&lt;@#:^]*"'/>
+        <RegExpr attribute="Div Title" context="#stay" String='\s*"[^"\\`/*{\[!$&lt;@#:^%]*"'/>
         <RegExpr attribute="Div Title" context="DivTitle" String='\s*"(?=(?:\\.|[^"\\])*")'/>
         <RegExpr attribute="Attribute" context="#stay" String="\s*\{[^}]*\}"/>
       </context>
       <context name="DivTitle" attribute="Div Title" lineEndContext="#pop">
         <RegExpr attribute="Div Title" context="#stay" String="\\."/>
         <DetectChar attribute="Div Title" context="#pop" char='"'/>
+        <RegExpr attribute="Div Title" context="#stay" String='\*(?!(?:\\.|[^"\\])*\*)'/>
+        <RegExpr attribute="Div Title" context="#stay" String='/(?!(?:\\.|[^"\\])*/)'/>
+        <RegExpr attribute="Div Title" context="#stay" String='`+(?!(?:\\.|[^"\\])*`)'/>
+        <RegExpr attribute="Div Title" context="#stay" String='\[(?!(?:\\.|[^"\\])*\])'/>
+        <RegExpr attribute="Div Title" context="#stay" String='\$(`+)(?!(?:\\.|[^"\\])*\1)'/>
+        <RegExpr attribute="Div Title" context="#stay" String='\^(?=\[)(?!(?:\\.|[^"\\])*\])'/>
+        <RegExpr attribute="Div Title" context="#stay" String='!(?=\[)(?!(?:\\.|[^"\\])*\])'/>
+        <RegExpr attribute="Div Title" context="#stay" String='&lt;(?!(?:\\.|[^"\\])*&gt;)'/>
+        <RegExpr attribute="Div Title" context="#stay" String='\{\{(?!(?:\\.|[^"\\])*\}\})'/>
+        <RegExpr attribute="Div Title" context="#stay" String='\{_(?!(?:\\.|[^"\\])*_\})'/>
+        <RegExpr attribute="Div Title" context="#stay" String='\{\~(?!(?:\\.|[^"\\])*\~\})'/>
+        <RegExpr attribute="Div Title" context="#stay" String='\{=(?!(?:\\.|[^"\\])*=\})'/>
+        <RegExpr attribute="Div Title" context="#stay" String='\{\^(?!(?:\\.|[^"\\])*\^\})'/>
+        <RegExpr attribute="Div Title" context="#stay" String='\{,(?!(?:\\.|[^"\\])*,\})'/>
+        <RegExpr attribute="Div Title" context="#stay" String='\{/(?!(?:\\.|[^"\\])*/\})'/>
+        <RegExpr attribute="Div Title" context="#stay" String='\{\*(?!(?:\\.|[^"\\])*\*\})'/>
         <IncludeRules context="Inline"/>
       </context>
       <context name="FigureGroup" attribute="Normal Text" lineEndContext="#stay" dynamic="true">

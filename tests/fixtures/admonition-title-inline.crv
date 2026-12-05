@@ -9,3 +9,19 @@ Body.
 ::: tip "Say \"hello\" and *go*"
 Body.
 :::
+
+::: note "Foo *bar" [x*]
+Body.
+:::
+
+::: note "Foo `bar" [`]
+Body.
+:::
+
+::: note "Title %% comment"
+Body.
+:::
+
+::: note "Math $`x` and [docs](https://example.com)"
+Body.
+:::

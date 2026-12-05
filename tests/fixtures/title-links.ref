@@ -1,0 +1,146 @@
+::: note "See [docs](a\)b)"
+|  |    |     |     |     |
+Div|    Div Title   URL   Div Title
+   |          |
+   Div Name   Link
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "See [a [b] c](u) end"
+|  |    |     |        |  |
+Div|    Div Title      URL|
+   |          |           |
+   Div Name   Link        Div Title
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "See [docs] end"
+|  |    |     |     |
+Div|    Div Title   Div Title
+   |          |
+   Div Name   Link
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "See [docs][ref] end"
+|  |    |     |     |    |
+Div|    Div Title   Reference
+   |          |          |
+   Div Name   Link       Div Title
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+[docs]: u
+|      ||
+Reference
+       ||
+       Normal Text
+        |
+        URL
+[ref]: u
+|     ||
+Reference
+      ||
+      Normal Text
+       |
+       URL
+
+|
+Normal Text
+::: note "*See [docs](a\)b)* end"
+|  |    | |    |     |     ||
+Div|    Div Title    URL   Strong
+   |      |    |            |
+   Div Name    Link         Div Title
+          |
+          Strong
+B
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "See [x [y [z]]](u(v)w) end"
+|  |    |     |          |      |
+Div|    Div Title        URL    Div Title
+   |          |
+   Div Name   Link
+B
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: warning "x [docs][] y"
+|  |       |   |     | |
+Div|       Div Title Reference
+   |           |       |
+   Div Name    Link    Div Title
+B
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "![alt [n]](i\)j.png) end"
+|  |    | |         |         |
+Div|    Div Title   URL       Div Title
+   |      |
+   Div Name
+          |
+          Link
+B
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "{=see [d](a\)b)=} end"
+|  |    | |     |  |     | |
+Div|    Div Title  URL   Highlight
+   |      |     |          |
+   Div Name     Link       Div Title
+          |
+          Highlight
+B
+|
+Normal Text
+:::
+|
+Div

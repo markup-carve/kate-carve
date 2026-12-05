@@ -287,3 +287,55 @@ Normal Text
 :::
 |
 Div
+
+|
+Normal Text
+::: note "See [docs](a\)b)"
+|  |    |     |     |     |
+Div|    Div Title   URL   Div Title
+   |          |
+   Div Name   Link
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "See [a [b]](url)"
+|  |    |     |      |    |
+Div|    Div Title    URL  Div Title
+   |          |
+   Div Name   Link
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+[ref]: /url
+|     ||
+Reference
+      ||
+      Normal Text
+       |
+       URL
+
+|
+Normal Text
+::: note "Read [ref]"
+|  |    |      |    |
+Div|    Div Title   Div Title
+   |           |
+   Div Name    Link
+Body.
+|
+Normal Text
+:::
+|
+Div

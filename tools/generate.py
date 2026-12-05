@@ -392,8 +392,9 @@ def build():
     # attribute cannot pair with an opener here. Test the complete span before
     # opening a style context; nested spans then use these same bounded rules.
     code_inside_title = r'(`++)(?:(?!\1|")[^"\\]|\\.)*\1(?!`)'
-    title_destination = r'\((?:[^"()\s]|\([^"()]*\))*\)'
-    link_inside_title = r'\[(?:\\.|[^"\[\]\\])*\](?:' + title_destination + r'|\[[^"\]]*\])'
+    title_destination = r'(?<title_dest>\((?:\\.|[^"()\\]|(?&title_dest))*\))'
+    title_label = r'(?<title_label>\[(?:\\.|[^"\[\]\\]|(?&title_label))*\])'
+    link_inside_title = r'!?' + title_label + r'(?:' + title_destination + r'|\[[^"\]]*\])?'
     for name, prefix in (("Math", r"\$\$?"), ("Code", "")):
         w(rule("RegExpr", attribute=name, context="#stay",
                String=prefix + r'(?<!`)(`++)(?!`)(?:\\.|[^"\\])*?(?<!`)\1(?!`)'))
@@ -415,7 +416,7 @@ def build():
     w(rule("RegExpr", attribute="Emphasis", context="TitleEmph",
            String=r"(?=" + title_emph + r")/"))
     w(rule("RegExpr", attribute="Link", context="TitleLink",
-           String=r'!?\[(?=(?:\\.|[^"\[\]\\])*\](?:' + title_destination + r'|\[[^"\]]*\]))'))
+           String=r'!?(?=' + title_label + r')\['))
     w(rule("RegExpr", attribute="Footnote", context="#stay",
            String=r'\^\[(?:\\.|[^"\]\\])*\]'))
     w(rule("RegExpr", attribute="Cross Reference", context="#stay", String=r'</#[^>"\s]+>'))
@@ -443,7 +444,15 @@ def build():
         w("      </context>")
     w('      <context name="TitleLink" attribute="Link" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Link", context="#stay", String=r"\\."))
+    w(rule("DetectChar", attribute="Link", context="TitleLinkNested", char="["))
     w(rule("DetectChar", attribute="Link", context="#pop!TitleLinkTail", char="]"))
+    nested_title_rules(r'\]', "Link")
+    w(rule("IncludeRules", context="TitleInline"))
+    w("      </context>")
+    w('      <context name="TitleLinkNested" attribute="Link" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Link", context="#stay", String=r"\\."))
+    w(rule("DetectChar", attribute="Link", context="TitleLinkNested", char="["))
+    w(rule("DetectChar", attribute="Link", context="#pop", char="]"))
     nested_title_rules(r'\]', "Link")
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")

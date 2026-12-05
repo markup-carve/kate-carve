@@ -657,9 +657,9 @@ def build():
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"\{%.*?%\}"))
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"(?<=\s)%%(?!%).*$"))
     # A quoted path or option value may contain `}}`; only an outside pair closes.
-    # Curly-quoted paths can contain literal ASCII quotes.
+    # Curly-quoted paths can contain literal ASCII quotes and backslashes.
     w(rule("RegExpr", attribute="Include", context="#stay",
-           String=r'\{\{(?:[^}"\\“]|\\.|"(?:[^"\\]|\\.)*"|“(?:[^”\\]|\\.)*”|}(?!}))*\}\}'))
+           String=r'\{\{(?:[^}"\\“]|\\.|"(?:[^"\\]|\\.)*"|“[^”]*”|}(?!}))*\}\}'))
     w(rule("RegExpr", attribute="Math", context="MathSpan", String=r"\$\$?(`+)(?=.*?(?<!`)\1(?!`))"))
     w(rule("RegExpr", attribute="Code", context="CodeSpan", String=r"(`+)(?=.*?(?<!`)\1(?!`))"))
     w(rule("RegExpr", attribute="Cross Reference", context="#stay", String=r"</#[^>\s]+>"))

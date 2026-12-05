@@ -1,0 +1,15 @@
+--- neon
+|
+Frontmatter Marker
+title: My Document
+|
+Frontmatter
+---
+|
+Frontmatter Marker
+
+|
+Normal Text
+Content begins here.
+|
+Normal Text

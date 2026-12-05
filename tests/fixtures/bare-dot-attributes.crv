@@ -1,0 +1,8 @@
+.{#x} attributed
+. plain
+
+1.{.numbered} explicit
+.{.bare} bare
+
+.{#nested} - nested
+  - child

@@ -1,0 +1,11 @@
+::: note "Install *now* via `npm`"
+Body.
+:::
+
+::: warning "Try /again/ and {_underlined_}"
+Body.
+:::
+
+::: tip "Say \"hello\" and *go*"
+Body.
+:::

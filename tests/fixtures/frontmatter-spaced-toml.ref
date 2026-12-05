@@ -1,0 +1,21 @@
+--- toml
+|
+Frontmatter Marker
+title = "My Document"
+|    ||||
+Key  Whitespace
+      |||
+      Assignment
+       ||
+       Whitespace
+        |
+        String
+---
+|
+Frontmatter Marker
+
+|
+Normal Text
+Content begins here.
+|
+Normal Text

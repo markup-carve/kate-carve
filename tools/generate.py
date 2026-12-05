@@ -79,6 +79,7 @@ LIST_MARKER = (
     rf"|(?:[0-9]{{1,9}}|{roman('mdclxvi')}|[a-z])[.)]{CONTENT}"
     rf"|(?:{roman('MDCLXVI')}|[A-Z])(?:\){CONTENT}|\.(?=  [ \t]*\S))"
     rf"|\.(?= (?!\. )[ \t]*\S)"
+    rf"|\.(?=\{{)(?:\{{[^{{}}]+\}})+(?= [ \t]*\S)"
     r")"
 )
 FENCE_CLOSE = r"^\s*%1`*\s*$"
@@ -240,14 +241,23 @@ def build():
     # Only line 1 may open frontmatter, so Start hands every other line to Normal.
     w('      <context name="Start" attribute="Normal Text" lineEndContext="Normal" '
       'fallthroughContext="Normal">')
+    for fmt, _ctx in metadata:
+        w(rule("RegExpr", attribute="Frontmatter Marker", context=f"Frontmatter_{fmt}",
+               String=rf"^--- ?{fmt}$", beginRegion="frontmatter"))
     w(rule("RegExpr", attribute="Frontmatter Marker", context="Frontmatter",
            String=r"^---\s*$", beginRegion="frontmatter"))
+    w(rule("RegExpr", attribute="Frontmatter Marker", context="FrontmatterPlain",
+           String=r"^--- ?[A-Za-z0-9]+$", beginRegion="frontmatter"))
     w("      </context>")
-    w('      <context name="Frontmatter" attribute="Frontmatter" lineEndContext="#stay">')
-    w(rule("RegExpr", attribute="Frontmatter Marker", context="#pop!Normal",
-           String=r"^---\s*$", endRegion="frontmatter"))
-    w(rule("IncludeRules", context=contexts["yaml"], includeAttrib="true"))
-    w("      </context>")
+    for name, ctx in (("Frontmatter", contexts["yaml"]),
+                      *((f"Frontmatter_{fmt}", embed) for fmt, embed in metadata),
+                      ("FrontmatterPlain", None)):
+        w(f'      <context name="{name}" attribute="Frontmatter" lineEndContext="#stay">')
+        w(rule("RegExpr", attribute="Frontmatter Marker", context="#pop!Normal",
+               String=r"^---\s*$", endRegion="frontmatter"))
+        if ctx:
+            w(rule("IncludeRules", context=ctx, includeAttrib="true"))
+        w("      </context>")
 
     w('      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">')
     w(rule("RegExpr", attribute="Comment", context="CommentBlock",
@@ -365,8 +375,15 @@ def build():
     w('      <context name="DivLine" attribute="Div" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"\s*[|\\]"))
     w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"\s*[A-Za-z][\w-]*"))
-    w(rule("RegExpr", attribute="Div Title", context="#stay", String=r'\s*"[^"]*"'))
+    w(rule("RegExpr", attribute="Div Title", context="#stay", String=r'\s*"[^"\\`/*{\[!$<@#:^]*"'))
+    w(rule("RegExpr", attribute="Div Title", context="DivTitle",
+           String=r'\s*"(?=(?:\\.|[^"\\])*")'))
     w(rule("RegExpr", attribute="Attribute", context="#stay", String=r"\s*\{[^}]*\}"))
+    w("      </context>")
+    w('      <context name="DivTitle" attribute="Div Title" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Div Title", context="#stay", String=r"\\."))
+    w(rule("DetectChar", attribute="Div Title", context="#pop", char='"'))
+    w(rule("IncludeRules", context="Inline"))
     w("      </context>")
 
     w('      <context name="FigureGroup" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')

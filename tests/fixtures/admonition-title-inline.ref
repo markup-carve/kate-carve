@@ -1,0 +1,39 @@
+::: note "Install *now* via `npm`"
+|  |    |         |    |    |    |
+Div|    Div Title Strong    Code Div Title
+   |                   |
+   Div Name            Div Title
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: warning "Try /again/ and {_underlined_}"
+|  |       |     |      |    |             |
+Div|       Div Title    Div Title          Div Title
+   |             |           |
+   Div Name      Emphasis    Underline
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: tip "Say \"hello\" and *go*"
+|  |   |                   |   |
+Div|   Div Title           Strong
+   |                           |
+   Div Name                    Div Title
+Body.
+|
+Normal Text
+:::
+|
+Div

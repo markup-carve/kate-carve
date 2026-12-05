@@ -5,11 +5,11 @@
   <highlighting>
     <contexts>
       <context name="Start" attribute="Normal Text" lineEndContext="Normal" fallthroughContext="Normal">
-        <RegExpr attribute="Frontmatter Marker" context="Frontmatter_yaml" String="^--- ?yaml$" beginRegion="frontmatter"/>
-        <RegExpr attribute="Frontmatter Marker" context="Frontmatter_toml" String="^--- ?toml$" beginRegion="frontmatter"/>
-        <RegExpr attribute="Frontmatter Marker" context="Frontmatter_json" String="^--- ?json$" beginRegion="frontmatter"/>
+        <RegExpr attribute="Frontmatter Marker" context="Frontmatter_yaml" String="^--- ?yaml[ \t]*$" beginRegion="frontmatter"/>
+        <RegExpr attribute="Frontmatter Marker" context="Frontmatter_toml" String="^--- ?toml[ \t]*$" beginRegion="frontmatter"/>
+        <RegExpr attribute="Frontmatter Marker" context="Frontmatter_json" String="^--- ?json[ \t]*$" beginRegion="frontmatter"/>
         <RegExpr attribute="Frontmatter Marker" context="Frontmatter" String="^---\s*$" beginRegion="frontmatter"/>
-        <RegExpr attribute="Frontmatter Marker" context="FrontmatterPlain" String="^--- ?[A-Za-z0-9]+$" beginRegion="frontmatter"/>
+        <RegExpr attribute="Frontmatter Marker" context="FrontmatterPlain" String="^--- ?[A-Za-z0-9]+[ \t]*$" beginRegion="frontmatter"/>
       </context>
       <context name="Frontmatter" attribute="Frontmatter" lineEndContext="#stay">
         <RegExpr attribute="Frontmatter Marker" context="#pop!Normal" String="^---\s*$" endRegion="frontmatter"/>

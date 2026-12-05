@@ -243,11 +243,11 @@ def build():
       'fallthroughContext="Normal">')
     for fmt, _ctx in metadata:
         w(rule("RegExpr", attribute="Frontmatter Marker", context=f"Frontmatter_{fmt}",
-               String=rf"^--- ?{fmt}$", beginRegion="frontmatter"))
+               String=rf"^--- ?{fmt}[ \t]*$", beginRegion="frontmatter"))
     w(rule("RegExpr", attribute="Frontmatter Marker", context="Frontmatter",
            String=r"^---\s*$", beginRegion="frontmatter"))
     w(rule("RegExpr", attribute="Frontmatter Marker", context="FrontmatterPlain",
-           String=r"^--- ?[A-Za-z0-9]+$", beginRegion="frontmatter"))
+           String=r"^--- ?[A-Za-z0-9]+[ \t]*$", beginRegion="frontmatter"))
     w("      </context>")
     for name, ctx in (("Frontmatter", contexts["yaml"]),
                       *((f"Frontmatter_{fmt}", embed) for fmt, embed in metadata),

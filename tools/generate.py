@@ -391,18 +391,23 @@ def build():
     # A title ends at its quote; an inline closer in a following label or
     # attribute cannot pair with an opener here. Test the complete span before
     # opening a style context; nested spans then use these same bounded rules.
-    bounded = r'(?:\\.|[^"\\])*?'
+    code_inside_title = r'(`++)(?:(?!\1|")[^"\\]|\\.)*\1(?!`)'
+    link_inside_title = r'\[(?:\\.|[^"\[\]\\])*\](?:\([^"()]*\)|\[[^"\]]*\])'
     for name, prefix in (("Math", r"\$\$?"), ("Code", "")):
         w(rule("RegExpr", attribute=name, context="#stay",
                String=prefix + r'(?<!`)(`++)(?!`)(?:\\.|[^"\\])*?(?<!`)\1(?!`)'))
     for _name, opener, closer in BRACED:
+        plain = r'(?!(?:' + re.escape(closer) + r'))[^"\\`\[]'
+        bounded = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
         w(rule("RegExpr", attribute=_name, context=f"TitleBraced_{_name}",
                String=re.escape(opener) + "(?=" + bounded + re.escape(closer) + ")"))
     title_strong = (r'(?<![\p{L}\p{N}*\\])\*(?=[^\s*])'
-                    r'(?:\\.|[^"*\\]|(?<=[\p{L}\p{N}])\*(?=[\p{L}\p{N}]))*?'
+                    r'(?:\\.|' + code_inside_title + '|' + link_inside_title +
+                    r'|[^"*`\[\\]|(?<=[\p{L}\p{N}])\*(?=[\p{L}\p{N}]))*?'
                     r'(?<=[^\s\\])\*(?![\p{L}\p{N}*])')
     title_emph = (r'(?<![\p{L}\p{N}/:\\])/(?=[^\s/])'
-                  r'(?:\\.|[^"/\\]|(?<=[\p{L}\p{N}])/(?=[\p{L}\p{N}]))*?'
+                  r'(?:\\.|' + code_inside_title + '|' + link_inside_title +
+                  r'|[^"/`\[\\]|(?<=[\p{L}\p{N}])/(?=[\p{L}\p{N}]))*?'
                   r'(?<=[^\s\\])/(?![\p{L}\p{N}/])')
     w(rule("RegExpr", attribute="Strong", context="TitleStrong",
            String=r"(?=" + title_strong + r")\*"))

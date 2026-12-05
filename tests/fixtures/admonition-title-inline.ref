@@ -187,3 +187,31 @@ Normal Text
 :::
 |
 Div
+
+|
+Normal Text
+::: note "Use *bold `code*` and /italic/"
+|  |    |           |      |    |       |
+Div|    Div Title   Code   Div Title    Div Title
+   |                            |
+   Div Name                     Emphasis
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Use {_under [link_}](https://example.com) more_}"
+|  |    |     |       |       |                    |      |
+Div|    Div Title     Link    URL                  Underline
+   |          |                                           |
+   Div Name   Underline                                   Div Title
+Body.
+|
+Normal Text
+:::
+|
+Div

@@ -49,3 +49,11 @@ Body.
 ::: note "Read [*bold*](https://example.com)"
 Body.
 :::
+
+::: note "Use *bold `code*` and /italic/"
+Body.
+:::
+
+::: note "Use {_under [link_}](https://example.com) more_}"
+Body.
+:::

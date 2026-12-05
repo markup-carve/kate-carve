@@ -1,0 +1,38 @@
+::: note "See [docs](a\)b)"
+Body.
+:::
+
+::: note "See [a [b] c](u) end"
+Body.
+:::
+
+::: note "See [docs] end"
+Body.
+:::
+
+::: note "See [docs][ref] end"
+Body.
+:::
+
+[docs]: u
+[ref]: u
+
+::: note "*See [docs](a\)b)* end"
+B
+:::
+
+::: note "See [x [y [z]]](u(v)w) end"
+B
+:::
+
+::: warning "x [docs][] y"
+B
+:::
+
+::: note "![alt [n]](i\)j.png) end"
+B
+:::
+
+::: note "{=see [d](a\)b)=} end"
+B
+:::

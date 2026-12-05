@@ -91,3 +91,11 @@ Body.
 ::: note "Read [ref]"
 Body.
 :::
+
+::: note "*a `b` c* and /a `b` c/ and {_a `b` c_}"
+Body.
+:::
+
+::: note "Hi :note[okay]"
+Body.
+:::

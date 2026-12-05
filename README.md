@@ -4,12 +4,11 @@ Kate Carve adds [Carve](https://markup-carve.github.io/carve/) 0.2 syntax highli
 
 ## Install
 
-Install the syntax definition in your user directory, then restart the editor. It requires KSyntaxHighlighting 5.79 or later.
+Download `carve.xml` from the latest release into your user directory, then restart the editor. It requires KSyntaxHighlighting 5.79 or later.
 
 ```bash
-mkdir -p ~/.local/share/org.kde.syntax-highlighting/syntax
-curl -fsSL -o ~/.local/share/org.kde.syntax-highlighting/syntax/carve.xml \
-  https://raw.githubusercontent.com/markup-carve/kate-carve/main/carve.xml
+curl -fsSL --create-dirs -o ~/.local/share/org.kde.syntax-highlighting/syntax/carve.xml \
+  https://github.com/markup-carve/kate-carve/releases/latest/download/carve.xml
 ```
 
 See [installation notes](docs/install.md) for Flatpak, Windows, and checkout installs.

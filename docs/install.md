@@ -1,19 +1,23 @@
 # Installation notes
 
-Copy `carve.xml` into your user syntax directory and restart the editor:
+Download `carve.xml` from the latest release into your user syntax directory and restart the editor:
 
 ```bash
-mkdir -p ~/.local/share/org.kde.syntax-highlighting/syntax
-curl -fsSL -o ~/.local/share/org.kde.syntax-highlighting/syntax/carve.xml \
-  https://raw.githubusercontent.com/markup-carve/kate-carve/main/carve.xml
+curl -fsSL --create-dirs -o ~/.local/share/org.kde.syntax-highlighting/syntax/carve.xml \
+  https://github.com/markup-carve/kate-carve/releases/latest/download/carve.xml
 ```
 
-Kate installed from Flathub does not read `~/.local/share`. Put the file in
-`~/.var/app/org.kde.kate/data/org.kde.syntax-highlighting/syntax/` instead.
+Kate installed from Flathub does not read `~/.local/share`. Put the file in its own data directory instead:
 
-On Windows the directory is `%USERPROFILE%\AppData\Local\org.kde.syntax-highlighting\syntax`.
+```bash
+curl -fsSL --create-dirs -o ~/.var/app/org.kde.kate/data/org.kde.syntax-highlighting/syntax/carve.xml \
+  https://github.com/markup-carve/kate-carve/releases/latest/download/carve.xml
+```
 
-To track a checkout instead, symlink the file:
+On Windows, download https://github.com/markup-carve/kate-carve/releases/latest/download/carve.xml and save it in
+`%USERPROFILE%\AppData\Local\org.kde.syntax-highlighting\syntax`.
+
+To use the file from a checkout instead of a release, symlink it:
 
 ```bash
 ln -sfn "$PWD/carve.xml" ~/.local/share/org.kde.syntax-highlighting/syntax/carve.xml

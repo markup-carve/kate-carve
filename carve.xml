@@ -996,7 +996,8 @@
         <RegExpr attribute="Symbol" context="#stay" String="(?&lt;![\p{L}\p{N}]):[A-Za-z0-9+-][A-Za-z0-9_+-]*(?&lt;!-):"/>
         <RegExpr attribute="Footnote" context="#stay" String='\[\^[^\]"\s]+\]'/>
         <RegExpr attribute="Footnote" context="#stay" String='\^\[(?:\\.|[^"\]\\])*\]'/>
-        <RegExpr attribute="Link" context="TitleLink" String='!?(?=(?&lt;title_label&gt;\[(?:\\.|[^"\[\]\\]|(?&amp;title_label))*\]))\['/>
+        <RegExpr attribute="Link" context="TitleImage" String='!(?=(?&lt;title_label&gt;\[(?:\\.|[^"\[\]\\]|(?&amp;title_label))*\]))\['/>
+        <RegExpr attribute="Link" context="TitleLink" String='(?=(?&lt;title_label&gt;\[(?:\\.|[^"\[\]\\]|(?&amp;title_label))*\]))\['/>
         <RegExpr attribute="Cross Reference" context="#stay" String='&lt;/#[^&gt;"\s]+&gt;'/>
       </context>
       <context name="TitleBraced_Underline" attribute="Underline" lineEndContext="#pop">
@@ -1136,6 +1137,16 @@
         <RegExpr attribute="Link" context="#stay" String="[*/]|\{[_~=^,/*]"/>
         <IncludeRules context="TitleInline"/>
       </context>
+      <context name="TitleImage" attribute="Link" lineEndContext="#pop">
+        <RegExpr attribute="Link" context="#stay" String="\\."/>
+        <DetectChar attribute="Link" context="TitleImageNested" char="["/>
+        <DetectChar attribute="Link" context="#pop!TitleLinkTail" char="]"/>
+      </context>
+      <context name="TitleImageNested" attribute="Link" lineEndContext="#pop">
+        <RegExpr attribute="Link" context="#stay" String="\\."/>
+        <DetectChar attribute="Link" context="TitleImageNested" char="["/>
+        <DetectChar attribute="Link" context="#pop" char="]"/>
+      </context>
       <context name="TitleLinkTail" attribute="Div Title" lineEndContext="#pop" fallthroughContext="#pop">
         <RegExpr attribute="URL" context="#pop" String='(?&lt;title_dest&gt;\((?:\\.|[^"()\\]|(?&amp;title_dest))*\))'/>
         <RegExpr attribute="Reference" context="#pop" String='\[[^"\]]*\]'/>
@@ -1144,7 +1155,8 @@
         <RegExpr attribute="Extension" context="#stay" String="\\."/>
         <RegExpr attribute="Footnote" context="#stay" String='\[\^[^\]"\s]+\]'/>
         <RegExpr attribute="Footnote" context="#stay" String='\^\[(?:\\.|[^"\]\\])*\]'/>
-        <RegExpr attribute="Link" context="TitleLink" String='!?(?=(?&lt;title_label&gt;\[(?:\\.|[^"\[\]\\]|(?&amp;title_label))*\]))\['/>
+        <RegExpr attribute="Link" context="TitleImage" String='!(?=(?&lt;title_label&gt;\[(?:\\.|[^"\[\]\\]|(?&amp;title_label))*\]))\['/>
+        <RegExpr attribute="Link" context="TitleLink" String='(?=(?&lt;title_label&gt;\[(?:\\.|[^"\[\]\\]|(?&amp;title_label))*\]))\['/>
         <DetectChar attribute="Extension" context="TitleExtensionNested" char="["/>
         <DetectChar attribute="Extension" context="#pop" char="]"/>
         <RegExpr attribute="Underline" context="TitleBraced_Underline" String='\{_(?=(?:\\.|(?&lt;title_ticks&gt;`++)(?:(?!\k&lt;title_ticks&gt;|")[^"\\]|\\.)*\k&lt;title_ticks&gt;(?!`)|!?(?&lt;title_label&gt;\[(?:\\.|[^"\[\]\\]|(?&amp;title_label))*\])(?:(?&lt;title_dest&gt;\((?:\\.|[^"()\\]|(?&amp;title_dest))*\))|\[[^"\]]*\])?|(?!(?:_\}|\]))[^"\\`\[])*?_\})'/>
@@ -1163,7 +1175,8 @@
         <RegExpr attribute="Extension" context="#stay" String="\\."/>
         <RegExpr attribute="Footnote" context="#stay" String='\[\^[^\]"\s]+\]'/>
         <RegExpr attribute="Footnote" context="#stay" String='\^\[(?:\\.|[^"\]\\])*\]'/>
-        <RegExpr attribute="Link" context="TitleLink" String='!?(?=(?&lt;title_label&gt;\[(?:\\.|[^"\[\]\\]|(?&amp;title_label))*\]))\['/>
+        <RegExpr attribute="Link" context="TitleImage" String='!(?=(?&lt;title_label&gt;\[(?:\\.|[^"\[\]\\]|(?&amp;title_label))*\]))\['/>
+        <RegExpr attribute="Link" context="TitleLink" String='(?=(?&lt;title_label&gt;\[(?:\\.|[^"\[\]\\]|(?&amp;title_label))*\]))\['/>
         <DetectChar attribute="Extension" context="TitleExtensionNested" char="["/>
         <DetectChar attribute="Extension" context="#pop" char="]"/>
         <RegExpr attribute="Underline" context="TitleBraced_Underline" String='\{_(?=(?:\\.|(?&lt;title_ticks&gt;`++)(?:(?!\k&lt;title_ticks&gt;|")[^"\\]|\\.)*\k&lt;title_ticks&gt;(?!`)|!?(?&lt;title_label&gt;\[(?:\\.|[^"\[\]\\]|(?&amp;title_label))*\])(?:(?&lt;title_dest&gt;\((?:\\.|[^"()\\]|(?&amp;title_dest))*\))|\[[^"\]]*\])?|(?!(?:_\}|\]))[^"\\`\[])*?_\})'/>

@@ -395,7 +395,8 @@ def build():
     code_inside_title = r'(?<title_ticks>`++)(?:(?!\k<title_ticks>|")[^"\\]|\\.)*\k<title_ticks>(?!`)'
     title_destination = r'(?<title_dest>\((?:\\.|[^"()\\]|(?&title_dest))*\))'
     title_label = r'(?<title_label>\[(?:\\.|[^"\[\]\\]|(?&title_label))*\])'
-    title_link_open = r'!?(?=' + title_label + r')\['
+    title_link_open = r'(?=' + title_label + r')\['
+    title_image_open = r'!(?=' + title_label + r')\['
     link_inside_title = r'!?' + title_label + r'(?:' + title_destination + r'|\[[^"\]]*\])?'
     for name, prefix in (("Math", r"\$\$?"), ("Code", "")):
         w(rule("RegExpr", attribute=name, context="#stay",
@@ -428,6 +429,7 @@ def build():
     w(rule("RegExpr", attribute="Footnote", context="#stay", String=r'\[\^[^\]"\s]+\]'))
     w(rule("RegExpr", attribute="Footnote", context="#stay",
            String=r'\^\[(?:\\.|[^"\]\\])*\]'))
+    w(rule("RegExpr", attribute="Link", context="TitleImage", String=title_image_open))
     w(rule("RegExpr", attribute="Link", context="TitleLink",
            String=title_link_open))
     w(rule("RegExpr", attribute="Cross Reference", context="#stay", String=r'</#[^>"\s]+>'))
@@ -467,6 +469,16 @@ def build():
     nested_title_rules(r'\]', "Link")
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
+    w('      <context name="TitleImage" attribute="Link" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Link", context="#stay", String=r"\\."))
+    w(rule("DetectChar", attribute="Link", context="TitleImageNested", char="["))
+    w(rule("DetectChar", attribute="Link", context="#pop!TitleLinkTail", char="]"))
+    w("      </context>")
+    w('      <context name="TitleImageNested" attribute="Link" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Link", context="#stay", String=r"\\."))
+    w(rule("DetectChar", attribute="Link", context="TitleImageNested", char="["))
+    w(rule("DetectChar", attribute="Link", context="#pop", char="]"))
+    w("      </context>")
     w('      <context name="TitleLinkTail" attribute="Div Title" lineEndContext="#pop" '
       'fallthroughContext="#pop">')
     w(rule("RegExpr", attribute="URL", context="#pop", String=title_destination))
@@ -477,6 +489,7 @@ def build():
     w(rule("RegExpr", attribute="Footnote", context="#stay", String=r'\[\^[^\]"\s]+\]'))
     w(rule("RegExpr", attribute="Footnote", context="#stay",
            String=r'\^\[(?:\\.|[^"\]\\])*\]'))
+    w(rule("RegExpr", attribute="Link", context="TitleImage", String=title_image_open))
     w(rule("RegExpr", attribute="Link", context="TitleLink", String=title_link_open))
     w(rule("DetectChar", attribute="Extension", context="TitleExtensionNested", char="["))
     w(rule("DetectChar", attribute="Extension", context="#pop", char="]"))
@@ -488,6 +501,7 @@ def build():
     w(rule("RegExpr", attribute="Footnote", context="#stay", String=r'\[\^[^\]"\s]+\]'))
     w(rule("RegExpr", attribute="Footnote", context="#stay",
            String=r'\^\[(?:\\.|[^"\]\\])*\]'))
+    w(rule("RegExpr", attribute="Link", context="TitleImage", String=title_image_open))
     w(rule("RegExpr", attribute="Link", context="TitleLink", String=title_link_open))
     w(rule("DetectChar", attribute="Extension", context="TitleExtensionNested", char="["))
     w(rule("DetectChar", attribute="Extension", context="#pop", char="]"))

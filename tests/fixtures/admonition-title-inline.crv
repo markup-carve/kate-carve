@@ -145,3 +145,7 @@ Body.
 ::: note "Use *[[[[[[[[[[x]]]]]]]]]] end*"
 Body.
 :::
+
+::: note "![@user #tag :ok:](url) *yes*"
+Body.
+:::

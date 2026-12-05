@@ -215,3 +215,31 @@ Normal Text
 :::
 |
 Div
+
+|
+Normal Text
+::: note "Use *bold {_under* _}"
+|  |    |     |             |
+Div|    Div Title           Div Title
+   |          |
+   Div Name   Strong
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "See [docs](https://site.test/a(b)c)"
+|  |    |     |     |                        |
+Div|    Div Title   URL                      Div Title
+   |          |
+   Div Name   Link
+Body.
+|
+Normal Text
+:::
+|
+Div

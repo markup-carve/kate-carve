@@ -57,3 +57,11 @@ Body.
 ::: note "Use {_under [link_}](https://example.com) more_}"
 Body.
 :::
+
+::: note "Use *bold {_under* _}"
+Body.
+:::
+
+::: note "See [docs](https://site.test/a(b)c)"
+Body.
+:::

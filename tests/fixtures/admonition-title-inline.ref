@@ -371,3 +371,63 @@ Normal Text
 :::
 |
 Div
+
+|
+Normal Text
+::: note "Use *[a [b]](url)*"
+|  |    |     ||      |    ||
+Div|    Div Title     URL  Strong
+   |          ||            |
+   Div Name   Strong        Div Title
+               |
+               Link
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Use *[x](a(b(c)d)e) rest*"
+|  |    |     ||  |          |     |
+Div|    Div Title URL        Strong|
+   |          ||                   |
+   Div Name   Strong               Div Title
+               |
+               Link
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Hi :note[a [b]"
+|  |    |
+Div|    Div Title
+   |
+   Div Name
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Hi :note[a [b]]"
+|  |    |    |           |
+Div|    Div Title        Div Title
+   |         |
+   Div Name  Extension
+Body.
+|
+Normal Text
+:::
+|
+Div

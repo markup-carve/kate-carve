@@ -395,9 +395,14 @@ def build():
     code_inside_title = r'(`++)(?:(?!\1|")[^"\\]|\\.)*\1(?!`)'
     title_destination = r'(?<title_dest>\((?:\\.|[^"()\\]|(?&title_dest))*\))'
     title_label = r'(?<title_label>\[(?:\\.|[^"\[\]\\]|(?&title_label))*\])'
-    simple_destination = r'\((?:\\.|[^"()\\]|\([^"()]*\))*\)'
-    link_inside_title = (r'!?\[(?:\\.|[^"\[\]\\])*\]'
-                         r'(?:' + simple_destination + r'|\[[^"\]]*\])?')
+    label_atom = r'(?:\\.|[^"\[\]\\])'
+    dest_atom = r'(?:\\.|[^"()\\])'
+    label_skip = r'\[(?:' + label_atom + r')*\]'
+    dest_skip = r'\((?:' + dest_atom + r')*\)'
+    for _ in range(8):
+        label_skip = r'\[(?:' + label_atom + '|' + label_skip + r')*\]'
+        dest_skip = r'\((?:' + dest_atom + '|' + dest_skip + r')*\)'
+    link_inside_title = r'!?' + label_skip + r'(?:' + dest_skip + '|' + label_skip + r')?'
     for name, prefix in (("Math", r"\$\$?"), ("Code", "")):
         w(rule("RegExpr", attribute=name, context="#stay",
                String=prefix + r'(?<!`)(`++)(?!`)(?:\\.|[^"\\])*?(?<!`)\1(?!`)'))
@@ -420,7 +425,9 @@ def build():
            String=r"(?=" + title_emph + r")/"))
     w(rule("RegExpr", attribute="Extension", context="TitleExtension",
            String=SIGIL + r':[A-Za-z_](?:[A-Za-z0-9_-]*[A-Za-z0-9])?'
-                  r'(?=\[(?:\\.|[^"\]\\])*\])\['))
+                  r'(?=' + title_label + r')\['))
+    w(rule("RegExpr", attribute="Div Title", context="#stay",
+           String=SIGIL + r':[A-Za-z_](?:[A-Za-z0-9_-]*[A-Za-z0-9])?\[(?:\\.|[^"\\])*'))
     w(rule("RegExpr", attribute="Link", context="TitleLink",
            String=r'!?(?=' + title_label + r')\['))
     w(rule("RegExpr", attribute="Footnote", context="#stay",
@@ -469,6 +476,14 @@ def build():
     w("      </context>")
     w('      <context name="TitleExtension" attribute="Extension" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Extension", context="#stay", String=r"\\."))
+    w(rule("DetectChar", attribute="Extension", context="TitleExtensionNested", char="["))
+    w(rule("DetectChar", attribute="Extension", context="#pop", char="]"))
+    nested_title_rules(r'\]', "Extension")
+    w(rule("IncludeRules", context="TitleInline"))
+    w("      </context>")
+    w('      <context name="TitleExtensionNested" attribute="Extension" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Extension", context="#stay", String=r"\\."))
+    w(rule("DetectChar", attribute="Extension", context="TitleExtensionNested", char="["))
     w(rule("DetectChar", attribute="Extension", context="#pop", char="]"))
     nested_title_rules(r'\]', "Extension")
     w(rule("IncludeRules", context="TitleInline"))

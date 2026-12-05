@@ -99,3 +99,19 @@ Body.
 ::: note "Hi :note[okay]"
 Body.
 :::
+
+::: note "Use *[a [b]](url)*"
+Body.
+:::
+
+::: note "Use *[x](a(b(c)d)e) rest*"
+Body.
+:::
+
+::: note "Hi :note[a [b]"
+Body.
+:::
+
+::: note "Hi :note[a [b]]"
+Body.
+:::

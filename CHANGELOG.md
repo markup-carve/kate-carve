@@ -16,3 +16,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Fenced code embeds the language named after the opener, for every language in
   carve-grammars' shared fence table that ships with KSyntaxHighlighting
   (#1).
+
+### Fixed
+
+- Highlight attributes on bare-dot ordered list items, inline styles in
+  admonition titles, and accepted typed frontmatter openers (#11).

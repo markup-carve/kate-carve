@@ -1,0 +1,19 @@
+--- yaml
+|
+Frontmatter Marker
+title: My Document
+|    |||
+Key  Key Points Operator
+      ||
+      Normal Text
+       |
+       Attribute
+---
+|
+Frontmatter Marker
+
+|
+Normal Text
+Content begins here.
+|
+Normal Text

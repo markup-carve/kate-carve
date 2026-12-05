@@ -1,0 +1,93 @@
+::: note "Install *now* via `npm`"
+Body.
+:::
+
+::: warning "Try /again/ and {_underlined_}"
+Body.
+:::
+
+::: tip "Say \"hello\" and *go*"
+Body.
+:::
+
+::: note "Foo *bar" [x*]
+Body.
+:::
+
+::: note "Foo `bar" [`]
+Body.
+:::
+
+::: note "Title %% comment"
+Body.
+:::
+
+::: note "Math $`x` and [docs](https://example.com)"
+Body.
+:::
+
+::: note "foo `bar ``" [label`]
+Body.
+:::
+
+::: note "foo %% bar" [label]
+Body.
+:::
+
+::: note "Foo *a*b" [x*]
+Body.
+:::
+
+::: note "Use *bold /italic/* and {_under *bold*_}"
+Body.
+:::
+
+::: note "Use {_under\_} more_}"
+Body.
+:::
+
+::: note "Read [*bold*](https://example.com)"
+Body.
+:::
+
+::: note "Use *bold `code*` and /italic/"
+Body.
+:::
+
+::: note "Use {_under [link_}](https://example.com) more_}"
+Body.
+:::
+
+::: note "Use *bold {_under* _}"
+Body.
+:::
+
+::: note "See [docs](https://site.test/a(b)c)"
+Body.
+:::
+
+::: note "[foo *bar](url) baz*" {#id}
+Body.
+:::
+
+::: note "Use *foo*bar* and /usr/bin/"
+Body.
+:::
+
+::: note "Use {_x *a_} b*"
+Body.
+:::
+
+::: note "See [docs](a\)b)"
+Body.
+:::
+
+::: note "See [a [b]](url)"
+Body.
+:::
+
+[ref]: /url
+
+::: note "Read [ref]"
+Body.
+:::

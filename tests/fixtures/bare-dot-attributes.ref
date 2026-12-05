@@ -1,0 +1,38 @@
+.{#x} attributed
+|    |
+List Marker
+     |
+     Normal Text
+. plain
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+1.{.numbered} explicit
+|            |
+List Marker  Normal Text
+.{.bare} bare
+|       |
+List Marker
+        |
+        Normal Text
+
+|
+Normal Text
+.{#nested} - nested
+|         |||
+List Marker|Normal Text
+          ||
+          Normal Text
+           |
+           List Marker
+  - child
+| ||
+Normal Text
+  ||
+  List Marker
+   |
+   Normal Text

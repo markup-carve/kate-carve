@@ -1,0 +1,23 @@
+--- json
+|
+Frontmatter Marker
+{"title": "My Document"}
+||      |||            |
+Style_Seperator_Pair   Style_Seperator_Pair
+ |      |||
+ Style_String_Key
+        |||
+        Style_Seperator_Pair
+         ||
+         Style_Normal
+          |
+          Style_String_Value
+---
+|
+Frontmatter Marker
+
+|
+Normal Text
+Content begins here.
+|
+Normal Text

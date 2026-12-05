@@ -79,7 +79,7 @@ LIST_MARKER = (
     rf"|(?:[0-9]{{1,9}}|{roman('mdclxvi')}|[a-z])[.)]{CONTENT}"
     rf"|(?:{roman('MDCLXVI')}|[A-Z])(?:\){CONTENT}|\.(?=  [ \t]*\S))"
     rf"|\.(?= (?!\. )[ \t]*\S)"
-    rf"|\.(?=\{{)(?:\{{[^{{}}]+\}})+(?= [ \t]*\S)"
+    rf"|\.(?=\{{)(?:\{{[^{{}}]+\}})+(?= (?!\. )[ \t]*\S)"
     r")"
 )
 FENCE_CLOSE = r"^\s*%1`*\s*$"
@@ -178,7 +178,8 @@ def block_rules(w, depth, chain=False):
     add("Thematic Break", "#stay", r"\*{3,}[ \t]*$")
     if anchored:
         # Of the divs only a figure group and a quote (`::: >`) take a caption (C2-B-147).
-        add("Div", "FigureGroup", r"(:{3,})(?=[ \t]*(?:figure|>)[ \t]*(?:\{[^{}]+\}[ \t]*)*$)")
+        add("Quote Marker", "FigureGroup", r"(:{3,})(?=[ \t]*>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)")
+        add("Div", "FigureGroup", r"(:{3,})(?=[ \t]*figure[ \t]*(?:\{[^{}]+\}[ \t]*)*$)")
         add("Div", "#stay", r":{3,}[ \t]*$")
         add("Div", "LineBlock", r"(:{3,})(?=[ \t]*[|\\][ \t]*$)")
     add("Div", "DivLine", r":{3,}")
@@ -476,7 +477,8 @@ def build():
 
     w('      <context name="FigureGroup" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')
     w(rule("RegExpr", attribute="Div", context="#pop!AfterFence", String=r"^\s*%1:*[ \t]*$", dynamic="true"))
-    w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"[ \t]*(?:figure|>)(?=[ \t]*(?:\{|$))"))
+    w(rule("RegExpr", attribute="Quote Marker", context="#stay", String=r"[ \t]*>(?=[ \t]*(?:\{|$))"))
+    w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"[ \t]*figure(?=[ \t]*(?:\{|$))"))
     w(rule("RegExpr", attribute="Attribute", context="#stay", String=r"[ \t]*\{[^{}]+\}"))
     w(rule("RegExpr", attribute="Div", context="NestedDiv", String=r"(:{3,})(?=[ \t]*\S)", firstNonSpace="true"))
     w(rule("IncludeRules", context="Normal"))
@@ -654,7 +656,10 @@ def build():
     w(rule("RegExpr", attribute="Escape", context="#stay", String=r"\\[!-/:-@\[-`{-~]|\\$"))
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"\{%.*?%\}"))
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"(?<=\s)%%(?!%).*$"))
-    w(rule("RegExpr", attribute="Include", context="#stay", String=r"\{\{.*?\}\}"))
+    # A quoted path or option value may contain `}}`; only an outside pair closes.
+    # Curly-quoted paths can contain literal ASCII quotes and backslashes.
+    w(rule("RegExpr", attribute="Include", context="#stay",
+           String=r'\{\{(?:[^}"\\“]|\\.|"(?:[^"\\]|\\.)*"|“[^”]*”|}(?!}))*\}\}'))
     w(rule("RegExpr", attribute="Math", context="MathSpan", String=r"\$\$?(`+)(?=.*?(?<!`)\1(?!`))"))
     w(rule("RegExpr", attribute="Code", context="CodeSpan", String=r"(`+)(?=.*?(?<!`)\1(?!`))"))
     w(rule("RegExpr", attribute="Cross Reference", context="#stay", String=r"</#[^>\s]+>"))

@@ -6,3 +6,5 @@
 
 .{#nested} - nested
   - child
+
+.{#x} . two

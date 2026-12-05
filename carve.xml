@@ -969,8 +969,11 @@
         <RegExpr attribute="Div Name" context="#stay" String="\s*[|\\]"/>
         <RegExpr attribute="Div Name" context="#stay" String="\s*[A-Za-z][\w-]*"/>
         <RegExpr attribute="Div Title" context="#stay" String='\s*"[^"\\`/*{\[!$&lt;@#:^%]*"'/>
-        <RegExpr attribute="Div Title" context="DivTitle" String='\s*"(?=(?:\\.|[^"\\])*")'/>
+        <RegExpr attribute="Div Title" context="DivTitleStart" String='\s*"(?=(?:\\.|[^"\\])*")'/>
         <RegExpr attribute="Attribute" context="#stay" String="\s*\{[^}]*\}"/>
+      </context>
+      <context name="DivTitleStart" attribute="Div Title" lineEndContext="#pop" fallthroughContext="#pop!DivTitle">
+        <RegExpr attribute="Comment" context="#pop!DivTitle" String='%%(?!%)(?:\\.|[^"\\])*'/>
       </context>
       <context name="DivTitle" attribute="Div Title" lineEndContext="#pop">
         <RegExpr attribute="Div Title" context="#stay" String="\\."/>
@@ -978,7 +981,7 @@
         <IncludeRules context="TitleInline"/>
       </context>
       <context name="TitleInline" attribute="Div Title" lineEndContext="#stay">
-        <RegExpr attribute="Comment" context="#stay" String='(?:(?&lt;=\s)|(?&lt;="))%%(?!%)(?:\\.|[^"\\])*'/>
+        <RegExpr attribute="Comment" context="#stay" String='(?&lt;=\s)%%(?!%)(?:\\.|[^"\\])*'/>
         <RegExpr attribute="Math" context="#stay" String='\$\$?(?&lt;!`)(`++)(?!`)(?:\\.|[^"\\])*?(?&lt;!`)\1(?!`)'/>
         <RegExpr attribute="Code" context="#stay" String='(?&lt;!`)(`++)(?!`)(?:\\.|[^"\\])*?(?&lt;!`)\1(?!`)'/>
         <RegExpr attribute="Underline" context="TitleBraced_Underline" String='\{_(?=(?:\\.|(?&lt;title_ticks&gt;`++)(?:(?!\k&lt;title_ticks&gt;|")[^"\\]|\\.)*\k&lt;title_ticks&gt;(?!`)|(?:!(?&lt;title_image_label&gt;\[(?:\\.|[^"\[\]\\]|(?&amp;title_image_label))*\])|(?&lt;title_label&gt;\[(?:\\.|(?!(?&lt;=\s)%%(?!%))[^"\[\]\\]|(?&amp;title_label))*\]))(?:(?&lt;title_dest&gt;\((?:\\.|[^"()\\]|(?&amp;title_dest))*\))|\[[^"\]]*\])?|(?!(?:_\}))[^"\\`\[])*?_\})'/>

@@ -1,0 +1,29 @@
+::: note "Say \"%%okay @alice #tag"
+|  |    |              |     ||   |
+Div|    Div Title      Mention|   Div Title
+   |                         ||
+   Div Name                  Div Title
+                              |
+                              Tag
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "%% @alice #tag :ok:"
+|  |    | |                  |
+Div|    Div Title            Div Title
+   |      |
+   Div Name
+          |
+          Comment
+Body.
+|
+Normal Text
+:::
+|
+Div

@@ -377,9 +377,14 @@ def build():
     w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"\s*[|\\]"))
     w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"\s*[A-Za-z][\w-]*"))
     w(rule("RegExpr", attribute="Div Title", context="#stay", String=r'\s*"[^"\\`/*{\[!$<@#:^%]*"'))
-    w(rule("RegExpr", attribute="Div Title", context="DivTitle",
+    w(rule("RegExpr", attribute="Div Title", context="DivTitleStart",
            String=r'\s*"(?=(?:\\.|[^"\\])*")'))
     w(rule("RegExpr", attribute="Attribute", context="#stay", String=r"\s*\{[^}]*\}"))
+    w("      </context>")
+    w('      <context name="DivTitleStart" attribute="Div Title" lineEndContext="#pop" '
+      'fallthroughContext="#pop!DivTitle">')
+    w(rule("RegExpr", attribute="Comment", context="#pop!DivTitle",
+           String=r'%%(?!%)(?:\\.|[^"\\])*'))
     w("      </context>")
     w('      <context name="DivTitle" attribute="Div Title" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Div Title", context="#stay", String=r"\\."))
@@ -388,7 +393,7 @@ def build():
     w("      </context>")
     w('      <context name="TitleInline" attribute="Div Title" lineEndContext="#stay">')
     w(rule("RegExpr", attribute="Comment", context="#stay",
-           String=r'(?:(?<=\s)|(?<="))%%(?!%)(?:\\.|[^"\\])*'))
+           String=r'(?<=\s)%%(?!%)(?:\\.|[^"\\])*'))
     # A title ends at its quote; an inline closer in a following label or
     # attribute cannot pair with an opener here. Test the complete span before
     # opening a style context; nested spans then use these same bounded rules.

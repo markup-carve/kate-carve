@@ -16,3 +16,27 @@ Normal Text
 Normal Text
   |
   Div
+
+|
+Normal Text
+- ::: >
+|||  |
+List Marker
+ ||  |
+ Normal Text
+  |  |
+  Quote Marker
+     |
+     Normal Text
+  first
+|
+Normal Text
+:::
+|
+Div
+^ caption
+|
+Normal Text
+- second
+|
+Normal Text

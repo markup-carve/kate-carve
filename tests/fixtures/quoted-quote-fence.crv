@@ -7,3 +7,13 @@
 Later quote.
 :::
 ^ Caption.
+
+> ::: >
+> > :::
+> text
+> :::
+
+::: >
+After nested quote.
+:::
+^ Another caption.

@@ -177,7 +177,8 @@ def block_rules(w, depth, chain=False):
     add("Heading Marker", "Heading", r"(?:#{1,6}|={1,6})(?= [ \t]*\S)")
     add("Thematic Break", "#stay", r"\*{3,}[ \t]*$")
     # Of the divs only a figure group and a quote (`::: >`) take a caption (C2-B-147).
-    add("Quote Marker", "QuotedFigureGroup" if in_quote else "FigureGroup",
+    quote_context = f"QuotedFigureGroup{depth}" if in_quote else "ItemFigureGroup" if chain else "FigureGroup"
+    add("Quote Marker", quote_context,
         r"(:{3,})(?=[ \t]*>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)")
     if anchored:
         add("Div", "FigureGroup", r"(:{3,})(?=[ \t]*figure[ \t]*(?:\{[^{}]+\}[ \t]*)*$)")
@@ -486,11 +487,20 @@ def build():
     w(rule("RegExpr", attribute="Div", context="NestedDiv", String=r"(:{3,})(?=[ \t]*\S)", firstNonSpace="true"))
     w(rule("IncludeRules", context="Normal"))
     w("      </context>")
-    w('      <context name="QuotedFigureGroup" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')
-    w(rule("RegExpr", attribute="Quote Marker", context="#pop!QuotedFigureClose",
-           String=r"^\s*(?:>\s*)+%1:*[ \t]*$", dynamic="true", lookAhead="true"))
+    w('      <context name="ItemFigureGroup" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')
+    w(rule("RegExpr", attribute="Normal Text", context="#pop#pop", String=r"^[^ \t]", lookAhead="true"))
+    w(rule("RegExpr", attribute="Div", context="#pop!ItemAfterFence",
+           String=r"^\s*%1:*[ \t]*$", dynamic="true"))
     w(rule("IncludeRules", context="Normal"))
     w("      </context>")
+    for depth in range(1, MAX_QUOTE_DEPTH + 1):
+        close = rf"^\s*(?:>\s*){{{depth}}}%1:*[ \t]*$"
+        w(f'      <context name="QuotedFigureGroup{depth}" attribute="Normal Text" '
+          'lineEndContext="#stay" dynamic="true">')
+        w(rule("RegExpr", attribute="Quote Marker", context="#pop!QuotedFigureClose",
+               String=close, dynamic="true", lookAhead="true"))
+        w(rule("IncludeRules", context="Normal"))
+        w("      </context>")
     w('      <context name="QuotedFigureClose" attribute="Normal Text" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Quote Marker", context="#stay", String=r"^\s*(?:>\s*)+"))
     w(rule("RegExpr", attribute="Div", context="#pop!AfterFence", String=r":{3,}[ \t]*$"))

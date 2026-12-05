@@ -395,7 +395,9 @@ def build():
     code_inside_title = r'(`++)(?:(?!\1|")[^"\\]|\\.)*\1(?!`)'
     title_destination = r'(?<title_dest>\((?:\\.|[^"()\\]|(?&title_dest))*\))'
     title_label = r'(?<title_label>\[(?:\\.|[^"\[\]\\]|(?&title_label))*\])'
-    link_inside_title = r'!?' + title_label + r'(?:' + title_destination + r'|\[[^"\]]*\])?'
+    simple_destination = r'\((?:\\.|[^"()\\]|\([^"()]*\))*\)'
+    link_inside_title = (r'!?\[(?:\\.|[^"\[\]\\])*\]'
+                         r'(?:' + simple_destination + r'|\[[^"\]]*\])?')
     for name, prefix in (("Math", r"\$\$?"), ("Code", "")):
         w(rule("RegExpr", attribute=name, context="#stay",
                String=prefix + r'(?<!`)(`++)(?!`)(?:\\.|[^"\\])*?(?<!`)\1(?!`)'))
@@ -416,6 +418,9 @@ def build():
            String=r"(?=" + title_strong + r")\*"))
     w(rule("RegExpr", attribute="Emphasis", context="TitleEmph",
            String=r"(?=" + title_emph + r")/"))
+    w(rule("RegExpr", attribute="Extension", context="TitleExtension",
+           String=SIGIL + r':[A-Za-z_](?:[A-Za-z0-9_-]*[A-Za-z0-9])?'
+                  r'(?=\[(?:\\.|[^"\]\\])*\])\['))
     w(rule("RegExpr", attribute="Link", context="TitleLink",
            String=r'!?(?=' + title_label + r')\['))
     w(rule("RegExpr", attribute="Footnote", context="#stay",
@@ -461,6 +466,12 @@ def build():
       'fallthroughContext="#pop">')
     w(rule("RegExpr", attribute="URL", context="#pop", String=title_destination))
     w(rule("RegExpr", attribute="Reference", context="#pop", String=r'\[[^"\]]*\]'))
+    w("      </context>")
+    w('      <context name="TitleExtension" attribute="Extension" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Extension", context="#stay", String=r"\\."))
+    w(rule("DetectChar", attribute="Extension", context="#pop", char="]"))
+    nested_title_rules(r'\]', "Extension")
+    w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
     w('      <context name="TitleStrong" attribute="Strong" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Strong", context="#pop",

@@ -339,3 +339,35 @@ Normal Text
 :::
 |
 Div
+
+|
+Normal Text
+::: note "*a `b` c* and /a `b` c/ and {_a `b` c_}"
+|  |    | |  |  |  |    |  |  |  |    |   |  |   |
+Div|    Div Title  Div Title  Emphasis|   Code   Div Title
+   |      |  |  |       |  |     |    |      |
+   Div Name  Code       Emphasis Div Title   Underline
+          |     |          |          |
+          Strong|          Code       Underline
+                |
+                Strong
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Hi :note[okay]"
+|  |    |    |          |
+Div|    Div Title       Div Title
+   |         |
+   Div Name  Extension
+Body.
+|
+Normal Text
+:::
+|
+Div

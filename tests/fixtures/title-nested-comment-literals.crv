@@ -1,0 +1,11 @@
+::: note ":outer[![a %% b](u)]"
+Body.
+:::
+
+::: note ":outer[`x %% y`]"
+Body.
+:::
+
+::: note "*hi %% comment*"
+Body.
+:::

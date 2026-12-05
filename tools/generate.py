@@ -399,8 +399,11 @@ def build():
     # opening a style context; nested spans then use these same bounded rules.
     code_inside_title = r'(?<title_ticks>`++)(?:(?!\k<title_ticks>|")[^"\\]|\\.)*\k<title_ticks>(?!`)'
     title_destination = r'(?<title_dest>\((?:\\.|[^"()\\]|(?&title_dest))*\))'
-    title_label = r'(?<title_label>\[(?:\\.|(?!(?<=\s)%%(?!%))[^"\[\]\\]|(?&title_label))*\])'
     title_image_label = r'(?<title_image_label>\[(?:\\.|[^"\[\]\\]|(?&title_image_label))*\])'
+    image_in_label = r'(?<image_in_label>\[(?:\\.|[^"\[\]\\]|(?&image_in_label))*\])'
+    code_in_label = r'(?<label_ticks>`++)(?:(?!\k<label_ticks>|")[^"\\]|\\.)*\k<label_ticks>(?!`)'
+    title_label = (r'(?<title_label>\[(?:\\.|' + code_in_label + r'|!' + image_in_label +
+                   r'|(?!(?<=\s)%%(?!%))[^"\[\]\\]|(?&title_label))*\])')
     title_link_open = r'(?=' + title_label + r')\['
     title_image_open = r'!(?=' + title_image_label + r')\['
     link_inside_title = (r'(?:!' + title_image_label + r'|' + title_label + r')'
@@ -409,17 +412,17 @@ def build():
         w(rule("RegExpr", attribute=name, context="#stay",
                String=prefix + r'(?<!`)(`++)(?!`)(?:\\.|[^"\\])*?(?<!`)\1(?!`)'))
     for _name, opener, closer in BRACED:
-        plain = r'(?!(?:' + re.escape(closer) + r'))[^"\\`\[]'
+        plain = r'(?!(?:' + re.escape(closer) + r'|(?<=\s)%%(?!%)))[^"\\`\[]'
         bounded = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
         w(rule("RegExpr", attribute=_name, context=f"TitleBraced_{_name}",
                String=re.escape(opener) + "(?=" + bounded + re.escape(closer) + ")"))
     title_strong = (r'(?<![\p{L}\p{N}*\\])\*(?=[^\s*])'
                     r'(?:\\.|' + code_inside_title + '|' + link_inside_title +
-                    r'|[^"*`\[\\])*?'
+                    r'|(?!(?<=\s)%%(?!%))[^"*`\[\\])*?'
                     r'(?<=[^\s\\])\*(?![\p{L}\p{N}*])')
     title_emph = (r'(?<![\p{L}\p{N}/:\\])/(?=[^\s/])'
                   r'(?:\\.|' + code_inside_title + '|' + link_inside_title +
-                  r'|[^"/`\[\\])*?'
+                  r'|(?!(?<=\s)%%(?!%))[^"/`\[\\])*?'
                   r'(?<=[^\s\\])/(?![\p{L}\p{N}/])')
     w(rule("RegExpr", attribute="Strong", context="TitleStrong",
            String=r"(?=" + title_strong + r")\*"))
@@ -443,7 +446,8 @@ def build():
     w("      </context>")
     def nested_title_rules(parent_close, parent_attribute):
         for child_name, opener, closer in BRACED:
-            plain = r'(?!(?:' + re.escape(closer) + '|' + parent_close + r'))[^"\\`\[]'
+            plain = (r'(?!(?:' + re.escape(closer) + '|' + parent_close +
+                     r'|(?<=\s)%%(?!%)))[^"\\`\[]')
             body = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
             w(rule("RegExpr", attribute=child_name, context=f"TitleBraced_{child_name}",
                    String=re.escape(opener) + "(?=" + body + re.escape(closer) + ")"))

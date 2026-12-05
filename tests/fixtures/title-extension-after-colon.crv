@@ -1,0 +1,7 @@
+::: note "x::note[[a](u)][b]"
+Body.
+:::
+
+::: note "x :note[[a](u)][b]"
+Body.
+:::

@@ -419,7 +419,7 @@ def build():
     w(rule("RegExpr", attribute="Emphasis", context="TitleEmph",
            String=r"(?=" + title_emph + r")/"))
     w(rule("RegExpr", attribute="Extension", context="TitleExtension",
-           String=SIGIL + r':[A-Za-z_](?:[A-Za-z0-9_-]*[A-Za-z0-9])?'
+           String=SIGIL + r'(?<!:):[A-Za-z_](?:[A-Za-z0-9_-]*[A-Za-z0-9])?'
                   r'(?=' + title_label + r')\['))
     w(rule("RegExpr", attribute="Mention", context="#stay", String=SIGIL + "@" + RUN_FREE + NAME))
     w(rule("RegExpr", attribute="Tag", context="#stay",

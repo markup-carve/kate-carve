@@ -69,3 +69,11 @@ Body.
 ::: note "[foo *bar](url) baz*" {#id}
 Body.
 :::
+
+::: note "Use *foo*bar* and /usr/bin/"
+Body.
+:::
+
+::: note "Use {_x *a_} b*"
+Body.
+:::

@@ -259,3 +259,31 @@ Normal Text
 :::
 |
 Div
+
+|
+Normal Text
+::: note "Use *foo*bar* and /usr/bin/"
+|  |    |
+Div|    Div Title
+   |
+   Div Name
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Use {_x *a_} b*"
+|  |    |     |       |
+Div|    Div Title     Div Title
+   |          |
+   Div Name   Underline
+Body.
+|
+Normal Text
+:::
+|
+Div

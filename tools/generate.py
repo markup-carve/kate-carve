@@ -404,11 +404,11 @@ def build():
                String=re.escape(opener) + "(?=" + bounded + re.escape(closer) + ")"))
     title_strong = (r'(?<![\p{L}\p{N}*\\])\*(?=[^\s*])'
                     r'(?:\\.|' + code_inside_title + '|' + link_inside_title +
-                    r'|[^"*`\[\\]|(?<=[\p{L}\p{N}])\*(?=[\p{L}\p{N}]))*?'
+                    r'|[^"*`\[\\])*?'
                     r'(?<=[^\s\\])\*(?![\p{L}\p{N}*])')
     title_emph = (r'(?<![\p{L}\p{N}/:\\])/(?=[^\s/])'
                   r'(?:\\.|' + code_inside_title + '|' + link_inside_title +
-                  r'|[^"/`\[\\]|(?<=[\p{L}\p{N}])/(?=[\p{L}\p{N}]))*?'
+                  r'|[^"/`\[\\])*?'
                   r'(?<=[^\s\\])/(?![\p{L}\p{N}/])')
     w(rule("RegExpr", attribute="Strong", context="TitleStrong",
            String=r"(?=" + title_strong + r")\*"))
@@ -420,27 +420,31 @@ def build():
            String=r'\^\[(?:\\.|[^"\]\\])*\]'))
     w(rule("RegExpr", attribute="Cross Reference", context="#stay", String=r'</#[^>"\s]+>'))
     w("      </context>")
+    def nested_title_rules(parent_close, parent_attribute):
+        for child_name, opener, closer in BRACED:
+            plain = r'(?!(?:' + re.escape(closer) + '|' + parent_close + r'))[^"\\`\[]'
+            body = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
+            w(rule("RegExpr", attribute=child_name, context=f"TitleBraced_{child_name}",
+                   String=re.escape(opener) + "(?=" + body + re.escape(closer) + ")"))
+        strong = title_strong.replace(r'[^"*`\[\\]',
+                                      r'(?!(?:' + parent_close + r'))[^"*`\[\\]')
+        emph = title_emph.replace(r'[^"/`\[\\]',
+                                  r'(?!(?:' + parent_close + r'))[^"/`\[\\]')
+        w(rule("RegExpr", attribute="Strong", context="TitleStrong", String=r"(?=" + strong + r")\*"))
+        w(rule("RegExpr", attribute="Emphasis", context="TitleEmph", String=r"(?=" + emph + r")/"))
+        w(rule("RegExpr", attribute=parent_attribute, context="#stay", String=r'[*/]|\{[_~=^,/*]'))
+
     for name, _opener, closer in BRACED:
         w(f'      <context name="TitleBraced_{name}" attribute="{name}" lineEndContext="#pop">')
         w(rule("RegExpr", attribute=name, context="#stay", String=r"\\."))
         w(rule("StringDetect", attribute=name, context="#pop", String=closer))
+        nested_title_rules(re.escape(closer), name)
         w(rule("IncludeRules", context="TitleInline"))
         w("      </context>")
     w('      <context name="TitleLink" attribute="Link" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Link", context="#stay", String=r"\\."))
     w(rule("DetectChar", attribute="Link", context="#pop!TitleLinkTail", char="]"))
-    for name, opener, closer in BRACED:
-        plain = r'(?!(?:' + re.escape(closer) + r'|\]))[^"\\`\[]'
-        bounded = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
-        w(rule("RegExpr", attribute=name, context=f"TitleBraced_{name}",
-               String=re.escape(opener) + "(?=" + bounded + re.escape(closer) + ")"))
-    strong_in_link = title_strong.replace(r'[^"*`\[\\]', r'[^"*`\[\]\\]')
-    emph_in_link = title_emph.replace(r'[^"/`\[\\]', r'[^"/`\[\]\\]')
-    w(rule("RegExpr", attribute="Strong", context="TitleStrong",
-           String=r"(?=" + strong_in_link + r")\*"))
-    w(rule("RegExpr", attribute="Emphasis", context="TitleEmph",
-           String=r"(?=" + emph_in_link + r")/"))
-    w(rule("RegExpr", attribute="Link", context="#stay", String=r'[*/]|\{[_~=^,/*]'))
+    nested_title_rules(r'\]', "Link")
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
     w('      <context name="TitleLinkTail" attribute="Div Title" lineEndContext="#pop" '
@@ -451,23 +455,13 @@ def build():
     w('      <context name="TitleStrong" attribute="Strong" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Strong", context="#pop",
            String=r'(?<=[^\s\\])\*(?![\p{L}\p{N}*])'))
-    for name, opener, closer in BRACED:
-        plain = r'(?!(?:' + re.escape(closer) + r'|\*))[^"\\`\[]'
-        bounded = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
-        w(rule("RegExpr", attribute=name, context=f"TitleBraced_{name}",
-               String=re.escape(opener) + "(?=" + bounded + re.escape(closer) + ")"))
-    w(rule("RegExpr", attribute="Strong", context="#stay", String=r'\{[_~=^,/*]'))
+    nested_title_rules(r'\*', "Strong")
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
     w('      <context name="TitleEmph" attribute="Emphasis" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Emphasis", context="#pop",
            String=r'(?<=[^\s\\])/(?![\p{L}\p{N}/])'))
-    for name, opener, closer in BRACED:
-        plain = r'(?!(?:' + re.escape(closer) + r'|/))[^"\\`\[]'
-        bounded = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
-        w(rule("RegExpr", attribute=name, context=f"TitleBraced_{name}",
-               String=re.escape(opener) + "(?=" + bounded + re.escape(closer) + ")"))
-    w(rule("RegExpr", attribute="Emphasis", context="#stay", String=r'\{[_~=^,/*]'))
+    nested_title_rules(r'/', "Emphasis")
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
 

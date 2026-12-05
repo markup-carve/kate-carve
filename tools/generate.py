@@ -176,9 +176,9 @@ def block_rules(w, depth, chain=False):
 
     add("Heading Marker", "Heading", r"(?:#{1,6}|={1,6})(?= [ \t]*\S)")
     add("Thematic Break", "#stay", r"\*{3,}[ \t]*$")
+    # Of the divs only a figure group and a quote (`::: >`) take a caption (C2-B-147).
+    add("Quote Marker", "FigureGroup", r"(:{3,})(?=[ \t]*>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)")
     if anchored:
-        # Of the divs only a figure group and a quote (`::: >`) take a caption (C2-B-147).
-        add("Quote Marker", "FigureGroup", r"(:{3,})(?=[ \t]*>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)")
         add("Div", "FigureGroup", r"(:{3,})(?=[ \t]*figure[ \t]*(?:\{[^{}]+\}[ \t]*)*$)")
         add("Div", "#stay", r":{3,}[ \t]*$")
         add("Div", "LineBlock", r"(:{3,})(?=[ \t]*[|\\][ \t]*$)")
@@ -480,11 +480,15 @@ def build():
     w(rule("RegExpr", attribute="Quote Marker", context="#stay", String=r"[ \t]*>(?=[ \t]*(?:\{|$))"))
     w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"[ \t]*figure(?=[ \t]*(?:\{|$))"))
     w(rule("RegExpr", attribute="Attribute", context="#stay", String=r"[ \t]*\{[^{}]+\}"))
+    w(rule("RegExpr", attribute="Quote Marker", context="NestedDiv",
+           String=r"(:{3,})(?=[ \t]*>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)", firstNonSpace="true"))
     w(rule("RegExpr", attribute="Div", context="NestedDiv", String=r"(:{3,})(?=[ \t]*\S)", firstNonSpace="true"))
     w(rule("IncludeRules", context="Normal"))
     w("      </context>")
     w('      <context name="NestedDiv" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')
     w(rule("RegExpr", attribute="Div", context="#pop", String=r"^\s*%1:*[ \t]*$", dynamic="true"))
+    w(rule("RegExpr", attribute="Quote Marker", context="NestedDiv",
+           String=r"(:{3,})(?=[ \t]*>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)", firstNonSpace="true"))
     w(rule("RegExpr", attribute="Div", context="NestedDiv", String=r"(:{3,})(?=[ \t]*\S)", firstNonSpace="true"))
     w(rule("IncludeRules", context="Normal"))
     w("      </context>")

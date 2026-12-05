@@ -116,7 +116,8 @@
         <RegExpr attribute="Fence" context="FenceGeneric" String="(`{3,}).*$" beginRegion="fence" firstNonSpace="true"/>
         <RegExpr attribute="Heading Marker" context="Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)" firstNonSpace="true"/>
         <RegExpr attribute="Thematic Break" context="#stay" String="\*{3,}[ \t]*$" firstNonSpace="true"/>
-        <RegExpr attribute="Div" context="FigureGroup" String="(:{3,})(?=[ \t]*(?:figure|&gt;)[ \t]*(?:\{[^{}]+\}[ \t]*)*$)" firstNonSpace="true"/>
+        <RegExpr attribute="Quote Marker" context="FigureGroup" String="(:{3,})(?=[ \t]*&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)" firstNonSpace="true"/>
+        <RegExpr attribute="Div" context="FigureGroup" String="(:{3,})(?=[ \t]*figure[ \t]*(?:\{[^{}]+\}[ \t]*)*$)" firstNonSpace="true"/>
         <RegExpr attribute="Div" context="#stay" String=":{3,}[ \t]*$" firstNonSpace="true"/>
         <RegExpr attribute="Div" context="LineBlock" String="(:{3,})(?=[ \t]*[|\\][ \t]*$)" firstNonSpace="true"/>
         <RegExpr attribute="Div" context="DivLine" String=":{3,}" firstNonSpace="true"/>
@@ -1164,7 +1165,8 @@
       </context>
       <context name="FigureGroup" attribute="Normal Text" lineEndContext="#stay" dynamic="true">
         <RegExpr attribute="Div" context="#pop!AfterFence" String="^\s*%1:*[ \t]*$" dynamic="true"/>
-        <RegExpr attribute="Div Name" context="#stay" String="[ \t]*(?:figure|&gt;)(?=[ \t]*(?:\{|$))"/>
+        <RegExpr attribute="Quote Marker" context="#stay" String="[ \t]*&gt;(?=[ \t]*(?:\{|$))"/>
+        <RegExpr attribute="Div Name" context="#stay" String="[ \t]*figure(?=[ \t]*(?:\{|$))"/>
         <RegExpr attribute="Attribute" context="#stay" String="[ \t]*\{[^{}]+\}"/>
         <RegExpr attribute="Div" context="NestedDiv" String="(:{3,})(?=[ \t]*\S)" firstNonSpace="true"/>
         <IncludeRules context="Normal"/>
@@ -1488,7 +1490,7 @@
         <RegExpr attribute="Escape" context="#stay" String="\\[!-/:-@\[-`{-~]|\\$"/>
         <RegExpr attribute="Comment" context="#stay" String="\{%.*?%\}"/>
         <RegExpr attribute="Comment" context="#stay" String="(?&lt;=\s)%%(?!%).*$"/>
-        <RegExpr attribute="Include" context="#stay" String="\{\{.*?\}\}"/>
+        <RegExpr attribute="Include" context="#stay" String='\{\{(?:[^}"\\]|\\.|"(?:[^"\\]|\\.)*"|}(?!}))*\}\}'/>
         <RegExpr attribute="Math" context="MathSpan" String="\$\$?(`+)(?=.*?(?&lt;!`)\1(?!`))"/>
         <RegExpr attribute="Code" context="CodeSpan" String="(`+)(?=.*?(?&lt;!`)\1(?!`))"/>
         <RegExpr attribute="Cross Reference" context="#stay" String="&lt;/#[^&gt;\s]+&gt;"/>

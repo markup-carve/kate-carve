@@ -20,5 +20,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - Highlight attributes on bare-dot ordered list items, inline styles in
-  admonition titles, and accepted typed frontmatter openers (#11).
+  admonition titles, and accepted typed frontmatter openers (#11, #13).
 - Highlight quote fence markers and quoted include paths containing closing braces (#14).

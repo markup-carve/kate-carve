@@ -1490,7 +1490,7 @@
         <RegExpr attribute="Escape" context="#stay" String="\\[!-/:-@\[-`{-~]|\\$"/>
         <RegExpr attribute="Comment" context="#stay" String="\{%.*?%\}"/>
         <RegExpr attribute="Comment" context="#stay" String="(?&lt;=\s)%%(?!%).*$"/>
-        <RegExpr attribute="Include" context="#stay" String='\{\{(?:[^}"\\]|\\.|"(?:[^"\\]|\\.)*"|}(?!}))*\}\}'/>
+        <RegExpr attribute="Include" context="#stay" String='\{\{(?:[^}"\\“]|\\.|"(?:[^"\\]|\\.)*"|“(?:[^”\\]|\\.)*”|}(?!}))*\}\}'/>
         <RegExpr attribute="Math" context="MathSpan" String="\$\$?(`+)(?=.*?(?&lt;!`)\1(?!`))"/>
         <RegExpr attribute="Code" context="CodeSpan" String="(`+)(?=.*?(?&lt;!`)\1(?!`))"/>
         <RegExpr attribute="Cross Reference" context="#stay" String="&lt;/#[^&gt;\s]+&gt;"/>

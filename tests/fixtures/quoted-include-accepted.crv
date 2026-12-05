@@ -1,3 +1,7 @@
 {{ "a}}b" @code }}
 
 {{ "more }} here" @code }}
+
+{{ “a"b” }}
+
+{{ “a}}b” @code }}

@@ -79,11 +79,20 @@ jobs:
         run: ./tools/check-fence-languages-drift.sh
         env:
           CARVE_GRAMMARS_REV: v0.2.0
-      - name: Save the asset verified by this job
+      - name: Test the list commands
+        run: node --test tests/commands/test-carve-js.mjs
+      - name: Lint the snippets
+        run: python3 tests/snippets.py
+        env:
+          CARVE_CLI: /tmp/carve/node_modules/@markup-carve/carve/dist/cli.js
+      - name: Save the assets verified by this job
         uses: actions/upload-artifact@v4
         with:
           name: carve-xml
-          path: carve.xml
+          path: |
+            carve.xml
+            commands/carve.js
+            snippets/carve-snippets.xml
           if-no-files-found: error
 
   tag:
@@ -156,7 +165,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: carve-xml
-      - name: Attach the verified syntax file and publish the draft
+      - name: Attach the verified files and publish the draft
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -176,8 +185,8 @@ jobs:
             echo '::error::Draft notes changed after approval. Restore the approved notes before publishing.'
             exit 1
           fi
-          gh release upload "$VER" carve.xml --clobber
+          gh release upload "$VER" carve.xml commands/carve.js snippets/carve-snippets.xml --clobber
           gh api "repos/$GITHUB_REPOSITORY/releases/$id" -X PATCH \
             -f tag_name="$VER" -F draft=false >/dev/null
           gh api "repos/$GITHUB_REPOSITORY/releases/$id" |
-            jq -e --arg ver "$VER" '.draft == false and .tag_name == $ver and any(.assets[]; .name == "carve.xml")' >/dev/null
+            jq -e --arg ver "$VER" '.draft == false and .tag_name == $ver and ([.assets[].name] | contains(["carve.xml", "carve.js", "carve-snippets.xml"]))' >/dev/null

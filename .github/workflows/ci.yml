@@ -35,6 +35,14 @@ jobs:
         env:
           CARVE_CLI: /tmp/carve/node_modules/@markup-carve/carve/dist/cli.js
 
+      - name: List commands
+        run: node --test tests/commands/test-carve-js.mjs
+
+      - name: Snippets lint clean
+        run: python3 tests/snippets.py
+        env:
+          CARVE_CLI: /tmp/carve/node_modules/@markup-carve/carve/dist/cli.js
+
       - name: The vendored fence-language table matches carve-grammars
         run: ./tools/check-fence-languages-drift.sh
         env:

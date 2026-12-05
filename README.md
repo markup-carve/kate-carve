@@ -28,10 +28,17 @@ Write with /emphasis/ and *strong text*.
 
 Kate selects Carve highlighting for `.crv` files. For other files, choose **Tools > Highlighting > Markup > Carve**.
 
+## Editing
+
+Three optional extras help with editing: lists that continue on Enter through
+[carve-lsp](https://github.com/markup-carve/carve-lsp), commands that nest and un-nest list items at the right
+column, and 38 snippets. See [Editing Carve in Kate](docs/editing.md).
+
 ## Documentation
 
 - [Carve documentation](https://markup-carve.github.io/carve/)
 - [Installation notes](docs/install.md)
+- [Editing: language server, list commands, snippets](docs/editing.md)
 - [Highlighting and limits](docs/highlighting.md)
 - [Development and tests](docs/development.md)
 

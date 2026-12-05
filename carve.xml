@@ -974,11 +974,12 @@
       <context name="DivTitle" attribute="Div Title" lineEndContext="#pop">
         <RegExpr attribute="Div Title" context="#stay" String="\\."/>
         <DetectChar attribute="Div Title" context="#pop" char='"'/>
+        <RegExpr attribute="Comment" context="#stay" String='(?&lt;=\s)%%(?!%)(?:\\.|[^"\\])*'/>
         <RegExpr attribute="Div Title" context="#stay" String='\*(?!(?:\\.|[^"\\])*\*)'/>
         <RegExpr attribute="Div Title" context="#stay" String='/(?!(?:\\.|[^"\\])*/)'/>
-        <RegExpr attribute="Div Title" context="#stay" String='`+(?!(?:\\.|[^"\\])*`)'/>
         <RegExpr attribute="Div Title" context="#stay" String='\[(?!(?:\\.|[^"\\])*\])'/>
-        <RegExpr attribute="Div Title" context="#stay" String='\$(`+)(?!(?:\\.|[^"\\])*\1)'/>
+        <RegExpr attribute="Div Title" context="#stay" String='(`++)(?!(?:\\.|[^"\\])*(?&lt;!`)\1(?!`))'/>
+        <RegExpr attribute="Div Title" context="#stay" String='\$(`++)(?!(?:\\.|[^"\\])*(?&lt;!`)\1(?!`))'/>
         <RegExpr attribute="Div Title" context="#stay" String='\^(?=\[)(?!(?:\\.|[^"\\])*\])'/>
         <RegExpr attribute="Div Title" context="#stay" String='!(?=\[)(?!(?:\\.|[^"\\])*\])'/>
         <RegExpr attribute="Div Title" context="#stay" String='&lt;(?!(?:\\.|[^"\\])*&gt;)'/>

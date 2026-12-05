@@ -71,8 +71,8 @@ Div
 |
 Normal Text
 ::: note "Title %% comment"
-|  |    |       |
-Div|    Div Title
+|  |    |       |         |
+Div|    Div Title         Div Title
    |            |
    Div Name     Comment
 Body.
@@ -89,6 +89,36 @@ Normal Text
 Div|    Div Title  Div Title  URL                  Div Title
    |           |        |
    Div Name    Math     Link
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "foo `bar ``" [label`]
+|  |    |             | |    |
+Div|    Div Title     Div    Div
+   |                    |
+   Div Name             Div Name
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "foo %% bar" [label]
+|  |    |     |     || |    |
+Div|    Div Title   Div Title
+   |          |      | |    |
+   Div Name   Comment| Div Name
+                     |      |
+                     Div    Div
 Body.
 |
 Normal Text

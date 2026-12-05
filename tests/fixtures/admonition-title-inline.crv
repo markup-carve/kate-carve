@@ -25,3 +25,11 @@ Body.
 ::: note "Math $`x` and [docs](https://example.com)"
 Body.
 :::
+
+::: note "foo `bar ``" [label`]
+Body.
+:::
+
+::: note "foo %% bar" [label]
+Body.
+:::

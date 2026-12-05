@@ -975,23 +975,59 @@
         <RegExpr attribute="Div Title" context="#stay" String="\\."/>
         <DetectChar attribute="Div Title" context="#pop" char='"'/>
         <RegExpr attribute="Comment" context="#stay" String='(?&lt;=\s)%%(?!%)(?:\\.|[^"\\])*'/>
-        <RegExpr attribute="Div Title" context="#stay" String='\*(?!(?:\\.|[^"\\])*\*)'/>
-        <RegExpr attribute="Div Title" context="#stay" String='/(?!(?:\\.|[^"\\])*/)'/>
-        <RegExpr attribute="Div Title" context="#stay" String='\[(?!(?:\\.|[^"\\])*\])'/>
-        <RegExpr attribute="Div Title" context="#stay" String='(`++)(?!(?:\\.|[^"\\])*(?&lt;!`)\1(?!`))'/>
-        <RegExpr attribute="Div Title" context="#stay" String='\$(`++)(?!(?:\\.|[^"\\])*(?&lt;!`)\1(?!`))'/>
-        <RegExpr attribute="Div Title" context="#stay" String='\^(?=\[)(?!(?:\\.|[^"\\])*\])'/>
-        <RegExpr attribute="Div Title" context="#stay" String='!(?=\[)(?!(?:\\.|[^"\\])*\])'/>
-        <RegExpr attribute="Div Title" context="#stay" String='&lt;(?!(?:\\.|[^"\\])*&gt;)'/>
-        <RegExpr attribute="Div Title" context="#stay" String='\{\{(?!(?:\\.|[^"\\])*\}\})'/>
-        <RegExpr attribute="Div Title" context="#stay" String='\{_(?!(?:\\.|[^"\\])*_\})'/>
-        <RegExpr attribute="Div Title" context="#stay" String='\{\~(?!(?:\\.|[^"\\])*\~\})'/>
-        <RegExpr attribute="Div Title" context="#stay" String='\{=(?!(?:\\.|[^"\\])*=\})'/>
-        <RegExpr attribute="Div Title" context="#stay" String='\{\^(?!(?:\\.|[^"\\])*\^\})'/>
-        <RegExpr attribute="Div Title" context="#stay" String='\{,(?!(?:\\.|[^"\\])*,\})'/>
-        <RegExpr attribute="Div Title" context="#stay" String='\{/(?!(?:\\.|[^"\\])*/\})'/>
-        <RegExpr attribute="Div Title" context="#stay" String='\{\*(?!(?:\\.|[^"\\])*\*\})'/>
-        <IncludeRules context="Inline"/>
+        <IncludeRules context="TitleInline"/>
+      </context>
+      <context name="TitleInline" attribute="Div Title" lineEndContext="#stay">
+        <RegExpr attribute="Math" context="#stay" String='\$\$?(?&lt;!`)(`++)(?!`)(?:\\.|[^"\\])*?(?&lt;!`)\1(?!`)'/>
+        <RegExpr attribute="Code" context="#stay" String='(?&lt;!`)(`++)(?!`)(?:\\.|[^"\\])*?(?&lt;!`)\1(?!`)'/>
+        <RegExpr attribute="Underline" context="TitleBraced_Underline" String='\{_(?=(?:\\.|[^"\\])*?_\})'/>
+        <RegExpr attribute="Strike" context="TitleBraced_Strike" String='\{\~(?=(?:\\.|[^"\\])*?\~\})'/>
+        <RegExpr attribute="Highlight" context="TitleBraced_Highlight" String='\{=(?=(?:\\.|[^"\\])*?=\})'/>
+        <RegExpr attribute="Superscript" context="TitleBraced_Superscript" String='\{\^(?=(?:\\.|[^"\\])*?\^\})'/>
+        <RegExpr attribute="Subscript" context="TitleBraced_Subscript" String='\{,(?=(?:\\.|[^"\\])*?,\})'/>
+        <RegExpr attribute="Emphasis" context="TitleBraced_Emphasis" String='\{/(?=(?:\\.|[^"\\])*?/\})'/>
+        <RegExpr attribute="Strong" context="TitleBraced_Strong" String='\{\*(?=(?:\\.|[^"\\])*?\*\})'/>
+        <RegExpr attribute="Strong" context="TitleStrong" String='(?=(?&lt;![\p{L}\p{N}*\\])\*(?=[^\s*])(?:\\.|[^"*\\]|(?&lt;=[\p{L}\p{N}])\*(?=[\p{L}\p{N}]))*?(?&lt;=[^\s\\])\*(?![\p{L}\p{N}*]))\*'/>
+        <RegExpr attribute="Emphasis" context="TitleEmph" String='(?=(?&lt;![\p{L}\p{N}/:\\])/(?=[^\s/])(?:\\.|[^"/\\]|(?&lt;=[\p{L}\p{N}])/(?=[\p{L}\p{N}]))*?(?&lt;=[^\s\\])/(?![\p{L}\p{N}/]))/'/>
+        <RegExpr attribute="Link" context="#stay" String='!?\[(?:\\.|[^"\[\]\\])*\](?:\([^"()]*\)|\[[^"\]]*\])'/>
+        <RegExpr attribute="Footnote" context="#stay" String='\^\[(?:\\.|[^"\]\\])*\]'/>
+        <RegExpr attribute="Cross Reference" context="#stay" String='&lt;/#[^&gt;"\s]+&gt;'/>
+      </context>
+      <context name="TitleBraced_Underline" attribute="Underline" lineEndContext="#pop">
+        <StringDetect attribute="Underline" context="#pop" String="_}"/>
+        <IncludeRules context="TitleInline"/>
+      </context>
+      <context name="TitleBraced_Strike" attribute="Strike" lineEndContext="#pop">
+        <StringDetect attribute="Strike" context="#pop" String="~}"/>
+        <IncludeRules context="TitleInline"/>
+      </context>
+      <context name="TitleBraced_Highlight" attribute="Highlight" lineEndContext="#pop">
+        <StringDetect attribute="Highlight" context="#pop" String="=}"/>
+        <IncludeRules context="TitleInline"/>
+      </context>
+      <context name="TitleBraced_Superscript" attribute="Superscript" lineEndContext="#pop">
+        <StringDetect attribute="Superscript" context="#pop" String="^}"/>
+        <IncludeRules context="TitleInline"/>
+      </context>
+      <context name="TitleBraced_Subscript" attribute="Subscript" lineEndContext="#pop">
+        <StringDetect attribute="Subscript" context="#pop" String=",}"/>
+        <IncludeRules context="TitleInline"/>
+      </context>
+      <context name="TitleBraced_Emphasis" attribute="Emphasis" lineEndContext="#pop">
+        <StringDetect attribute="Emphasis" context="#pop" String="/}"/>
+        <IncludeRules context="TitleInline"/>
+      </context>
+      <context name="TitleBraced_Strong" attribute="Strong" lineEndContext="#pop">
+        <StringDetect attribute="Strong" context="#pop" String="*}"/>
+        <IncludeRules context="TitleInline"/>
+      </context>
+      <context name="TitleStrong" attribute="Strong" lineEndContext="#pop">
+        <RegExpr attribute="Strong" context="#pop" String="(?&lt;=[^\s\\])\*(?![\p{L}\p{N}*])"/>
+        <IncludeRules context="TitleInline"/>
+      </context>
+      <context name="TitleEmph" attribute="Emphasis" lineEndContext="#pop">
+        <RegExpr attribute="Emphasis" context="#pop" String="(?&lt;=[^\s\\])/(?![\p{L}\p{N}/])"/>
+        <IncludeRules context="TitleInline"/>
       </context>
       <context name="FigureGroup" attribute="Normal Text" lineEndContext="#stay" dynamic="true">
         <RegExpr attribute="Div" context="#pop!AfterFence" String="^\s*%1:*[ \t]*$" dynamic="true"/>

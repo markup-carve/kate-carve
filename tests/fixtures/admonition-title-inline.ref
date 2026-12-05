@@ -85,8 +85,8 @@ Div
 |
 Normal Text
 ::: note "Math $`x` and [docs](https://example.com)"
-|  |    |      |   |    |     |                    |
-Div|    Div Title  Div Title  URL                  Div Title
+|  |    |      |   |    |                          |
+Div|    Div Title  Div Title                       Div Title
    |           |        |
    Div Name    Math     Link
 Body.
@@ -119,6 +119,38 @@ Div|    Div Title   Div Title
    Div Name   Comment| Div Name
                      |      |
                      Div    Div
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Foo *a*b" [x*]
+|  |    |          | ||
+Div|    Div Title  Div|
+   |                 ||
+   Div Name          Div Name
+                      |
+                      Div
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Use *bold /italic/* and {_under *bold*_}"
+|  |    |     |     |       ||    |       |     | |
+Div|    Div Title   Emphasis|Div Title    Strong| Div Title
+   |          |             |     |             |
+   Div Name   Strong        Strong|             Underline
+                                  |
+                                  Underline
 Body.
 |
 Normal Text

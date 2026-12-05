@@ -33,3 +33,11 @@ Body.
 ::: note "foo %% bar" [label]
 Body.
 :::
+
+::: note "Foo *a*b" [x*]
+Body.
+:::
+
+::: note "Use *bold /italic/* and {_under *bold*_}"
+Body.
+:::

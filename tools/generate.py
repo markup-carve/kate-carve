@@ -385,25 +385,49 @@ def build():
     w(rule("DetectChar", attribute="Div Title", context="#pop", char='"'))
     w(rule("RegExpr", attribute="Comment", context="#stay",
            String=r'(?<=\s)%%(?!%)(?:\\.|[^"\\])*'))
-    # Inline's pairing rules search the whole line. Eat an opener whose mate is
-    # beyond the title quote, so a group label cannot close a title span.
-    title_rest = r'(?:\\.|[^"\\])*'
-    for opener, closer in ((r"\*", r"\*"), (r"/", r"/"),
-                           (r"\[", r"\]")):
-        w(rule("RegExpr", attribute="Div Title", context="#stay",
-               String=opener + "(?!" + title_rest + closer + ")"))
-    w(rule("RegExpr", attribute="Div Title", context="#stay",
-           String=r"(`++)(?!" + title_rest + r"(?<!`)\1(?!`))"))
-    w(rule("RegExpr", attribute="Div Title", context="#stay",
-           String=r"\$(`++)(?!" + title_rest + r"(?<!`)\1(?!`))"))
-    for opener, closer in ((r"\^(?=\[)", r"\]"), (r"!(?=\[)", r"\]"), (r"<", r">"),
-                           (r"\{\{", r"\}\}")):
-        w(rule("RegExpr", attribute="Div Title", context="#stay",
-               String=opener + "(?!" + title_rest + closer + ")"))
+    w(rule("IncludeRules", context="TitleInline"))
+    w("      </context>")
+    w('      <context name="TitleInline" attribute="Div Title" lineEndContext="#stay">')
+    # A title ends at its quote; an inline closer in a following label or
+    # attribute cannot pair with an opener here. Test the complete span before
+    # opening a style context; nested spans then use these same bounded rules.
+    bounded = r'(?:\\.|[^"\\])*?'
+    for name, prefix in (("Math", r"\$\$?"), ("Code", "")):
+        w(rule("RegExpr", attribute=name, context="#stay",
+               String=prefix + r'(?<!`)(`++)(?!`)(?:\\.|[^"\\])*?(?<!`)\1(?!`)'))
     for _name, opener, closer in BRACED:
-        w(rule("RegExpr", attribute="Div Title", context="#stay",
-               String=re.escape(opener) + "(?!" + title_rest + re.escape(closer) + ")"))
-    w(rule("IncludeRules", context="Inline"))
+        w(rule("RegExpr", attribute=_name, context=f"TitleBraced_{_name}",
+               String=re.escape(opener) + "(?=" + bounded + re.escape(closer) + ")"))
+    title_strong = (r'(?<![\p{L}\p{N}*\\])\*(?=[^\s*])'
+                    r'(?:\\.|[^"*\\]|(?<=[\p{L}\p{N}])\*(?=[\p{L}\p{N}]))*?'
+                    r'(?<=[^\s\\])\*(?![\p{L}\p{N}*])')
+    title_emph = (r'(?<![\p{L}\p{N}/:\\])/(?=[^\s/])'
+                  r'(?:\\.|[^"/\\]|(?<=[\p{L}\p{N}])/(?=[\p{L}\p{N}]))*?'
+                  r'(?<=[^\s\\])/(?![\p{L}\p{N}/])')
+    w(rule("RegExpr", attribute="Strong", context="TitleStrong",
+           String=r"(?=" + title_strong + r")\*"))
+    w(rule("RegExpr", attribute="Emphasis", context="TitleEmph",
+           String=r"(?=" + title_emph + r")/"))
+    w(rule("RegExpr", attribute="Link", context="#stay",
+           String=r'!?\[(?:\\.|[^"\[\]\\])*\](?:\([^"()]*\)|\[[^"\]]*\])'))
+    w(rule("RegExpr", attribute="Footnote", context="#stay",
+           String=r'\^\[(?:\\.|[^"\]\\])*\]'))
+    w(rule("RegExpr", attribute="Cross Reference", context="#stay", String=r'</#[^>"\s]+>'))
+    w("      </context>")
+    for name, _opener, closer in BRACED:
+        w(f'      <context name="TitleBraced_{name}" attribute="{name}" lineEndContext="#pop">')
+        w(rule("StringDetect", attribute=name, context="#pop", String=closer))
+        w(rule("IncludeRules", context="TitleInline"))
+        w("      </context>")
+    w('      <context name="TitleStrong" attribute="Strong" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Strong", context="#pop",
+           String=r'(?<=[^\s\\])\*(?![\p{L}\p{N}*])'))
+    w(rule("IncludeRules", context="TitleInline"))
+    w("      </context>")
+    w('      <context name="TitleEmph" attribute="Emphasis" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Emphasis", context="#pop",
+           String=r'(?<=[^\s\\])/(?![\p{L}\p{N}/])'))
+    w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
 
     w('      <context name="FigureGroup" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')

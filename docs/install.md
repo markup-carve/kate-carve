@@ -23,5 +23,8 @@ To use the file from a checkout instead of a release, symlink it:
 ln -sfn "$PWD/carve.xml" ~/.local/share/org.kde.syntax-highlighting/syntax/carve.xml
 ```
 
+For lists that continue on Enter, list commands and snippets, see
+[Editing Carve in Kate](editing.md).
+
 Kate picks the syntax by file extension. Any other file can be switched by hand
 in **Tools > Highlighting > Markup > Carve**.

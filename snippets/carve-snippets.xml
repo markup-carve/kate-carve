@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Carve snippets for the Kate Snippets plugin. Kate mirrors fields that share a name. -->
+<snippets name="Carve" filetypes="Carve" authors="markup-carve" license="MIT" namespace="">
+ <script></script>
+ <item>
+  <match>frontmatter</match>
+  <description>Document frontmatter block</description>
+  <fillin type="template">---
+title: ${title="Title"}
+date: ${2026_01_01="2026-01-01"}
+---
+
+${cursor}</fillin>
+ </item>
+ <item>
+  <match>h1</match>
+  <description>Level 1 heading</description>
+  <fillin type="template">= ${heading="Heading"}
+
+${cursor}</fillin>
+ </item>
+ <item>
+  <match>h2</match>
+  <description>Level 2 heading</description>
+  <fillin type="template">== ${heading="Heading"}
+
+${cursor}</fillin>
+ </item>
+ <item>
+  <match>h3</match>
+  <description>Level 3 heading</description>
+  <fillin type="template">=== ${heading="Heading"}
+
+${cursor}</fillin>
+ </item>
+ <item>
+  <match>bold</match>
+  <description>Bold (strong)</description>
+  <fillin type="template">*${text}*${cursor}</fillin>
+ </item>
+ <item>
+  <match>italic</match>
+  <description>Italic (emphasis)</description>
+  <fillin type="template">/${text}/${cursor}</fillin>
+ </item>
+ <item>
+  <match>bolditalic</match>
+  <description>Bold italic</description>
+  <fillin type="template">*/${text}/*${cursor}</fillin>
+ </item>
+ <item>
+  <match>underline</match>
+  <description>Underline</description>
+  <fillin type="template">{_${text}_}${cursor}</fillin>
+ </item>
+ <item>
+  <match>strike</match>
+  <description>Strikethrough</description>
+  <fillin type="template">{~${text}~}${cursor}</fillin>
+ </item>
+ <item>
+  <match>highlight</match>
+  <description>Highlight / mark</description>
+  <fillin type="template">{=${text}=}${cursor}</fillin>
+ </item>
+ <item>
+  <match>insert</match>
+  <description>Inserted text</description>
+  <fillin type="template">{+${text}+}${cursor}</fillin>
+ </item>
+ <item>
+  <match>delete</match>
+  <description>Deleted text</description>
+  <fillin type="template">{-${text}-}${cursor}</fillin>
+ </item>
+ <item>
+  <match>sup</match>
+  <description>Superscript</description>
+  <fillin type="template">{^${text}^}${cursor}</fillin>
+ </item>
+ <item>
+  <match>sub</match>
+  <description>Subscript</description>
+  <fillin type="template">{,${text},}${cursor}</fillin>
+ </item>
+ <item>
+  <match>code</match>
+  <description>Inline code span</description>
+  <fillin type="template">`${code}`${cursor}</fillin>
+ </item>
+ <item>
+  <match>codeblock</match>
+  <description>Fenced code block</description>
+  <fillin type="template">```${lang}
+${cursor}
+```</fillin>
+ </item>
+ <item>
+  <match>rawblock</match>
+  <description>Raw passthrough block</description>
+  <fillin type="template">```=${html}
+${cursor}
+```</fillin>
+ </item>
+ <item>
+  <match>link</match>
+  <description>Inline link</description>
+  <fillin type="template">[${text}](${https_example_com="https://example.com"})${cursor}</fillin>
+ </item>
+ <item>
+  <match>reflink</match>
+  <description>Reference-style link</description>
+  <fillin type="template">[${text}][${ref}]${cursor}</fillin>
+ </item>
+ <item>
+  <match>linkdef</match>
+  <description>Link reference definition</description>
+  <fillin type="template">[${ref}]: ${https_example_com="https://example.com"}${cursor}</fillin>
+ </item>
+ <item>
+  <match>image</match>
+  <description>Inline image</description>
+  <fillin type="template">![${alt}](${path_to_image_png="path/to/image.png"})${cursor}</fillin>
+ </item>
+ <item>
+  <match>footnote</match>
+  <description>Footnote reference and definition</description>
+  <fillin type="template">[^${id}]
+
+[^${id}]: ${footnote_text="Footnote text"}${cursor}</fillin>
+ </item>
+ <item>
+  <match>comment</match>
+  <description>Line comment</description>
+  <fillin type="template">%% ${comment}${cursor}</fillin>
+ </item>
+ <item>
+  <match>commentblock</match>
+  <description>Block comment</description>
+  <fillin type="template">%%%
+${cursor}
+%%%</fillin>
+ </item>
+ <item>
+  <match>math</match>
+  <description>Inline math</description>
+  <fillin type="template">$`${x}`${cursor}</fillin>
+ </item>
+ <item>
+  <match>literal</match>
+  <description>Inline literal (verbatim prose, no code styling)</description>
+  <fillin type="template">!`${text}`${cursor}</fillin>
+ </item>
+ <item>
+  <match>mathblock</match>
+  <description>Display math block</description>
+  <fillin type="template">$$`${x}`${cursor}</fillin>
+ </item>
+ <item>
+  <match>div</match>
+  <description>Fenced div container</description>
+  <fillin type="template">::: ${name}
+${cursor}
+:::</fillin>
+ </item>
+ <item>
+  <match>lineblock</match>
+  <description>Line block: every line keeps its own break</description>
+  <fillin type="template">::: |
+${cursor}
+:::</fillin>
+ </item>
+ <item>
+  <match>quotefence</match>
+  <description>Block quote as a fence, with no marker on every line</description>
+  <fillin type="template">::: &gt;
+${cursor}
+:::</fillin>
+ </item>
+ <item>
+  <match>hardbreaks</match>
+  <description>Every soft break inside becomes a hard break</description>
+  <fillin type="template">::: \
+${cursor}
+:::</fillin>
+ </item>
+ <item>
+  <match>quote</match>
+  <description>Blockquote</description>
+  <fillin type="template">&gt; ${quote}${cursor}</fillin>
+ </item>
+ <item>
+  <match>ul</match>
+  <description>Bullet list</description>
+  <fillin type="template">- ${item}
+- ${item2="item"}
+${cursor}</fillin>
+ </item>
+ <item>
+  <match>ol</match>
+  <description>Numbered list</description>
+  <fillin type="template">1. ${item}
+2. ${item2="item"}
+${cursor}</fillin>
+ </item>
+ <item>
+  <match>task</match>
+  <description>Task list</description>
+  <fillin type="template">- [ ] ${todo}
+- [x] ${done}
+${cursor}</fillin>
+ </item>
+ <item>
+  <match>table</match>
+  <description>Table with header row</description>
+  <fillin type="template">|= ${column_a="Column A"} |= ${column_b="Column B"} |
+| ${cell} | ${cell2="cell"} |
+${cursor}</fillin>
+ </item>
+ <item>
+  <match>deflist</match>
+  <description>Definition list entry</description>
+  <fillin type="template">:: ${term="Term"}
+: ${definition="Definition"}
+${cursor}</fillin>
+ </item>
+ <item>
+  <match>attr</match>
+  <description>Attribute block</description>
+  <fillin type="template">{#${id} .${class}}${cursor}</fillin>
+ </item>
+</snippets>

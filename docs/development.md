@@ -28,11 +28,18 @@ are a good corpus.
 `tools/check-fence-languages-drift.sh` checks the vendored fence table against
 carve-grammars.
 
+`node --test tests/commands/test-carve-js.mjs` runs `commands/carve.js` against
+a stand-in for Kate's `document` and `view` objects. Only call what Kate's
+script API offers: `view` has no `insertText`, for example. `tests/snippets.py`
+lints every snippet, fields filled with their defaults, through `carve lint`
+when `CARVE_CLI` is set.
+
 ## Release
 
 The release tag is a bare SemVer version such as `0.2.0`; it has no `v` prefix.
-The GitHub release carries the generated `carve.xml` file. `docs/install.md`
-asks users to download only that file. The published Carve 0.2 grammar is used
+The GitHub release carries the generated `carve.xml` file plus
+`commands/carve.js` and `snippets/carve-snippets.xml`. `docs/install.md` asks
+users to download only `carve.xml`; `docs/editing.md` covers the other two. The published Carve 0.2 grammar is used
 for the vendored fence-language table, while `tests/run.py` compares Kate's
 highlighting with the released Carve parser.
 

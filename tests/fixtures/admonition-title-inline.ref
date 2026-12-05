@@ -407,10 +407,10 @@ Div
 |
 Normal Text
 ::: note "Hi :note[a [b]"
-|  |    |
-Div|    Div Title
-   |
-   Div Name
+|  |    |            |  |
+Div|    Div Title    Link
+   |                    |
+   Div Name             Div Title
 Body.
 |
 Normal Text
@@ -421,10 +421,12 @@ Div
 |
 Normal Text
 ::: note "Hi :note[a [b]]"
-|  |    |    |           |
-Div|    Div Title        Div Title
-   |         |
-   Div Name  Extension
+|  |    |    |       |  ||
+Div|    Div Title    Link|
+   |         |          ||
+   Div Name  Extension  Extension
+                         |
+                         Div Title
 Body.
 |
 Normal Text
@@ -451,6 +453,44 @@ Normal Text
 ::: note "Hi :note[[yes](url)]"
 |  |    |    |     |    |    ||
 Div|    Div Title  Link URL  Extension
+   |         |                |
+   Div Name  Extension        Div Title
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "Hi :note[unfinished @user and #tag"
+|  |    |                     |    |    |   |
+Div|    Div Title             Mention   Tag Div Title
+   |                               |
+   Div Name                        Div Title
+Body.
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+[ref2]: /url
+|      ||
+Reference
+       ||
+       Normal Text
+        |
+        URL
+
+|
+Normal Text
+::: note "Hi :note[see [ref2]]"
+|  |    |    |         |     ||
+Div|    Div Title      Link  Extension
    |         |                |
    Div Name  Extension        Div Title
 Body.

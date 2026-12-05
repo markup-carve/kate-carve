@@ -123,3 +123,13 @@ Body.
 ::: note "Hi :note[[yes](url)]"
 Body.
 :::
+
+::: note "Hi :note[unfinished @user and #tag"
+Body.
+:::
+
+[ref2]: /url
+
+::: note "Hi :note[see [ref2]]"
+Body.
+:::

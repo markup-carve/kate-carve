@@ -1,5 +1,9 @@
 # Kate Carve
 
+[![CI](https://img.shields.io/github/actions/workflow/status/markup-carve/kate-carve/ci.yml?branch=main&label=CI)](https://github.com/markup-carve/kate-carve/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/markup-carve/kate-carve)](https://github.com/markup-carve/kate-carve/releases/latest)
+[![License](https://img.shields.io/github/license/markup-carve/kate-carve)](LICENSE)
+
 Kate Carve adds [Carve](https://markup-carve.github.io/carve/) 0.2 syntax highlighting for Kate, KWrite, KDevelop, and other editors built on KSyntaxHighlighting.
 
 ## Install

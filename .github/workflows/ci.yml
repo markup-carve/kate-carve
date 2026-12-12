@@ -33,7 +33,7 @@ jobs:
           xmllint --noout --schema /tmp/language.xsd carve.xml
 
       - name: Install the Carve CLI the tests compare against
-        run: npm install --prefix /tmp/carve --no-audit --no-fund @markup-carve/carve@0.2.0
+        run: npm install --prefix /tmp/carve --no-audit --no-fund @markup-carve/carve@0.2.1
 
       - name: Highlighting tests
         run: python3 tests/run.py
@@ -51,4 +51,4 @@ jobs:
       - name: The vendored fence-language table matches carve-grammars
         run: ./tools/check-fence-languages-drift.sh
         env:
-          CARVE_GRAMMARS_REV: v0.2.0
+          CARVE_GRAMMARS_REV: v0.2.2

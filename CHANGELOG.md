@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-12
+
 ### Added
 
 - `carve.js`, a Kate command script: **Carve: Nest List Item** moves an item
@@ -14,13 +16,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `10. a` four), **Carve: Un-nest List Item** moves it back out, and
   **Carve: Toggle Task** switches `[ ]` and `[x]`. Without an item to move, the
   commands fall back to a plain indent, so they can be bound to `Tab` and
-  `Shift+Tab`.
+  `Shift+Tab` (#18).
 - `carve-snippets.xml`, a Snippets plugin repository with the 38 snippets of
   the VS Code extension, headings in the Carve 0.2 `=` form.
 - Setup notes for carve-lsp in Kate: lists that continue on Enter, the
   Nest/Un-nest code actions, and the path mapping Kate from Flathub needs for
   files outside `/home`.
-- Releases attach `carve.js` and `carve-snippets.xml` next to `carve.xml`.
+- Releases attach `carve.js` and `carve-snippets.xml` next to `carve.xml` (#18).
 
 ## [0.2.0] - 2026-12-05
 

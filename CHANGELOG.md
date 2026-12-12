@@ -22,7 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Setup notes for carve-lsp in Kate: lists that continue on Enter, the
   Nest/Un-nest code actions, and the path mapping Kate from Flathub needs for
   files outside `/home`.
-- Releases attach `carve.js` and `carve-snippets.xml` next to `carve.xml` (#18).
+- Releases attach `carve.js` and `carve-snippets.xml` next to `carve.xml` (#18, #21).
 
 ## [0.2.0] - 2026-12-05
 

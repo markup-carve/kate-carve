@@ -23,3 +23,13 @@ Three backslashes \\\``x` @user` escape the first backtick only.
 ::: note "*a `b\` `c*`" [@label] {#id}
 body
 :::
+
+::: note "*a `b\``c\``d` z*"
+body
+:::
+
+::: note "*a `b\` c` d*"
+body
+:::
+
+Seven backslashes \\\\\\\``@user` escape one backtick.

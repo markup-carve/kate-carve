@@ -61,8 +61,8 @@ BRACED = (
     ("Emphasis", "{/", "/}"), ("Strong", "{*", "*}"),
 )
 # A code span opens at a whole backtick run: not after a backtick, unless an odd run of
-# backslashes escapes it (pairs escape each other). Fixed-length lookbehinds count up to five.
-RUN_START = r"(?:(?<!`)|(?<=(?<!\\)\\`)|(?<=(?<!\\)\\\\\\`)|(?<=(?<!\\)\\\\\\\\\\`))"
+# backslashes escapes it (pairs escape each other). Fixed-length lookbehinds count up to nine.
+RUN_START = "(?:(?<!`)" + "".join(rf"|(?<=(?<!\\)\\{{{n}}}`)" for n in (1, 3, 5, 7, 9)) + ")"
 # Inside a code span a backslash is literal, so a backtick after one can still close it.
 SPAN_CHAR = r'\\[^`]|\\(?=`)'
 INFO_END = r'(?=$|[\s"\[{])'
@@ -432,11 +432,15 @@ def build():
     # A title ends at its quote; an inline closer in a following label or
     # attribute cannot pair with an opener here. Test the complete span before
     # opening a style context; nested spans then use these same bounded rules.
-    code_inside_title = r'(?<title_ticks>`++)(?:(?!\k<title_ticks>|")[^"\\]|' + SPAN_CHAR + r')*\k<title_ticks>(?!`)'
+    # A whole run: a code span when a run of its length closes it, else literal text.
+    # Atomic, so a matched span is never re-read as text to find a closer inside it.
+    code_inside_title = (r'(?>(?<title_ticks>`++)(?:(?!(?<!`)\k<title_ticks>(?!`)|")[^"\\]|' + SPAN_CHAR +
+                         r')*(?<!`)\k<title_ticks>(?!`)|`++)')
     title_destination = r'(?<title_dest>\((?:\\.|[^"()\\]|(?&title_dest))*\))'
     title_image_label = r'(?<title_image_label>\[(?:\\.|[^"\[\]\\]|(?&title_image_label))*\])'
     image_in_label = r'(?<image_in_label>\[(?:\\.|[^"\[\]\\]|(?&image_in_label))*\])'
-    code_in_label = r'(?<label_ticks>`++)(?:(?!\k<label_ticks>|")[^"\\]|' + SPAN_CHAR + r')*\k<label_ticks>(?!`)'
+    code_in_label = (r'(?>(?<label_ticks>`++)(?:(?!(?<!`)\k<label_ticks>(?!`)|")[^"\\]|' + SPAN_CHAR +
+                     r')*(?<!`)\k<label_ticks>(?!`)|`++)')
     title_label = (r'(?<title_label>\[(?:\\.|' + code_in_label + r'|!' + image_in_label +
                    r'|(?!(?<=\s)%%(?!%))[^"\[\]\\]|(?&title_label))*\])')
     title_link_open = r'(?=' + title_label + r')\['

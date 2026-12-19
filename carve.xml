@@ -1761,8 +1761,8 @@
         <RegExpr attribute="Subscript" context="Braced_Subscript" String="\{,(?=.*?,\})"/>
         <RegExpr attribute="Emphasis" context="Braced_Emphasis" String="\{/(?=.*?/\})"/>
         <RegExpr attribute="Strong" context="Braced_Strong" String="\{\*(?=.*?\*\})"/>
-        <RegExpr attribute="Strong" context="StrongSpan" String="(?&lt;![\p{L}\p{N}*])\*(?=(?![\s\*])(?:\\.|(?&gt;(?&lt;skip&gt;`++)(?:(?!(?&lt;!`)\k&lt;skip&gt;(?!`)).)*(?&lt;!`)\k&lt;skip&gt;(?!`)|`++)|[^\*\n\\`])*?(?&lt;=\S)\*(?![\p{L}\p{N}\*]))"/>
-        <RegExpr attribute="Emphasis" context="EmphSpan" String="(?&lt;![\p{L}\p{N}/:])/(?=(?![\s/])(?:\\.|(?&gt;(?&lt;skip&gt;`++)(?:(?!(?&lt;!`)\k&lt;skip&gt;(?!`)).)*(?&lt;!`)\k&lt;skip&gt;(?!`)|`++)|[^/\n\\`])*?(?&lt;=\S)/(?![\p{L}\p{N}/]))"/>
+        <RegExpr attribute="Strong" context="StrongSpan" String="(?&lt;![\p{L}\p{N}*])\*(?=(?![\s\*])(?&gt;\\.|\{%.*?%\}|(?&gt;(?&lt;skip&gt;`++)(?:(?!(?&lt;!`)\k&lt;skip&gt;(?!`)).)*(?&lt;!`)\k&lt;skip&gt;(?!`)|`++)|\{(?&lt;br&gt;[_~=^,/*]).*?\k&lt;br&gt;\}|!?\[(?:[^\[\]\\]|\\.)*\](?:\([^()\n]*\)|\[[^\]\n]*\])?|(?!(?&lt;=\s)%%(?!%))[^\*\n\\`])*?(?&lt;=\S)\*(?![\p{L}\p{N}\*]))"/>
+        <RegExpr attribute="Emphasis" context="EmphSpan" String="(?&lt;![\p{L}\p{N}/:])/(?=(?![\s/])(?&gt;\\.|\{%.*?%\}|(?&gt;(?&lt;skip&gt;`++)(?:(?!(?&lt;!`)\k&lt;skip&gt;(?!`)).)*(?&lt;!`)\k&lt;skip&gt;(?!`)|`++)|\{(?&lt;br&gt;[_~=^,/*]).*?\k&lt;br&gt;\}|!?\[(?:[^\[\]\\]|\\.)*\](?:\([^()\n]*\)|\[[^\]\n]*\])?|(?!(?&lt;=\s)%%(?!%))[^/\n\\`])*?(?&lt;=\S)/(?![\p{L}\p{N}/]))"/>
       </context>
       <context name="CodeSpan" attribute="Code" lineEndContext="#pop" dynamic="true">
         <RegExpr attribute="Code" context="#pop!AfterSpan" String="(?&lt;!`)%1(?![`])(?=\{)" dynamic="true"/>
@@ -1779,6 +1779,9 @@
       <context name="LinkText" attribute="Link" lineEndContext="#pop">
         <RegExpr attribute="Link" context="#pop!LinkTail" String="\](?=[(\[{])"/>
         <DetectChar attribute="Link" context="#pop" char="]"/>
+        <RegExpr attribute="Strong" context="StrongSpan" String="(?&lt;![\p{L}\p{N}*])\*(?=(?![\s\*])(?&gt;\\.|\{%.*?%\}|(?&gt;(?&lt;skip&gt;`++)(?:(?!(?&lt;!`)\k&lt;skip&gt;(?!`)).)*(?&lt;!`)\k&lt;skip&gt;(?!`)|`++)|\{(?&lt;br&gt;[_~=^,/*]).*?\k&lt;br&gt;\}|!?\[(?:[^\[\]\\]|\\.)*\](?:\([^()\n]*\)|\[[^\]\n]*\])?|(?!(?&lt;=\s)%%(?!%))[^\*\]\n\\`])*?(?&lt;=\S)\*(?![\p{L}\p{N}\*]))"/>
+        <RegExpr attribute="Emphasis" context="EmphSpan" String="(?&lt;![\p{L}\p{N}/:])/(?=(?![\s/])(?&gt;\\.|\{%.*?%\}|(?&gt;(?&lt;skip&gt;`++)(?:(?!(?&lt;!`)\k&lt;skip&gt;(?!`)).)*(?&lt;!`)\k&lt;skip&gt;(?!`)|`++)|\{(?&lt;br&gt;[_~=^,/*]).*?\k&lt;br&gt;\}|!?\[(?:[^\[\]\\]|\\.)*\](?:\([^()\n]*\)|\[[^\]\n]*\])?|(?!(?&lt;=\s)%%(?!%))[^/\]\n\\`])*?(?&lt;=\S)/(?![\p{L}\p{N}/]))"/>
+        <RegExpr context="#stay" String="[*/]"/>
         <IncludeRules context="Inline"/>
       </context>
       <context name="LinkTail" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop">
@@ -1820,13 +1823,13 @@
       </context>
       <context name="StrongSpan" attribute="Strong" lineEndContext="#pop">
         <RegExpr attribute="Strong" context="#pop" String="(?&lt;=\S)\*(?![\p{L}\p{N}\*])"/>
-        <RegExpr attribute="Emphasis" context="EmphSpan" String="(?&lt;![\p{L}\p{N}/:])/(?=(?![\s/])(?:\\.|(?&gt;(?&lt;skip&gt;`++)(?:(?!(?&lt;!`)\k&lt;skip&gt;(?!`)).)*(?&lt;!`)\k&lt;skip&gt;(?!`)|`++)|[^/\*\n\\`])*?(?&lt;=\S)/(?![\p{L}\p{N}/]))"/>
+        <RegExpr attribute="Emphasis" context="EmphSpan" String="(?&lt;![\p{L}\p{N}/:])/(?=(?![\s/])(?&gt;\\.|\{%.*?%\}|(?&gt;(?&lt;skip&gt;`++)(?:(?!(?&lt;!`)\k&lt;skip&gt;(?!`)).)*(?&lt;!`)\k&lt;skip&gt;(?!`)|`++)|\{(?&lt;br&gt;[_~=^,/*]).*?\k&lt;br&gt;\}|!?\[(?:[^\[\]\\]|\\.)*\](?:\([^()\n]*\)|\[[^\]\n]*\])?|(?!(?&lt;=\s)%%(?!%))[^/\*\n\\`])*?(?&lt;=\S)/(?![\p{L}\p{N}/]))"/>
         <RegExpr context="#stay" String="/"/>
         <IncludeRules context="Inline"/>
       </context>
       <context name="EmphSpan" attribute="Emphasis" lineEndContext="#pop">
         <RegExpr attribute="Emphasis" context="#pop" String="(?&lt;=\S)/(?![\p{L}\p{N}/])"/>
-        <RegExpr attribute="Strong" context="StrongSpan" String="(?&lt;![\p{L}\p{N}*])\*(?=(?![\s\*])(?:\\.|(?&gt;(?&lt;skip&gt;`++)(?:(?!(?&lt;!`)\k&lt;skip&gt;(?!`)).)*(?&lt;!`)\k&lt;skip&gt;(?!`)|`++)|[^\*/\n\\`])*?(?&lt;=\S)\*(?![\p{L}\p{N}\*]))"/>
+        <RegExpr attribute="Strong" context="StrongSpan" String="(?&lt;![\p{L}\p{N}*])\*(?=(?![\s\*])(?&gt;\\.|\{%.*?%\}|(?&gt;(?&lt;skip&gt;`++)(?:(?!(?&lt;!`)\k&lt;skip&gt;(?!`)).)*(?&lt;!`)\k&lt;skip&gt;(?!`)|`++)|\{(?&lt;br&gt;[_~=^,/*]).*?\k&lt;br&gt;\}|!?\[(?:[^\[\]\\]|\\.)*\](?:\([^()\n]*\)|\[[^\]\n]*\])?|(?!(?&lt;=\s)%%(?!%))[^\*/\n\\`])*?(?&lt;=\S)\*(?![\p{L}\p{N}\*]))"/>
         <RegExpr context="#stay" String="\*"/>
         <IncludeRules context="Inline"/>
       </context>

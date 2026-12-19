@@ -27,3 +27,15 @@ w /x *b/ a*
 w *a /b* c/
 
 w */a/ b*
+
+/see [guide](docs/start) now/
+
+*try {=a*b=} now*
+
+w [\\*a](url) x* end
+
+*a {% ` %} b* and `c`
+
+*a [b*](u) c*
+
+[*a* b](u)

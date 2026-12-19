@@ -257,8 +257,12 @@ def style_opener(mark, stop=""):
     """A `*` or `/` that opens: a closer follows, with no other mark of its kind (or `stop`) between."""
     m = re.escape(mark)
     before = r"(?<![\p{L}\p{N}*])" if mark == "*" else r"(?<![\p{L}\p{N}/:])"
-    return (before + m + rf"(?=(?![\s{m}])(?:\\.|" + CODE_SKIP + rf"|[^{m}{re.escape(stop)}\n\\`])*?"
-            rf"(?<=\S){m}(?![\p{{L}}\p{{N}}{m}]))")
+    # Each step takes a whole nested construct (escape, comment, code span, braced style,
+    # link) or one plain character, atomically: marks inside a construct never pair here.
+    step = (r"(?>\\.|\{%.*?%\}|" + CODE_SKIP + r"|\{(?<br>[_~=^,/*]).*?\k<br>\}"
+            r"|!?\[(?:[^\[\]\\]|\\.)*\](?:\([^()\n]*\)|\[[^\]\n]*\])?"
+            rf"|(?!(?<=\s)%%(?!%))[^{m}{re.escape(stop)}\n\\`])")
+    return before + m + rf"(?=(?![\s{m}]){step}*?(?<=\S){m}(?![\p{{L}}\p{{N}}{m}]))"
 
 
 def fence_head_attrs(w):
@@ -830,6 +834,10 @@ def build():
     w('      <context name="LinkText" attribute="Link" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Link", context="#pop!LinkTail", String=r"\](?=[(\[{])"))
     w(rule("DetectChar", attribute="Link", context="#pop", char="]"))
+    # A style in a link label closes inside it.
+    w(rule("RegExpr", attribute="Strong", context="StrongSpan", String=style_opener("*", stop="]")))
+    w(rule("RegExpr", attribute="Emphasis", context="EmphSpan", String=style_opener("/", stop="]")))
+    w(rule("RegExpr", context="#stay", String=r"[*/]"))
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
     w('      <context name="LinkTail" attribute="Normal Text" lineEndContext="#pop" '

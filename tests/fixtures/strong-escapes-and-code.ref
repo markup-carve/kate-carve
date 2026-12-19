@@ -121,3 +121,57 @@ Normal Text
    Emphasis
       |
       Strong
+
+|
+Normal Text
+/see [guide](docs/start) now/
+|    |      |           |
+Emphasis    URL         Emphasis
+     |
+     Link
+
+|
+Normal Text
+*try {=a*b=} now*
+|    |      |
+Strong      Strong
+     |
+     Highlight
+
+|
+Normal Text
+w [\\*a](url) x* end
+| || |  |    |
+Normal Text  Normal Text
+  || |  |
+  Link  URL
+   | |
+   Escape
+     |
+     Link
+
+|
+Normal Text
+*a {% ` %} b* and `c`
+|  |      |  |    |
+Strong    Strong  Code
+   |         |
+   Comment   Normal Text
+
+|
+Normal Text
+*a [b*](u) c*
+|  |   |  |
+Strong URL|
+   |      |
+   Link   Strong
+
+|
+Normal Text
+[*a* b](u)
+||  |  |
+Link|  URL
+ |  |
+ Strong
+    |
+    Link

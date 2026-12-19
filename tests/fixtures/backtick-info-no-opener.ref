@@ -1,6 +1,8 @@
 ```py "Print `x`" {.example}
-|             |
-Code          Normal Text
+|            |  |
+Normal Text  Code
+                |
+                Normal Text
 stays a paragraph
 |
 Normal Text
@@ -8,8 +10,10 @@ Normal Text
 |
 Normal Text
 ```py `x`
-|      |
-Code   Normal Text
+|     |
+Normal Text
+      |
+      Code
 stays a paragraph
 |
 Normal Text
@@ -26,12 +30,12 @@ Normal Text
 |
 Normal Text
 - ```js "`t`"
-|||       |
-List Marker
- ||       |
+||       |  |
+List Marker Normal Text
+ |       |
  Normal Text
-  |       |
-  Code    Normal Text
+         |
+         Code
   stays item text
 |
 Normal Text

@@ -233,3 +233,79 @@ Normal Text
 Strong      URL|
    |           |
    Link        Strong
+
+|
+Normal Text
+w {*a *b\\*} normal
+| |     | | |
+Normal Text Normal Text
+  |     | |
+  Strong| Strong
+        |
+        Escape
+
+|
+Normal Text
+w {/a /b\\/} normal
+| |     | | |
+Normal Text Normal Text
+  |     | |
+  Emphasis|
+        | |
+        Escape
+          |
+          Emphasis
+
+|
+Normal Text
+/see *guide*{title="docs/path"} here/
+|    |      |
+Emphasis    Emphasis
+     |
+     Strong
+
+|
+Normal Text
+*foo {=a {=b=} c*d=} end*
+|    |              |
+Strong              Strong
+     |
+     Highlight
+
+|
+Normal Text
+*hello [a `]` 2*3](url) world*
+|      |  |  |    |    |
+Strong Link  Link URL  Strong
+          |
+          Code
+
+|
+Normal Text
+*see [home](docs "a)b*c") end*
+|    |     |             |
+Strong     URL           Strong
+     |
+     Link
+
+|
+Normal Text
+/see [text]{title='a}b/c'} now/
+|    |     |         |
+Emphasis   Attribute Emphasis
+     |
+     Link
+
+|
+Normal Text
+::: note "w {*a *b\\*} normal"
+|  |    |   |         |
+Div|    Div Title     Div Title
+   |        |
+   Div Name Strong
+body
+|
+Normal Text
+:::
+|
+Div

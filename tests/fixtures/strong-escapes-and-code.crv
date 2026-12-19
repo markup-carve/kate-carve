@@ -53,3 +53,21 @@ w [\\*a](url) x* end
 ^[note *a] b*
 
 *x [a [b] c](u) y*
+
+w {*a *b\\*} normal
+
+w {/a /b\\/} normal
+
+/see *guide*{title="docs/path"} here/
+
+*foo {=a {=b=} c*d=} end*
+
+*hello [a `]` 2*3](url) world*
+
+*see [home](docs "a)b*c") end*
+
+/see [text]{title='a}b/c'} now/
+
+::: note "w {*a *b\\*} normal"
+body
+:::

@@ -254,22 +254,41 @@ def fence_openers(w, langs, anchored):
 
 
 # Attribute blocks glued to a span, link or code span (AfterSpan); quoted values may hold braces.
-GLUED_ATTRS = r'(?:\{(?:"(?:[^"\\\n]|\\.)*"|[^{}"\n])*\})*'
+ATTR_BLOCK = r"""\{(?:"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|[^{}"'\n])*\}"""
+GLUED_ATTRS = rf"(?:{ATTR_BLOCK})*"
+# A link destination or reference as LinkTail takes it.
+LINK_TAIL = r'(?:\((?:[^()\s]|\([^()\s]*\))*(?:\s+"[^"]*")?\)|\[[^\]\n]*\])?'
+
+
+def code_skip(name):
+    return CODE_SKIP.replace("skip>", name + ">")
+
+
+def braced_skip():
+    """A braced style whole, with nested braced styles and code spans inside it (recursive)."""
+    alts = []
+    for i, op in enumerate("_~=^,/*"):
+        o = re.escape(op)
+        alts.append(rf"\{{{o}(?:\\.|{code_skip(f'bskip{i}')}|(?&bs)|(?!{o}\}})[^\\\n`])*{o}\}}")
+    return "(?<bs>" + "|".join(alts) + ")"
 
 
 def style_opener(mark, stop=""):
     """A `*` or `/` that opens: a closer follows, with no other mark of its kind (or `stop`) between."""
     m = re.escape(mark)
     before = r"(?<![\p{L}\p{N}*])" if mark == "*" else r"(?<![\p{L}\p{N}/:])"
+    not_stop = f"(?!{stop})" if stop else ""
+    label = r"(?<lbl>\[(?:\\.|\{%.*?%\}|" + code_skip("lskip") + r"|(?&lbl)|[^\[\]\n\\`])*\])"
     # Each step takes a whole nested construct (escape, comment, autolink, code span, braced
-    # style, link, each with its glued attributes) or one plain character, atomically: marks
-    # inside a construct never pair here. `stop` is the parent's closer, which ends the search.
+    # style, link, each with its glued attributes, or attributes glued to a bare span) or one
+    # plain character, atomically: marks inside a construct never pair here. `stop` is the
+    # parent's closer: it ends the search and is never a closer here.
     step = (r"(?>\\.|\{%.*?%\}|<(?:https?|ftp|mailto):[^>\s]+>|<[^@>\s]+@[^>\s]+>"
-            r"|(?:" + CODE_SKIP + r"|\{(?<br>[_~=^,/*])(?:\\.|(?!\k<br>\})[^\\\n])*\k<br>\}"
-            r"|!?(?<lbl>\[(?:[^\[\]\n\\]|\\.|(?&lbl))*\])"
-            r"(?:(?<dst>\((?:[^()\n\\]|\\.|(?&dst))*\))|\[[^\]\n]*\])?)" + GLUED_ATTRS
-            + (f"|(?!{stop})" if stop else "|") + rf"(?!(?<=\s)%%(?!%))[^{m}\n\\`])")
-    return before + m + rf"(?=(?![\s{m}]){step}*?(?<=\S){m}(?![\p{{L}}\p{{N}}{m}]))"
+            r"|(?:" + CODE_SKIP + "|" + braced_skip() + "|!?" + label + LINK_TAIL + ")" + GLUED_ATTRS
+            + r"|(?<=[*/])" + ATTR_BLOCK + GLUED_ATTRS
+            + "|" + not_stop + rf"(?!(?<=\s)%%(?!%))[^{m}\n\\`])")
+    return (before + not_stop + m
+            + rf"(?=(?![\s{m}]){step}*?(?<=\S){not_stop}{m}(?![\p{{L}}\p{{N}}{m}]))")
 
 
 def bounded_styles(w, stop):
@@ -524,6 +543,9 @@ def build():
                                       r'(?!(?:' + parent_close + r'))[^"*`\[\\]')
         emph = title_emph.replace(r'[^"/`\[\\]',
                                   r'(?!(?:' + parent_close + r'))[^"/`\[\\]')
+        # The parent's closer is never this span's closer either.
+        strong = strong.replace(r'(?<=\S)\*', r'(?<=\S)(?!(?:' + parent_close + r'))\*')
+        emph = emph.replace(r'(?<=\S)/', r'(?<=\S)(?!(?:' + parent_close + r'))/')
         w(rule("RegExpr", attribute="Strong", context="TitleStrong", String=r"(?=" + strong + r")\*"))
         w(rule("RegExpr", attribute="Emphasis", context="TitleEmph", String=r"(?=" + emph + r")/"))
         w(rule("RegExpr", attribute=parent_attribute, context="#stay", String=r'[*/]|\{[_~=^,/*]'))

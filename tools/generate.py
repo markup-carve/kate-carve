@@ -802,12 +802,12 @@ def build():
     for name, op, close in BRACED:
         w(rule("RegExpr", attribute=name, context=f"Braced_{name}",
                String=re.escape(op) + "(?=.*?" + re.escape(close) + ")"))
-    # A delimiter opens only when a closer follows with no other opener-shaped
-    # delimiter between: Carve pairs the nearest, so `/usr/bin ... /em/` is one span.
+    # A delimiter opens only when a closer follows with no other delimiter between, also
+    # not one inside a word: Carve pairs the nearest, so `/usr/bin ... /em/` is one span.
     w(rule("RegExpr", attribute="Strong", context="StrongSpan",
-           String=r"(?<![\p{L}\p{N}*])\*(?=(?![\s*])(?:\\.|" + CODE_SKIP + r"|[^*\n\\`]|(?<=[\p{L}\p{N}])\*(?=[\p{L}\p{N}]))*?(?<=\S)\*(?![\p{L}\p{N}*]))"))
+           String=r"(?<![\p{L}\p{N}*])\*(?=(?![\s*])(?:\\.|" + CODE_SKIP + r"|[^*\n\\`])*?(?<=\S)\*(?![\p{L}\p{N}*]))"))
     w(rule("RegExpr", attribute="Emphasis", context="EmphSpan",
-           String=r"(?<![\p{L}\p{N}/:])/(?=(?![\s/])(?:\\.|" + CODE_SKIP + r"|[^/\n\\`]|(?<=[\p{L}\p{N}])/(?=[\p{L}\p{N}]))*?(?<=\S)/(?![\p{L}\p{N}/]))"))
+           String=r"(?<![\p{L}\p{N}/:])/(?=(?![\s/])(?:\\.|" + CODE_SKIP + r"|[^/\n\\`])*?(?<=\S)/(?![\p{L}\p{N}/]))"))
     w("      </context>")
 
     for name, attr in (("CodeSpan", "Code"), ("MathSpan", "Math")):

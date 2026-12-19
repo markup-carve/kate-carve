@@ -1761,8 +1761,8 @@
         <RegExpr attribute="Subscript" context="Braced_Subscript" String="\{,(?=.*?,\})"/>
         <RegExpr attribute="Emphasis" context="Braced_Emphasis" String="\{/(?=.*?/\})"/>
         <RegExpr attribute="Strong" context="Braced_Strong" String="\{\*(?=.*?\*\})"/>
-        <RegExpr attribute="Strong" context="StrongSpan" String="(?&lt;![\p{L}\p{N}*])\*(?=(?![\s*])(?:\\.|(?&gt;(?&lt;skip&gt;`++)(?:(?!(?&lt;!`)\k&lt;skip&gt;(?!`)).)*(?&lt;!`)\k&lt;skip&gt;(?!`)|`++)|[^*\n\\`]|(?&lt;=[\p{L}\p{N}])\*(?=[\p{L}\p{N}]))*?(?&lt;=\S)\*(?![\p{L}\p{N}*]))"/>
-        <RegExpr attribute="Emphasis" context="EmphSpan" String="(?&lt;![\p{L}\p{N}/:])/(?=(?![\s/])(?:\\.|(?&gt;(?&lt;skip&gt;`++)(?:(?!(?&lt;!`)\k&lt;skip&gt;(?!`)).)*(?&lt;!`)\k&lt;skip&gt;(?!`)|`++)|[^/\n\\`]|(?&lt;=[\p{L}\p{N}])/(?=[\p{L}\p{N}]))*?(?&lt;=\S)/(?![\p{L}\p{N}/]))"/>
+        <RegExpr attribute="Strong" context="StrongSpan" String="(?&lt;![\p{L}\p{N}*])\*(?=(?![\s*])(?:\\.|(?&gt;(?&lt;skip&gt;`++)(?:(?!(?&lt;!`)\k&lt;skip&gt;(?!`)).)*(?&lt;!`)\k&lt;skip&gt;(?!`)|`++)|[^*\n\\`])*?(?&lt;=\S)\*(?![\p{L}\p{N}*]))"/>
+        <RegExpr attribute="Emphasis" context="EmphSpan" String="(?&lt;![\p{L}\p{N}/:])/(?=(?![\s/])(?:\\.|(?&gt;(?&lt;skip&gt;`++)(?:(?!(?&lt;!`)\k&lt;skip&gt;(?!`)).)*(?&lt;!`)\k&lt;skip&gt;(?!`)|`++)|[^/\n\\`])*?(?&lt;=\S)/(?![\p{L}\p{N}/]))"/>
       </context>
       <context name="CodeSpan" attribute="Code" lineEndContext="#pop" dynamic="true">
         <RegExpr attribute="Code" context="#pop!AfterSpan" String="(?&lt;!`)%1(?![`])(?=\{)" dynamic="true"/>

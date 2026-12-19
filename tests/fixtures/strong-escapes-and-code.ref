@@ -71,3 +71,21 @@ Normal Text
 :::
 |
 Div
+
+|
+Normal Text
+w *a b*c d*
+|
+Normal Text
+
+|
+Normal Text
+w /a/a b a/
+|
+Normal Text
+
+|
+Normal Text
+w /usr/bin x /em/
+|            |
+Normal Text  Emphasis

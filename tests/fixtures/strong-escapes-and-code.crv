@@ -15,3 +15,9 @@ body
 ::: note "t /a `b/` c/"
 body
 :::
+
+w *a b*c d*
+
+w /a/a b a/
+
+w /usr/bin x /em/

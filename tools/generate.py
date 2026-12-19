@@ -62,6 +62,7 @@ BRACED = (
 )
 # A code span opens only at the start of a whole run: escapes are consumed before the code
 # rule, and a run it cannot open is consumed whole right after it (in the context's color).
+DELIMITER_RUN = r"\*{2,}|/{2,}"
 UNMATCHED_RUN = r"`+"
 # Inside a code span a backslash is literal, so a backtick after one can still close it.
 SPAN_CHAR = r'\\[^`]|\\(?=`)'
@@ -276,10 +277,28 @@ def braced_skip():
             + NO_LINE_COMMENT + r"(?!\k<bo>\})[^\\\n`{]|\{(?![_~=^,/*%]))*+\k<bo>\})")
 
 
-def style_opener(mark, stop=""):
-    """A `*` or `/` that opens: a closer follows, with no other mark of its kind (or `stop`) between."""
+def paired_style(mark, step, boundary=""):
+    """Match one opener. C2-I-049/051: skip runs, nest open-only marks, close first."""
     m = re.escape(mark)
-    before = r"(?<![\p{L}\p{N}*])" if mark == "*" else r"(?<![\p{L}\p{N}/:])"
+    before = r"(?<![\p{L}\p{N}])" if mark == "*" else r"(?<![\p{L}\p{N}:])"
+    close = rf"(?<=\S){m}(?![\p{{L}}\p{{N}}{m}])"
+    # Kate consumes escapes and delimiter runs whole before trying an opener.
+    # Inside the prediction the same run must be one atomic step. A nested
+    # opener takes its own closer before the enclosing scan can continue.
+    nested = rf"{before}(?!{close}){m}(?&pair)"
+    body = rf"(?<pair>(?![\s{m}])(?:{boundary}(?>{m}{{2,}}+|{nested}|{step}))*+{boundary}{close})"
+    return before + boundary + m + "(?=" + body + ")"
+
+
+def title_style(mark, code, link, parent=""):
+    stop = f"(?!{parent})" if parent and parent != re.escape(mark) else ""
+    step = r'\\.|' + code + '|' + link + '|' + NO_LINE_COMMENT + rf'[^"{re.escape(mark)}`\[\\]'
+    return paired_style(mark, step, stop)
+
+
+def style_opener(mark, stop=""):
+    """Predict a pair without crossing the enclosing context."""
+    m = re.escape(mark)
     not_stop = f"(?!{stop})" if stop else ""
     label = (r"(?<lbl>\[(?:\\.|\{%.*?%\}|" + code_skip("lskip") + r"|(?&lbl)|"
              + NO_LINE_COMMENT + r"[^\[\]\n\\`])*+\])")
@@ -296,12 +315,12 @@ def style_opener(mark, stop=""):
             r"|(?:" + CODE_SKIP + "|" + braced_skip() + "|!?" + label + LINK_TAIL + ")" + GLUED_ATTRS
             + r"|(?<=\S[*/:])" + ATTR_BLOCK + GLUED_ATTRS
             + rf"|[^{m}\n\\`{special}]++|" + not_stop + NO_LINE_COMMENT + f"[{special}])")
-    return (before + not_stop + m
-            + rf"(?=(?![\s{m}]){step}*?(?<=\S){not_stop}{m}(?![\p{{L}}\p{{N}}{m}]))")
+    return paired_style(mark, step, not_stop)
 
 
 def bounded_styles(w, stop):
     """Style openers inside a context closed by `stop`: a style there closes before it."""
+    w(rule("RegExpr", context="#stay", String=DELIMITER_RUN))
     w(rule("RegExpr", attribute="Strong", context="StrongSpan", String=style_opener("*", stop=stop)))
     w(rule("RegExpr", attribute="Emphasis", context="EmphSpan", String=style_opener("/", stop=stop)))
     w(rule("RegExpr", context="#stay", String=r"[*/]"))
@@ -513,18 +532,13 @@ def build():
         bounded = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
         w(rule("RegExpr", attribute=_name, context=f"TitleBraced_{_name}",
                String=re.escape(opener) + "(?=" + bounded + re.escape(closer) + ")"))
-    title_strong = (r'(?<![\p{L}\p{N}*])\*(?=[^\s*])'
-                    r'(?:\\.|' + code_inside_title + '|' + link_inside_title +
-                    r'|(?!(?<=\s)%%(?!%))[^"*`\[\\])*?'
-                    r'(?<=\S)\*(?![\p{L}\p{N}*])')
-    title_emph = (r'(?<![\p{L}\p{N}/:])/(?=[^\s/])'
-                  r'(?:\\.|' + code_inside_title + '|' + link_inside_title +
-                  r'|(?!(?<=\s)%%(?!%))[^"/`\[\\])*?'
-                  r'(?<=\S)/(?![\p{L}\p{N}/])')
-    w(rule("RegExpr", attribute="Strong", context="TitleStrong",
-           String=r"(?=" + title_strong + r")\*"))
-    w(rule("RegExpr", attribute="Emphasis", context="TitleEmph",
-           String=r"(?=" + title_emph + r")/"))
+    def title_styles(parent=""):
+        w(rule("RegExpr", context="#stay", String=DELIMITER_RUN))
+        for mark, attr, target in (("*", "Strong", "TitleStrong"), ("/", "Emphasis", "TitleEmph")):
+            w(rule("RegExpr", attribute=attr, context=target,
+                   String=title_style(mark, code_inside_title, link_inside_title, parent)))
+
+    title_styles()
     w(rule("RegExpr", attribute="Extension", context="TitleExtension",
            String=SIGIL + r'(?<!:):[A-Za-z_](?:[A-Za-z0-9_-]*[A-Za-z0-9])?'
                   r'(?=' + title_label + r')\['))
@@ -548,15 +562,7 @@ def build():
             body = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
             w(rule("RegExpr", attribute=child_name, context=f"TitleBraced_{child_name}",
                    String=re.escape(opener) + "(?=" + body + re.escape(closer) + ")"))
-        strong = title_strong.replace(r'[^"*`\[\\]',
-                                      r'(?!(?:' + parent_close + r'))[^"*`\[\\]')
-        emph = title_emph.replace(r'[^"/`\[\\]',
-                                  r'(?!(?:' + parent_close + r'))[^"/`\[\\]')
-        # The parent's closer is never this span's closer either.
-        strong = strong.replace(r'(?<=\S)\*', r'(?<=\S)(?!(?:' + parent_close + r'))\*')
-        emph = emph.replace(r'(?<=\S)/', r'(?<=\S)(?!(?:' + parent_close + r'))/')
-        w(rule("RegExpr", attribute="Strong", context="TitleStrong", String=r"(?=" + strong + r")\*"))
-        w(rule("RegExpr", attribute="Emphasis", context="TitleEmph", String=r"(?=" + emph + r")/"))
+        title_styles(parent_close)
         w(rule("RegExpr", attribute=parent_attribute, context="#stay", String=r'[*/]|\{[_~=^,/*]'))
 
     for name, _opener, closer in BRACED:
@@ -859,8 +865,7 @@ def build():
     for name, op, close in BRACED:
         w(rule("RegExpr", attribute=name, context=f"Braced_{name}",
                String=re.escape(op) + "(?=.*?" + re.escape(close) + ")"))
-    # A delimiter opens only when a closer follows with no other delimiter between, also
-    # not one inside a word: Carve pairs the nearest, so `/usr/bin ... /em/` is one span.
+    w(rule("RegExpr", context="#stay", String=DELIMITER_RUN))
     w(rule("RegExpr", attribute="Strong", context="StrongSpan", String=style_opener("*")))
     w(rule("RegExpr", attribute="Emphasis", context="EmphSpan", String=style_opener("/")))
     w("      </context>")
@@ -904,11 +909,11 @@ def build():
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
 
-    # Inside a span every mark of the parent ahead is its closer (its lookahead stopped
-    # there), so a nested span may not cross it, and a mark that cannot open stays text.
+    # Close before opening another span of the same kind (C2-I-051).
     for name, attr, mark, other, other_attr in (("StrongSpan", "Strong", "*", "/", "Emphasis"),
                                                 ("EmphSpan", "Emphasis", "/", "*", "Strong")):
         w(f'      <context name="{name}" attribute="{attr}" lineEndContext="#pop">')
+        w(rule("RegExpr", context="#stay", String=DELIMITER_RUN))
         w(rule("RegExpr", attribute=attr, context="#pop",
                String=r"(?<=\S)" + re.escape(mark) + rf"(?![\p{{L}}\p{{N}}{re.escape(mark)}])"))
         w(rule("RegExpr", attribute=other_attr, context="StrongSpan" if other == "*" else "EmphSpan",

@@ -1,0 +1,142 @@
+::: note "w /see {+and/or+} now/"
+|  |    |   |    |         |    |
+Div|    Div Title|         Emphasis
+   |        |    |              |
+   Div Name Emphasis            Div Title
+                 |
+                 Insertion
+body
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "w /see <file:a/b> now/"
+|  |    |   |    |         |    |
+Div|    Div Title|         Emphasis
+   |        |    |              |
+   Div Name Emphasis            Div Title
+                 |
+                 URL
+body
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "w *a ^[ref](v*) end"
+|  |    |   |  |     |  |
+Div|    Div Title    Strong
+   |        |  |        |
+   Div Name Strong      Div Title
+               |
+               Footnote
+body
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+w /a {=b [c](url '=}') 2/3=} t/
+| |  |   |  |         |     |
+Normal Text Normal Text     Emphasis
+  |  |   |            |
+  Emphasis            Highlight
+     |   |
+     Highlight
+         |
+         Link
+
+|
+Normal Text
+w *a [^ref](v*) end
+| |  |     |  |
+Normal Text|  Normal Text
+  |  |     |
+  Strong   Strong
+     |
+     Footnote
+
+|
+Normal Text
+w *a *b* c* end
+| |        |
+Normal Text|
+  |        |
+  Strong   Normal Text
+
+|
+Normal Text
+w /*hello*/ end
+| ||      ||
+Normal Text|
+  ||      ||
+  Emphasis|Normal Text
+   |      |
+   Strong Emphasis
+
+|
+Normal Text
+w *a * b* end
+| |      |
+Normal Text
+  |      |
+  Strong Normal Text
+
+|
+Normal Text
+> - /see {+and/or+} now/
+|||||    |         |
+Quote Marker       Emphasis
+ ||||    |
+ Normal Text
+  |||    |
+  List Marker
+   ||    |
+   Normal Text
+    |    |
+    Emphasis
+         |
+         Insertion
+
+|
+Normal Text
+- lead
+||
+List Marker
+ |
+ Normal Text
+  w \**a/b* after
+|   | |    |
+Normal Text|
+    | |    |
+    Escape Normal Text
+      |
+      Strong
+
+|
+Normal Text
+::: note
+|  |
+Div|
+   |
+   Div Name
+w *a {# b*c #} end*
+| |  |        |
+Normal Text   Strong
+  |  |
+  Strong
+     |
+     Editorial
+:::
+|
+Div

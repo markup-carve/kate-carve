@@ -1,0 +1,25 @@
+w [text {+input](url) afterwards+} tail
+
+w {_hello {=not closed_} after
+
+w *one {+test* on+} after
+
+w *foo /a ** b/ end*
+
+w {--} and {++}
+
+w /look [link](docs/a 'this' ) done/
+
+w [link](path 'title'){*strong*} after
+
+w {*test**} after
+
+::: note "*one*{#id} and *two* {# note #}"
+body
+:::
+
+w {/path//} after
+
+::: note "w {*test**} after"
+body
+:::

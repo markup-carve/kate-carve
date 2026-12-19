@@ -440,7 +440,7 @@ def build():
                          r'(?:' + title_destination + r'|\[[^"\]]*\])?')
     for name, prefix in (("Math", r"\$\$?"), ("Code", "")):
         w(rule("RegExpr", attribute=name, context="#stay",
-               String=prefix + r'(?<!`)(`++)(?!`)(?:\\.|[^"\\])*?(?<!`)\1(?!`)'))
+               String=prefix + r'(?<!(?<!\\)`)(`++)(?!`)(?:\\.|[^"\\])*?(?<!`)\1(?!`)'))
     for _name, opener, closer in BRACED:
         plain = r'(?!(?:' + re.escape(closer) + r'|(?<=\s)%%(?!%)))[^"\\`\[]'
         bounded = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
@@ -771,8 +771,8 @@ def build():
     # Curly-quoted paths can contain literal ASCII quotes and backslashes.
     w(rule("RegExpr", attribute="Include", context="#stay",
            String=r'\{\{(?:[^}"\\“]|\\.|"(?:[^"\\]|\\.)*"|“[^”]*”|}(?!}))*\}\}'))
-    w(rule("RegExpr", attribute="Math", context="MathSpan", String=r"\$\$?(`+)(?=.*?(?<!`)\1(?!`))"))
-    w(rule("RegExpr", attribute="Code", context="CodeSpan", String=r"(`+)(?=.*?(?<!`)\1(?!`))"))
+    w(rule("RegExpr", attribute="Math", context="MathSpan", String=r"\$\$?(`++)(?=.*?(?<!`)\1(?!`))"))
+    w(rule("RegExpr", attribute="Code", context="CodeSpan", String=r"(?<!(?<!\\)`)(`++)(?=.*?(?<!`)\1(?!`))"))
     w(rule("RegExpr", attribute="Cross Reference", context="#stay", String=r"</#[^>\s]+>"))
     w(rule("RegExpr", attribute="Mention", context="#stay", String=SIGIL + "@" + RUN_FREE + NAME))
     w(rule("RegExpr", attribute="Tag", context="#stay", String=SIGIL + r"(?:(?<!\{)|(?<=\\\{)|(?![^{}\n]*\}))#" + RUN_FREE + NAME))

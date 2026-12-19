@@ -1,0 +1,87 @@
+\\*\a*
+
+\\\*not strong*
+
+*a\\* and /b\\/
+
+*a `b*` c*
+
+*a ``b`` c*
+
+::: note "t *$$`*"
+body
+:::
+
+::: note "t /a `b/` c/"
+body
+:::
+
+w *a b*c d*
+
+w /a/a b a/
+
+w /usr/bin x /em/
+
+w /x *b/ a*
+
+w *a /b* c/
+
+w */a/ b*
+
+/see [guide](docs/start) now/
+
+*try {=a*b=} now*
+
+w [\\*a](url) x* end
+
+*a {% ` %} b* and `c`
+
+*a [b*](u) c*
+
+[*a* b](u)
+
+/see [guide](docs/a(b)) now/
+
+{=a \\*x=} after* normal
+
+/see [text]{title="a/b"} now/
+
+*outer {=hi \=} a*b=} now*
+
+*see <https://example.com/a*b> end*
+
+^[note *a] b*
+
+*x [a [b] c](u) y*
+
+w {*a *b\\*} normal
+
+w {/a /b\\/} normal
+
+/see *guide*{title="docs/path"} here/
+
+*foo {=a {=b=} c*d=} end*
+
+*hello [a `]` 2*3](url) world*
+
+*see [home](docs "a)b*c") end*
+
+/see [text]{title='a}b/c'} now/
+
+::: note "w {*a *b\\*} normal"
+body
+:::
+
+/see *go </#id> now* please/
+
+/see [home](docs/a 'hello') here/
+
+/see [home](docs/page(a(b))) here/
+
+w *{bold*} end
+
+/see :star:{href="docs/file"} here/
+
+/see {=a {% =} %} and/or now=} here/
+
+w *a [b %% *ignore* ](u) end* tail

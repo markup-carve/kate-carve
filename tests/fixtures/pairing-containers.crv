@@ -1,0 +1,30 @@
+::: note "w /see {+and/or+} now/"
+body
+:::
+
+::: note "w /see <file:a/b> now/"
+body
+:::
+
+::: note "w *a ^[ref](v*) end"
+body
+:::
+
+w /a {=b [c](url '=}') 2/3=} t/
+
+w *a [^ref](v*) end
+
+w *a *b* c* end
+
+w /*hello*/ end
+
+w *a * b* end
+
+> - /see {+and/or+} now/
+
+- lead
+  w \**a/b* after
+
+::: note
+w *a {# b*c #} end*
+:::

@@ -1,0 +1,21 @@
+/see [hi](docs/O'Brien) now/
+
+/see [x](https://example.com/ 'home') here/
+
+/see *guide*{title="https://site/"} here/
+
+w *foo:{abc*} end
+
+/work {href="docs/path"} done/
+
+w *a ^[ref](v*) end
+
+*a {=b [c](url "=}") 2*3=} t*
+
+/see {+and/or+} now/
+
+*a {-x*y-} end*
+
+*a {# b*c #} end*
+
+/see <file:a/b> now/

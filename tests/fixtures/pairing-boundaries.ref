@@ -1,0 +1,101 @@
+w [text {+input](url) afterwards+} tail
+| |             |    |
+Normal Text     URL  Normal Text
+  |
+  Link
+
+|
+Normal Text
+w {_hello {=not closed_} after
+| |                     |
+Normal Text             Normal Text
+  |
+  Underline
+
+|
+Normal Text
+w *one {+test* on+} after
+| |           |
+Normal Text   Normal Text
+  |
+  Strong
+
+|
+Normal Text
+w *foo /a ** b/ end*
+| |    |       |
+Normal Text    Strong
+  |    |
+  Strong
+       |
+       Emphasis
+
+|
+Normal Text
+w {--} and {++}
+|
+Normal Text
+
+|
+Normal Text
+w /look [link](docs/a 'this' ) done/
+| |     |     |
+Normal Text   Emphasis
+  |     |
+  Emphasis
+        |
+        Link
+
+|
+Normal Text
+w [link](path 'title'){*strong*} after
+| |     |             |         |
+Normal Text           Strong    Normal Text
+  |     |
+  Link  Normal Text
+
+|
+Normal Text
+w {*test**} after
+| |        |
+Normal Text|
+  |        |
+  Strong   Normal Text
+
+|
+Normal Text
+::: note "*one*{#id} and *two* {# note #}"
+|  |    | |    |         |    ||         |
+Div|    Div Title        Strong|         Div Title
+   |      |    |              ||
+   Div Name    Div Title      Div Title
+          |                    |
+          Strong               Editorial
+body
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+w {/path//} after
+| |        |
+Normal Text|
+  |        |
+  Emphasis Normal Text
+
+|
+Normal Text
+::: note "w {*test**} after"
+|  |    |   |        |
+Div|    Div Title    Div Title
+   |        |
+   Div Name Strong
+body
+|
+Normal Text
+:::
+|
+Div

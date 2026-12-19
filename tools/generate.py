@@ -60,9 +60,9 @@ BRACED = (
     ("Superscript", "{^", "^}"), ("Subscript", "{,", ",}"),
     ("Emphasis", "{/", "/}"), ("Strong", "{*", "*}"),
 )
-# A code span opens at a whole backtick run: not after a backtick, unless an odd run of
-# backslashes escapes it (pairs escape each other). Fixed-length lookbehinds count up to nine.
-RUN_START = "(?:(?<!`)" + "".join(rf"|(?<=(?<!\\)\\{{{n}}}`)" for n in (1, 3, 5, 7, 9)) + ")"
+# A code span opens only at the start of a whole run: escapes are consumed before the code
+# rule, and a run it cannot open is consumed whole right after it (in the context's color).
+UNMATCHED_RUN = r"`+"
 # Inside a code span a backslash is literal, so a backtick after one can still close it.
 SPAN_CHAR = r'\\[^`]|\\(?=`)'
 INFO_END = r'(?=$|[\s"\[{])'
@@ -442,14 +442,15 @@ def build():
     code_in_label = (r'(?>(?<label_ticks>`++)(?:(?!(?<!`)\k<label_ticks>(?!`)|")[^"\\]|' + SPAN_CHAR +
                      r')*(?<!`)\k<label_ticks>(?!`)|`++)')
     title_label = (r'(?<title_label>\[(?:\\.|' + code_in_label + r'|!' + image_in_label +
-                   r'|(?!(?<=\s)%%(?!%))[^"\[\]\\]|(?&title_label))*\])')
+                   r'|(?!(?<=\s)%%(?!%))[^"\[\]\\`]|(?&title_label))*\])')
     title_link_open = r'(?=' + title_label + r')\['
     title_image_open = r'!(?=' + title_image_label + r')\['
     link_inside_title = (r'(?:!' + title_image_label + r'|' + title_label + r')'
                          r'(?:' + title_destination + r'|\[[^"\]]*\])?')
     for name, prefix in (("Math", r"\$\$?"), ("Code", "")):
         w(rule("RegExpr", attribute=name, context="#stay",
-               String=prefix + RUN_START + r'(`++)(?!`)(?:' + SPAN_CHAR + r'|[^"\\])*?(?<!`)\1(?!`)'))
+               String=prefix + r'(`++)(?!`)(?:' + SPAN_CHAR + r'|[^"\\])*?(?<!`)\1(?!`)'))
+    w(rule("RegExpr", context="#stay", String=UNMATCHED_RUN))
     for _name, opener, closer in BRACED:
         plain = r'(?!(?:' + re.escape(closer) + r'|(?<=\s)%%(?!%)))[^"\\`\[]'
         bounded = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
@@ -781,7 +782,8 @@ def build():
     w(rule("RegExpr", attribute="Include", context="#stay",
            String=r'\{\{(?:[^}"\\“]|\\.|"(?:[^"\\]|\\.)*"|“[^”]*”|}(?!}))*\}\}'))
     w(rule("RegExpr", attribute="Math", context="MathSpan", String=r"\$\$?(`++)(?=.*?(?<!`)\1(?!`))"))
-    w(rule("RegExpr", attribute="Code", context="CodeSpan", String=RUN_START + r"(`++)(?=.*?(?<!`)\1(?!`))"))
+    w(rule("RegExpr", attribute="Code", context="CodeSpan", String=r"(`++)(?=.*?(?<!`)\1(?!`))"))
+    w(rule("RegExpr", context="#stay", String=UNMATCHED_RUN))
     w(rule("RegExpr", attribute="Cross Reference", context="#stay", String=r"</#[^>\s]+>"))
     w(rule("RegExpr", attribute="Mention", context="#stay", String=SIGIL + "@" + RUN_FREE + NAME))
     w(rule("RegExpr", attribute="Tag", context="#stay", String=SIGIL + r"(?:(?<!\{)|(?<=\\\{)|(?![^{}\n]*\}))#" + RUN_FREE + NAME))

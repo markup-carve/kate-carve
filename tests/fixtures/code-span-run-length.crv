@@ -33,3 +33,9 @@ body
 :::
 
 Seven backslashes \\\\\\\``@user` escape one backtick.
+
+Eleven backslashes \\\\\\\\\\\``@user` escape one backtick.
+
+::: note "*a [``b`` ``c`` ``d`` ``e`` ``f`` ``g`` ``h`` ``i`` ``j``](url) *yes*"
+body
+:::

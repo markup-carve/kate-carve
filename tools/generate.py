@@ -253,6 +253,14 @@ def fence_openers(w, langs, anchored):
            String=rf"(`{{3,}})(?=[^`]*$)({FENCE_HEAD_ANY})", beginRegion="fence", **where))
 
 
+def style_opener(mark, stop=""):
+    """A `*` or `/` that opens: a closer follows, with no other mark of its kind (or `stop`) between."""
+    m = re.escape(mark)
+    before = r"(?<![\p{L}\p{N}*])" if mark == "*" else r"(?<![\p{L}\p{N}/:])"
+    return (before + m + rf"(?=(?![\s{m}])(?:\\.|" + CODE_SKIP + rf"|[^{m}{re.escape(stop)}\n\\`])*?"
+            rf"(?<=\S){m}(?![\p{{L}}\p{{N}}{m}]))")
+
+
 def fence_head_attrs(w):
     w(rule("RegExpr", attribute="Attribute", context="#stay", String=rf"(?<=%1%2)(?=\{{)%3{FENCE_ATTRS}", dynamic="true"))
 
@@ -804,10 +812,8 @@ def build():
                String=re.escape(op) + "(?=.*?" + re.escape(close) + ")"))
     # A delimiter opens only when a closer follows with no other delimiter between, also
     # not one inside a word: Carve pairs the nearest, so `/usr/bin ... /em/` is one span.
-    w(rule("RegExpr", attribute="Strong", context="StrongSpan",
-           String=r"(?<![\p{L}\p{N}*])\*(?=(?![\s*])(?:\\.|" + CODE_SKIP + r"|[^*\n\\`])*?(?<=\S)\*(?![\p{L}\p{N}*]))"))
-    w(rule("RegExpr", attribute="Emphasis", context="EmphSpan",
-           String=r"(?<![\p{L}\p{N}/:])/(?=(?![\s/])(?:\\.|" + CODE_SKIP + r"|[^/\n\\`])*?(?<=\S)/(?![\p{L}\p{N}/]))"))
+    w(rule("RegExpr", attribute="Strong", context="StrongSpan", String=style_opener("*")))
+    w(rule("RegExpr", attribute="Emphasis", context="EmphSpan", String=style_opener("/")))
     w("      </context>")
 
     for name, attr in (("CodeSpan", "Code"), ("MathSpan", "Math")):
@@ -845,14 +851,18 @@ def build():
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
 
-    w('      <context name="StrongSpan" attribute="Strong" lineEndContext="#pop">')
-    w(rule("RegExpr", attribute="Strong", context="#pop", String=r"(?<=\S)\*(?![\p{L}\p{N}*])"))
-    w(rule("IncludeRules", context="Inline"))
-    w("      </context>")
-    w('      <context name="EmphSpan" attribute="Emphasis" lineEndContext="#pop">')
-    w(rule("RegExpr", attribute="Emphasis", context="#pop", String=r"(?<=\S)/(?![\p{L}\p{N}/])"))
-    w(rule("IncludeRules", context="Inline"))
-    w("      </context>")
+    # Inside a span every mark of the parent ahead is its closer (its lookahead stopped
+    # there), so a nested span may not cross it, and a mark that cannot open stays text.
+    for name, attr, mark, other, other_attr in (("StrongSpan", "Strong", "*", "/", "Emphasis"),
+                                                ("EmphSpan", "Emphasis", "/", "*", "Strong")):
+        w(f'      <context name="{name}" attribute="{attr}" lineEndContext="#pop">')
+        w(rule("RegExpr", attribute=attr, context="#pop",
+               String=r"(?<=\S)" + re.escape(mark) + rf"(?![\p{{L}}\p{{N}}{re.escape(mark)}])"))
+        w(rule("RegExpr", attribute=other_attr, context="StrongSpan" if other == "*" else "EmphSpan",
+               String=style_opener(other, stop=mark)))
+        w(rule("RegExpr", context="#stay", String=re.escape(other)))
+        w(rule("IncludeRules", context="Inline"))
+        w("      </context>")
 
     w("    </contexts>")
     w("    <itemDatas>")

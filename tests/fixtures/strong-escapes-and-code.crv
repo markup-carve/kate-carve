@@ -21,3 +21,9 @@ w *a b*c d*
 w /a/a b a/
 
 w /usr/bin x /em/
+
+w /x *b/ a*
+
+w *a /b* c/
+
+w */a/ b*

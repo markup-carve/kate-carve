@@ -89,3 +89,35 @@ Normal Text
 w /usr/bin x /em/
 |            |
 Normal Text  Emphasis
+
+|
+Normal Text
+w /x *b/ a*
+| |     |
+Normal Text
+  |     |
+  Emphasis
+        |
+        Normal Text
+
+|
+Normal Text
+w *a /b* c/
+| |     |
+Normal Text
+  |     |
+  Strong|
+        |
+        Normal Text
+
+|
+Normal Text
+w */a/ b*
+| ||  |
+Normal Text
+  ||  |
+  Strong
+   |  |
+   Emphasis
+      |
+      Strong

@@ -51,3 +51,6 @@ Emphasis and strong pair the way Carve does, so `and/or`, `/usr/bin` and
 - An indented paragraph is read as part of a list item, so a list marker right
   below it shows as an item even outside a list.
 - In a `php` fence that opens after a list marker, `?>` does not switch to HTML.
+- A line in a code block that repeats the opener's backticks and words and ends
+  in an attribute block shows that block as attributes. An attribute block
+  behind a title or label that holds a `%` is not colored.

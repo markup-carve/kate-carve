@@ -1,0 +1,66 @@
+```python {.numbered}
+x = {"a": 1}
+```
+
+```js "Title" [label] {#code-1}{.small}
+let y = 2
+```
+
+``` {.plain}
+text {.kept}
+```
+
+```{.glued}
+text
+```
+
+```unknown [l] {.x}
+text
+```
+
+```php {data-x=1}
+<?php echo 1;
+```
+
+````md {.outer}
+```py {.inner}
+```
+````
+
+```py foo {.x}
+further words: no attributes
+```
+
+```py {.x} {.y}
+two runs that are not glued: no attributes
+```
+
+```=html {.x}
+<b>raw takes no attributes</b>
+```
+
+- item
+
+  ```sh {.in-item}
+  ls
+  ```
+
+```
+``` {.example}
+```
+
+```js "foo%1" {title=/*}
+let z = 3
+```
+
+```py { .red }{:en}{_id=1}{title="a}b"}
+padded, language, key and quoted value
+```
+
+```py {.}
+an invalid block: no attributes
+```
+
+```ü {.x}
+a non-ASCII word is no language word
+```

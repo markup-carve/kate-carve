@@ -22,7 +22,10 @@
 - Comments: `%%` lines, `{% %}` spans and `%%%` blocks
 - Fenced code: the language after the opener is embedded for every entry of
   [carve-grammars' fence table](https://github.com/markup-carve/carve-grammars/tree/main/fence-languages)
-  that KSyntaxHighlighting ships; any other fence stays plain code
+  that KSyntaxHighlighting ships; any other fence stays plain code. An
+  attribute block at the end of the opener (```` ```py "Title" {.numbered} ````)
+  is colored as an attribute; one behind further words or a raw `=format` is
+  not, since Carve does not apply it
 
 Emphasis and strong pair the way Carve does, so `and/or`, `/usr/bin` and
 `2*3*4` stay text.
@@ -48,3 +51,6 @@ Emphasis and strong pair the way Carve does, so `and/or`, `/usr/bin` and
 - An indented paragraph is read as part of a list item, so a list marker right
   below it shows as an item even outside a list.
 - In a `php` fence that opens after a list marker, `?>` does not switch to HTML.
+- A line in a code block that repeats the opener's backticks and words and ends
+  in an attribute block shows that block as attributes. An attribute block
+  behind a title or label that holds a `%` is not colored.

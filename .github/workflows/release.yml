@@ -70,7 +70,7 @@ jobs:
             https://invent.kde.org/frameworks/syntax-highlighting/-/raw/v6.8.0/data/schema/language.xsd
           xmllint --noout --schema /tmp/language.xsd carve.xml
       - name: Install the released Carve CLI
-        run: npm install --prefix /tmp/carve --no-audit --no-fund @markup-carve/carve@0.2.1
+        run: npm install --prefix /tmp/carve --no-audit --no-fund @markup-carve/carve@0.2.3
       - name: Run highlighting tests
         run: python3 tests/run.py
         env:
@@ -78,7 +78,7 @@ jobs:
       - name: Check the grammar language table
         run: ./tools/check-fence-languages-drift.sh
         env:
-          CARVE_GRAMMARS_REV: v0.2.2
+          CARVE_GRAMMARS_REV: v0.2.8
       - name: Test the list commands
         run: node --test tests/commands/test-carve-js.mjs
       - name: Lint the snippets

@@ -1,0 +1,15 @@
+```py "Print `x`" {.example}
+stays a paragraph
+
+```py `x`
+stays a paragraph
+
+```` `a` ````
+an inline code span
+
+- ```js "`t`"
+  stays item text
+
+```py
+code
+```

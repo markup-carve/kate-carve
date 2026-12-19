@@ -108,7 +108,7 @@ PHP_FENCE_LENGTHS = range(3, 10)
 # Quote depth is counted up to this; a continuation row must match its row's depth.
 MAX_QUOTE_DEPTH = 6
 # C2-B-014, -019, -200: the lines that end a paragraph without a blank line.
-INTERRUPTER = r"`{3,}|:{3,}|%{3,}|\||\*{3,}[ \t]*$"
+INTERRUPTER = r"`{3,}(?=[^`]*$)|:{3,}|%{3,}|\||\*{3,}[ \t]*$"
 # C2-B-197, -198: a paragraph of one image or display math line takes a caption.
 CAPTIONED_LINE = (r"(?:!(?<alt>\[(?:[^\[\]\\]|\\.|(?&alt))*\])"
                   r"(?:(?<dst>\((?:[^()\\]|\\.|(?&dst))*\))|\[[^\]]+\]|(?<=[^\s\[]\])\[\])"
@@ -223,6 +223,7 @@ def block_rules(w, depth, chain=False):
     add("Table Pipe", f"{table_prefix(depth)}TableRow", r"\|", lookAhead="true")
 
 
+# An info string that holds a backtick makes the line no opener (C2-B-118).
 def fence_openers(w, langs, anchored):
     where = {"firstNonSpace": "true"} if anchored else {}
 
@@ -235,13 +236,13 @@ def fence_openers(w, langs, anchored):
         words = word_alt(langs["php"]["words"])
         for n in PHP_FENCE_LENGTHS:
             w(rule("RegExpr", attribute="Fence", context=go(f"FencePhp{n}"),
-                   String=rf"(`{{{n}}}(?!`))((?:{words}){INFO_END}{FENCE_HEAD})", beginRegion="fence", **where))
+                   String=rf"(`{{{n}}}(?!`))(?=[^`]*$)((?:{words}){INFO_END}{FENCE_HEAD})", beginRegion="fence", **where))
     for lang, spec in langs.items():
         w(rule("RegExpr", attribute="Fence", context=go(f"Fence_{lang}"),
-               String=rf"(`{{3,}})((?:{word_alt(spec['words'])}){INFO_END}{FENCE_HEAD})",
+               String=rf"(`{{3,}})(?=[^`]*$)((?:{word_alt(spec['words'])}){INFO_END}{FENCE_HEAD})",
                beginRegion="fence", **where))
     w(rule("RegExpr", attribute="Fence", context=go("FenceGeneric"),
-           String=rf"(`{{3,}})({FENCE_HEAD_ANY})", beginRegion="fence", **where))
+           String=rf"(`{{3,}})(?=[^`]*$)({FENCE_HEAD_ANY})", beginRegion="fence", **where))
 
 
 def fence_head_attrs(w):
@@ -627,7 +628,7 @@ def build():
     # Interrupters (C2-B-014, -019, -200) hand the line back to Normal. A list
     # marker is no interrupter here (C2-B-022): it stays a lazy line.
     w(rule("RegExpr", attribute="Normal Text", context="#pop", firstNonSpace="true", lookAhead="true",
-           String=r"`{3,}|:{3,}|%{3,}|\||\*{3,}[ \t]*$"))
+           String=INTERRUPTER))
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
     w('      <context name="DefListGap" attribute="Normal Text" lineEndContext="#stay" '

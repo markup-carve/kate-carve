@@ -60,6 +60,11 @@ BRACED = (
     ("Superscript", "{^", "^}"), ("Subscript", "{,", ",}"),
     ("Emphasis", "{/", "/}"), ("Strong", "{*", "*}"),
 )
+# A code span opens only at the start of a whole run: escapes are consumed before the code
+# rule, and a run it cannot open is consumed whole right after it (in the context's color).
+UNMATCHED_RUN = r"`+"
+# Inside a code span a backslash is literal, so a backtick after one can still close it.
+SPAN_CHAR = r'\\[^`]|\\(?=`)'
 INFO_END = r'(?=$|[\s"\[{])'
 # The opener's attribute run (C2-B-254, `code_fence_opener` in the spec's line-shapes.json,
 # parts from attribute-block.json): group 2 of an opener ends right before it, so the body
@@ -108,7 +113,7 @@ PHP_FENCE_LENGTHS = range(3, 10)
 # Quote depth is counted up to this; a continuation row must match its row's depth.
 MAX_QUOTE_DEPTH = 6
 # C2-B-014, -019, -200: the lines that end a paragraph without a blank line.
-INTERRUPTER = r"`{3,}|:{3,}|%{3,}|\||\*{3,}[ \t]*$"
+INTERRUPTER = r"`{3,}(?=[^`]*$)|:{3,}|%{3,}|\||\*{3,}[ \t]*$"
 # C2-B-197, -198: a paragraph of one image or display math line takes a caption.
 CAPTIONED_LINE = (r"(?:!(?<alt>\[(?:[^\[\]\\]|\\.|(?&alt))*\])"
                   r"(?:(?<dst>\((?:[^()\\]|\\.|(?&dst))*\))|\[[^\]]+\]|(?<=[^\s\[]\])\[\])"
@@ -223,6 +228,7 @@ def block_rules(w, depth, chain=False):
     add("Table Pipe", f"{table_prefix(depth)}TableRow", r"\|", lookAhead="true")
 
 
+# An info string that holds a backtick makes the line no opener (C2-B-118).
 def fence_openers(w, langs, anchored):
     where = {"firstNonSpace": "true"} if anchored else {}
 
@@ -235,13 +241,13 @@ def fence_openers(w, langs, anchored):
         words = word_alt(langs["php"]["words"])
         for n in PHP_FENCE_LENGTHS:
             w(rule("RegExpr", attribute="Fence", context=go(f"FencePhp{n}"),
-                   String=rf"(`{{{n}}}(?!`))((?:{words}){INFO_END}{FENCE_HEAD})", beginRegion="fence", **where))
+                   String=rf"(`{{{n}}}(?!`))(?=[^`]*$)((?:{words}){INFO_END}{FENCE_HEAD})", beginRegion="fence", **where))
     for lang, spec in langs.items():
         w(rule("RegExpr", attribute="Fence", context=go(f"Fence_{lang}"),
-               String=rf"(`{{3,}})((?:{word_alt(spec['words'])}){INFO_END}{FENCE_HEAD})",
+               String=rf"(`{{3,}})(?=[^`]*$)((?:{word_alt(spec['words'])}){INFO_END}{FENCE_HEAD})",
                beginRegion="fence", **where))
     w(rule("RegExpr", attribute="Fence", context=go("FenceGeneric"),
-           String=rf"(`{{3,}})({FENCE_HEAD_ANY})", beginRegion="fence", **where))
+           String=rf"(`{{3,}})(?=[^`]*$)({FENCE_HEAD_ANY})", beginRegion="fence", **where))
 
 
 def fence_head_attrs(w):
@@ -426,20 +432,25 @@ def build():
     # A title ends at its quote; an inline closer in a following label or
     # attribute cannot pair with an opener here. Test the complete span before
     # opening a style context; nested spans then use these same bounded rules.
-    code_inside_title = r'(?<title_ticks>`++)(?:(?!\k<title_ticks>|")[^"\\]|\\.)*\k<title_ticks>(?!`)'
+    # A whole run: a code span when a run of its length closes it, else literal text.
+    # Atomic, so a matched span is never re-read as text to find a closer inside it.
+    code_inside_title = (r'(?>(?<title_ticks>`++)(?:(?!(?<!`)\k<title_ticks>(?!`)|")[^"\\]|' + SPAN_CHAR +
+                         r')*(?<!`)\k<title_ticks>(?!`)|`++)')
     title_destination = r'(?<title_dest>\((?:\\.|[^"()\\]|(?&title_dest))*\))'
     title_image_label = r'(?<title_image_label>\[(?:\\.|[^"\[\]\\]|(?&title_image_label))*\])'
     image_in_label = r'(?<image_in_label>\[(?:\\.|[^"\[\]\\]|(?&image_in_label))*\])'
-    code_in_label = r'(?<label_ticks>`++)(?:(?!\k<label_ticks>|")[^"\\]|\\.)*\k<label_ticks>(?!`)'
+    code_in_label = (r'(?>(?<label_ticks>`++)(?:(?!(?<!`)\k<label_ticks>(?!`)|")[^"\\]|' + SPAN_CHAR +
+                     r')*(?<!`)\k<label_ticks>(?!`)|`++)')
     title_label = (r'(?<title_label>\[(?:\\.|' + code_in_label + r'|!' + image_in_label +
-                   r'|(?!(?<=\s)%%(?!%))[^"\[\]\\]|(?&title_label))*\])')
+                   r'|(?!(?<=\s)%%(?!%))[^"\[\]\\`]|(?&title_label))*\])')
     title_link_open = r'(?=' + title_label + r')\['
     title_image_open = r'!(?=' + title_image_label + r')\['
     link_inside_title = (r'(?:!' + title_image_label + r'|' + title_label + r')'
                          r'(?:' + title_destination + r'|\[[^"\]]*\])?')
     for name, prefix in (("Math", r"\$\$?"), ("Code", "")):
         w(rule("RegExpr", attribute=name, context="#stay",
-               String=prefix + r'(?<!`)(`++)(?!`)(?:\\.|[^"\\])*?(?<!`)\1(?!`)'))
+               String=prefix + r'(`++)(?!`)(?:' + SPAN_CHAR + r'|[^"\\])*?(?<!`)\1(?!`)'))
+    w(rule("RegExpr", context="#stay", String=UNMATCHED_RUN))
     for _name, opener, closer in BRACED:
         plain = r'(?!(?:' + re.escape(closer) + r'|(?<=\s)%%(?!%)))[^"\\`\[]'
         bounded = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
@@ -627,7 +638,7 @@ def build():
     # Interrupters (C2-B-014, -019, -200) hand the line back to Normal. A list
     # marker is no interrupter here (C2-B-022): it stays a lazy line.
     w(rule("RegExpr", attribute="Normal Text", context="#pop", firstNonSpace="true", lookAhead="true",
-           String=r"`{3,}|:{3,}|%{3,}|\||\*{3,}[ \t]*$"))
+           String=INTERRUPTER))
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
     w('      <context name="DefListGap" attribute="Normal Text" lineEndContext="#stay" '
@@ -770,8 +781,9 @@ def build():
     # Curly-quoted paths can contain literal ASCII quotes and backslashes.
     w(rule("RegExpr", attribute="Include", context="#stay",
            String=r'\{\{(?:[^}"\\“]|\\.|"(?:[^"\\]|\\.)*"|“[^”]*”|}(?!}))*\}\}'))
-    w(rule("RegExpr", attribute="Math", context="MathSpan", String=r"\$\$?(`+)(?=.*?(?<!`)\1(?!`))"))
-    w(rule("RegExpr", attribute="Code", context="CodeSpan", String=r"(`+)(?=.*?(?<!`)\1(?!`))"))
+    w(rule("RegExpr", attribute="Math", context="MathSpan", String=r"\$\$?(`++)(?=.*?(?<!`)\1(?!`))"))
+    w(rule("RegExpr", attribute="Code", context="CodeSpan", String=r"(`++)(?=.*?(?<!`)\1(?!`))"))
+    w(rule("RegExpr", context="#stay", String=UNMATCHED_RUN))
     w(rule("RegExpr", attribute="Cross Reference", context="#stay", String=r"</#[^>\s]+>"))
     w(rule("RegExpr", attribute="Mention", context="#stay", String=SIGIL + "@" + RUN_FREE + NAME))
     w(rule("RegExpr", attribute="Tag", context="#stay", String=SIGIL + r"(?:(?<!\{)|(?<=\\\{)|(?![^{}\n]*\}))#" + RUN_FREE + NAME))

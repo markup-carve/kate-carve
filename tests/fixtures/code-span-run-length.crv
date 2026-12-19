@@ -1,0 +1,41 @@
+An unmatched ``run before `x` stays text.
+
+A run of three ```before `x` pairs only with three.
+
+Math $``a `x` stays text until the code span.
+
+An escaped \``x` backtick leaves the next run free.
+
+A title:
+
+::: note "Unmatched ``run and `x`"
+body
+:::
+
+Two backslashes \\`` @user `x` leave the run unescaped.
+
+::: note "one \``x\` @user `more`"
+body
+:::
+
+Three backslashes \\\``x` @user` escape the first backtick only.
+
+::: note "*a `b\` `c*`" [@label] {#id}
+body
+:::
+
+::: note "*a `b\``c\``d` z*"
+body
+:::
+
+::: note "*a `b\` c` d*"
+body
+:::
+
+Seven backslashes \\\\\\\``@user` escape one backtick.
+
+Eleven backslashes \\\\\\\\\\\``@user` escape one backtick.
+
+::: note "*a [``b`` ``c`` ``d`` ``e`` ``f`` ``g`` ``h`` ``i`` ``j``](url) *yes*"
+body
+:::

@@ -1,0 +1,53 @@
+```py "Print `x`" {.example}
+|            |  |
+Normal Text  Code
+                |
+                Normal Text
+stays a paragraph
+|
+Normal Text
+
+|
+Normal Text
+```py `x`
+|     |
+Normal Text
+      |
+      Code
+stays a paragraph
+|
+Normal Text
+
+|
+Normal Text
+```` `a` ````
+|
+Code
+an inline code span
+|
+Normal Text
+
+|
+Normal Text
+- ```js "`t`"
+||       |  |
+List Marker Normal Text
+ |       |
+ Normal Text
+         |
+         Code
+  stays item text
+|
+Normal Text
+
+|
+Normal Text
+```py
+|
+Fence
+code
+|
+Normal Text
+```
+|
+Fence

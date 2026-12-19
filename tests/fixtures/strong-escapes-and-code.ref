@@ -175,3 +175,61 @@ Link|  URL
  Strong
     |
     Link
+
+|
+Normal Text
+/see [guide](docs/a(b)) now/
+|    |      |          |
+Emphasis    URL        Emphasis
+     |
+     Link
+
+|
+Normal Text
+{=a \\*x=} after* normal
+|   | |   |
+Highlight Normal Text
+    | |
+    Escape
+      |
+      Highlight
+
+|
+Normal Text
+/see [text]{title="a/b"} now/
+|    |     |            |
+Emphasis   Attribute    Emphasis
+     |
+     Link
+
+|
+Normal Text
+*outer {=hi \=} a*b=} now*
+|      |    | |      |
+Strong Highlight     Strong
+            | |
+            Escape
+              |
+              Highlight
+
+|
+Normal Text
+*see <https://example.com/a*b> end*
+|    |                        |
+Strong                        Strong
+     |
+     URL
+
+|
+Normal Text
+^[note *a] b*
+|         |
+Footnote  Normal Text
+
+|
+Normal Text
+*x [a [b] c](u) y*
+|  |        |  |
+Strong      URL|
+   |           |
+   Link        Strong

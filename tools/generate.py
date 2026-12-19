@@ -253,16 +253,30 @@ def fence_openers(w, langs, anchored):
            String=rf"(`{{3,}})(?=[^`]*$)({FENCE_HEAD_ANY})", beginRegion="fence", **where))
 
 
+# Attribute blocks glued to a span, link or code span (AfterSpan); quoted values may hold braces.
+GLUED_ATTRS = r'(?:\{(?:"(?:[^"\\\n]|\\.)*"|[^{}"\n])*\})*'
+
+
 def style_opener(mark, stop=""):
     """A `*` or `/` that opens: a closer follows, with no other mark of its kind (or `stop`) between."""
     m = re.escape(mark)
     before = r"(?<![\p{L}\p{N}*])" if mark == "*" else r"(?<![\p{L}\p{N}/:])"
-    # Each step takes a whole nested construct (escape, comment, code span, braced style,
-    # link) or one plain character, atomically: marks inside a construct never pair here.
-    step = (r"(?>\\.|\{%.*?%\}|" + CODE_SKIP + r"|\{(?<br>[_~=^,/*]).*?\k<br>\}"
-            r"|!?\[(?:[^\[\]\\]|\\.)*\](?:\([^()\n]*\)|\[[^\]\n]*\])?"
-            rf"|(?!(?<=\s)%%(?!%))[^{m}{re.escape(stop)}\n\\`])")
+    # Each step takes a whole nested construct (escape, comment, autolink, code span, braced
+    # style, link, each with its glued attributes) or one plain character, atomically: marks
+    # inside a construct never pair here. `stop` is the parent's closer, which ends the search.
+    step = (r"(?>\\.|\{%.*?%\}|<(?:https?|ftp|mailto):[^>\s]+>|<[^@>\s]+@[^>\s]+>"
+            r"|(?:" + CODE_SKIP + r"|\{(?<br>[_~=^,/*])(?:\\.|(?!\k<br>\})[^\\\n])*\k<br>\}"
+            r"|!?(?<lbl>\[(?:[^\[\]\n\\]|\\.|(?&lbl))*\])"
+            r"(?:(?<dst>\((?:[^()\n\\]|\\.|(?&dst))*\))|\[[^\]\n]*\])?)" + GLUED_ATTRS
+            + (f"|(?!{stop})" if stop else "|") + rf"(?!(?<=\s)%%(?!%))[^{m}\n\\`])")
     return before + m + rf"(?=(?![\s{m}]){step}*?(?<=\S){m}(?![\p{{L}}\p{{N}}{m}]))"
+
+
+def bounded_styles(w, stop):
+    """Style openers inside a context closed by `stop`: a style there closes before it."""
+    w(rule("RegExpr", attribute="Strong", context="StrongSpan", String=style_opener("*", stop=stop)))
+    w(rule("RegExpr", attribute="Emphasis", context="EmphSpan", String=style_opener("/", stop=stop)))
+    w(rule("RegExpr", context="#stay", String=r"[*/]"))
 
 
 def fence_head_attrs(w):
@@ -828,16 +842,14 @@ def build():
 
     w('      <context name="InlineNote" attribute="Footnote" lineEndContext="#pop">')
     w(rule("DetectChar", attribute="Footnote", context="#pop", char="]"))
+    bounded_styles(w, r"\]")
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
 
     w('      <context name="LinkText" attribute="Link" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Link", context="#pop!LinkTail", String=r"\](?=[(\[{])"))
     w(rule("DetectChar", attribute="Link", context="#pop", char="]"))
-    # A style in a link label closes inside it.
-    w(rule("RegExpr", attribute="Strong", context="StrongSpan", String=style_opener("*", stop="]")))
-    w(rule("RegExpr", attribute="Emphasis", context="EmphSpan", String=style_opener("/", stop="]")))
-    w(rule("RegExpr", context="#stay", String=r"[*/]"))
+    bounded_styles(w, r"\]")
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
     w('      <context name="LinkTail" attribute="Normal Text" lineEndContext="#pop" '
@@ -851,11 +863,13 @@ def build():
     for name, _op, close in BRACED:
         w(f'      <context name="Braced_{name}" attribute="{name}" lineEndContext="#pop">')
         w(rule("StringDetect", attribute=name, context="#pop", String=close))
+        bounded_styles(w, re.escape(close))
         w(rule("IncludeRules", context="Inline"))
         w("      </context>")
 
     w('      <context name="ExtensionBody" attribute="Normal Text" lineEndContext="#pop">')
     w(rule("DetectChar", attribute="Extension", context="#pop", char="]"))
+    bounded_styles(w, r"\]")
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
 
@@ -867,7 +881,7 @@ def build():
         w(rule("RegExpr", attribute=attr, context="#pop",
                String=r"(?<=\S)" + re.escape(mark) + rf"(?![\p{{L}}\p{{N}}{re.escape(mark)}])"))
         w(rule("RegExpr", attribute=other_attr, context="StrongSpan" if other == "*" else "EmphSpan",
-               String=style_opener(other, stop=mark)))
+               String=style_opener(other, stop=re.escape(mark))))
         w(rule("RegExpr", context="#stay", String=re.escape(other)))
         w(rule("IncludeRules", context="Inline"))
         w("      </context>")

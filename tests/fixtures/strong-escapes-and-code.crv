@@ -39,3 +39,17 @@ w [\\*a](url) x* end
 *a [b*](u) c*
 
 [*a* b](u)
+
+/see [guide](docs/a(b)) now/
+
+{=a \\*x=} after* normal
+
+/see [text]{title="a/b"} now/
+
+*outer {=hi \=} a*b=} now*
+
+*see <https://example.com/a*b> end*
+
+^[note *a] b*
+
+*x [a [b] c](u) y*

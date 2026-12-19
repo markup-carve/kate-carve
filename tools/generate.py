@@ -65,6 +65,9 @@ BRACED = (
 UNMATCHED_RUN = r"`+"
 # Inside a code span a backslash is literal, so a backtick after one can still close it.
 SPAN_CHAR = r'\\[^`]|\\(?=`)'
+# A style lookahead skips a code span whole and takes an unmatched run as text; atomic, so
+# it never finds its closer inside a span.
+CODE_SKIP = r"(?>(?<skip>`++)(?:(?!(?<!`)\k<skip>(?!`)).)*(?<!`)\k<skip>(?!`)|`++)"
 INFO_END = r'(?=$|[\s"\[{])'
 # The opener's attribute run (C2-B-254, `code_fence_opener` in the spec's line-shapes.json,
 # parts from attribute-block.json): group 2 of an opener ends right before it, so the body
@@ -456,14 +459,14 @@ def build():
         bounded = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
         w(rule("RegExpr", attribute=_name, context=f"TitleBraced_{_name}",
                String=re.escape(opener) + "(?=" + bounded + re.escape(closer) + ")"))
-    title_strong = (r'(?<![\p{L}\p{N}*\\])\*(?=[^\s*])'
+    title_strong = (r'(?<![\p{L}\p{N}*])\*(?=[^\s*])'
                     r'(?:\\.|' + code_inside_title + '|' + link_inside_title +
                     r'|(?!(?<=\s)%%(?!%))[^"*`\[\\])*?'
-                    r'(?<=[^\s\\])\*(?![\p{L}\p{N}*])')
-    title_emph = (r'(?<![\p{L}\p{N}/:\\])/(?=[^\s/])'
+                    r'(?<=\S)\*(?![\p{L}\p{N}*])')
+    title_emph = (r'(?<![\p{L}\p{N}/:])/(?=[^\s/])'
                   r'(?:\\.|' + code_inside_title + '|' + link_inside_title +
                   r'|(?!(?<=\s)%%(?!%))[^"/`\[\\])*?'
-                  r'(?<=[^\s\\])/(?![\p{L}\p{N}/])')
+                  r'(?<=\S)/(?![\p{L}\p{N}/])')
     w(rule("RegExpr", attribute="Strong", context="TitleStrong",
            String=r"(?=" + title_strong + r")\*"))
     w(rule("RegExpr", attribute="Emphasis", context="TitleEmph",
@@ -562,14 +565,14 @@ def build():
     w('      <context name="TitleStrong" attribute="Strong" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Strong", context="#stay", String=r"\\."))
     w(rule("RegExpr", attribute="Strong", context="#pop",
-           String=r'(?<=[^\s\\])\*(?![\p{L}\p{N}*])'))
+           String=r'(?<=\S)\*(?![\p{L}\p{N}*])'))
     nested_title_rules(r'\*', "Strong")
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
     w('      <context name="TitleEmph" attribute="Emphasis" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Emphasis", context="#stay", String=r"\\."))
     w(rule("RegExpr", attribute="Emphasis", context="#pop",
-           String=r'(?<=[^\s\\])/(?![\p{L}\p{N}/])'))
+           String=r'(?<=\S)/(?![\p{L}\p{N}/])'))
     nested_title_rules(r'/', "Emphasis")
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
@@ -802,9 +805,9 @@ def build():
     # A delimiter opens only when a closer follows with no other opener-shaped
     # delimiter between: Carve pairs the nearest, so `/usr/bin ... /em/` is one span.
     w(rule("RegExpr", attribute="Strong", context="StrongSpan",
-           String=r"(?<![\p{L}\p{N}*\\])\*(?=[^\s*](?:\\.|[^*\n\\]|(?<=[\p{L}\p{N}])\*(?=[\p{L}\p{N}]))*?(?<=[^\s\\])\*(?![\p{L}\p{N}*]))"))
+           String=r"(?<![\p{L}\p{N}*])\*(?=(?![\s*])(?:\\.|" + CODE_SKIP + r"|[^*\n\\`]|(?<=[\p{L}\p{N}])\*(?=[\p{L}\p{N}]))*?(?<=\S)\*(?![\p{L}\p{N}*]))"))
     w(rule("RegExpr", attribute="Emphasis", context="EmphSpan",
-           String=r"(?<![\p{L}\p{N}/:\\])/(?=[^\s/](?:\\.|[^/\n\\]|(?<=[\p{L}\p{N}])/(?=[\p{L}\p{N}]))*?(?<=[^\s\\])/(?![\p{L}\p{N}/]))"))
+           String=r"(?<![\p{L}\p{N}/:])/(?=(?![\s/])(?:\\.|" + CODE_SKIP + r"|[^/\n\\`]|(?<=[\p{L}\p{N}])/(?=[\p{L}\p{N}]))*?(?<=\S)/(?![\p{L}\p{N}/]))"))
     w("      </context>")
 
     for name, attr in (("CodeSpan", "Code"), ("MathSpan", "Math")):
@@ -843,11 +846,11 @@ def build():
     w("      </context>")
 
     w('      <context name="StrongSpan" attribute="Strong" lineEndContext="#pop">')
-    w(rule("RegExpr", attribute="Strong", context="#pop", String=r"(?<=[^\s\\])\*(?![\p{L}\p{N}*])"))
+    w(rule("RegExpr", attribute="Strong", context="#pop", String=r"(?<=\S)\*(?![\p{L}\p{N}*])"))
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
     w('      <context name="EmphSpan" attribute="Emphasis" lineEndContext="#pop">')
-    w(rule("RegExpr", attribute="Emphasis", context="#pop", String=r"(?<=[^\s\\])/(?![\p{L}\p{N}/])"))
+    w(rule("RegExpr", attribute="Emphasis", context="#pop", String=r"(?<=\S)/(?![\p{L}\p{N}/])"))
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
 

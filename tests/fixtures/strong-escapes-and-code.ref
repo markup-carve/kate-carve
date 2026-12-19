@@ -1,0 +1,73 @@
+\\*\a*
+| |
+Escape
+  |
+  Strong
+
+|
+Normal Text
+\\\*not strong*
+|   |
+Escape
+    |
+    Normal Text
+
+|
+Normal Text
+*a\\* and /b\\/
+| | ||    | | |
+Strong    Emphasis
+  | ||      | |
+  Escape    Escape
+    ||        |
+    Strong    Emphasis
+     |
+     Normal Text
+
+|
+Normal Text
+*a `b*` c*
+|  |   |
+Strong Strong
+   |
+   Code
+
+|
+Normal Text
+*a ``b`` c*
+|  |    |
+Strong  Strong
+   |
+   Code
+
+|
+Normal Text
+::: note "t *$$`*"
+|  |    |   |    |
+Div|    Div Title|
+   |        |    |
+   Div Name Strong
+                 |
+                 Div Title
+body
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "t /a `b/` c/"
+|  |    |   |  |   |  |
+Div|    Div Title  Emphasis
+   |        |  |      |
+   Div Name Emphasis  Div Title
+               |
+               Code
+body
+|
+Normal Text
+:::
+|
+Div

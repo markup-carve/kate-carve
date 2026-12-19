@@ -1,0 +1,17 @@
+\\*\a*
+
+\\\*not strong*
+
+*a\\* and /b\\/
+
+*a `b*` c*
+
+*a ``b`` c*
+
+::: note "t *$$`*"
+body
+:::
+
+::: note "t /a `b/` c/"
+body
+:::

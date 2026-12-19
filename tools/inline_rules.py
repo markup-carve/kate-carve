@@ -23,7 +23,7 @@ PAIRED = r"(?=(\[(?:[^\[\]\n\\]|\\.|(?1))*\]))"
 BRACED = (
     ("Underline", "{_", "_}"), ("Strike", "{~", "~}"), ("Highlight", "{=", "=}"),
     ("Superscript", "{^", "^}"), ("Subscript", "{,", ",}"),
-    ("Insertion", "{+", "+}"), ("Deletion", "{-", "-}"), ("Editorial", "{#", "#}"),
+    ("Insertion", "{+", "+}"), ("Deletion", "{-", "-}"),
     ("Emphasis", "{/", "/}"), ("Strong", "{*", "*}"),
 )
 # A code span opens only at the start of a whole run: escapes are consumed before the code
@@ -44,6 +44,9 @@ ATTR_BLOCK = rf"\{{ *{ATTR_PART}(?: +{ATTR_PART})* *\}}"
 NO_LINE_COMMENT = r"(?!(?<=\s)%%(?!%))"
 AUTOLINK = (r"""<[A-Za-z][A-Za-z0-9+.\-]*:(?:[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]"""
             r"""|[^\x00-\x7f\s\p{Cc}\p{Cf}])++>|<[^@>\s]+@[^>\s]+>""")
+EDITORIAL = "(?!" + ATTR_BLOCK + ")" + r"\{#(?!#\}).+?#\}"
+TITLE_EDITORIAL = r'\{#(?!#\})(?:\\.|[^"\\])+?#\}'
+TITLE_URL = AUTOLINK.replace("[^@>", '[^"@>').replace("[^>", '[^">')
 # Quotes start a title only after whitespace. Apostrophes in paths are literal.
 DESTINATION = (r"""\((?<path>(?:\\.|[^()\s\\]++|\((?&path)\))*+)"""
                r"""(?:\s+(?:"(?:[^"\\]|\\.)*+"|'(?:[^'\\]|\\.)*+'))?\)""")
@@ -53,9 +56,9 @@ LABEL = (r"(?<lbl>\[(?:\\.|\{%.*?%\}|(?&skipcode)|(?&lbl)|"
 BRACKET = (r"(?<bracket>\^(?&lbl)|\[\^[^\]\s]+\]|!?" + LABEL
            + "(?:" + DESTINATION + r"|\[[^\]\n]*\])?)")
 # Subroutine calls restore the opening mark when a nested braced form ends.
-BRACED_SKIP = (r"(?<bs>\{(?<bo>[_~=^,/*+#-])(?:\\.|\{%.*?%\}|(?&skipcode)|(?&bracket)|"
-               + ATTR_BLOCK + "|" + AUTOLINK + r"|(?&bs)|" + NO_LINE_COMMENT
-               + r"(?!\k<bo>\})[^\\\n`{]|\{(?![_~=^,/*%+#-]))*+\k<bo>\})")
+BRACED_SKIP = (r"(?<bs>\{(?<bo>[_~=^,/*+-])(?:\\.|\{%.*?%\}|(?&skipcode)|(?&bracket)|"
+               + ATTR_BLOCK + "|" + EDITORIAL + "|" + AUTOLINK + r"|(?&bs)|" + NO_LINE_COMMENT
+               + r"(?!\k<bo>\})[^\\\n`{]|\{(?![_~=^,/*%+-]))*+\k<bo>\})")
 
 
 def paired_style(mark, step, boundary=""):
@@ -67,13 +70,26 @@ def paired_style(mark, step, boundary=""):
     # Inside the prediction the same run must be one atomic step. A nested
     # opener takes its own closer before the enclosing scan can continue.
     nested = rf"{before}(?!{close}){m}(?&pair)"
-    body = rf"(?<pair>(?![\s{m}])(?:{boundary}(?>{m}{{2,}}+|{nested}|{step}))*+{boundary}{close})"
+    # Whitespace on both sides makes a mark neither opener nor closer.
+    literal = rf"(?<=\s){m}(?=\s)"
+    body = (rf"(?<pair>(?![\s{m}])(?:{boundary}(?>{m}{{2,}}+|{literal}|{nested}|{step}))*+"
+            rf"{boundary}{close})")
     return before + boundary + m + "(?=" + body + ")"
 
 
 def title_style(mark, code, link, parent=""):
     stop = f"(?!{parent})" if parent and parent != re.escape(mark) else ""
-    step = r'\\.|' + code + '|' + link + '|' + NO_LINE_COMMENT + rf'[^"{re.escape(mark)}`\[\\]'
+    # Title atoms stop at the enclosing quote. Keep their existing bounded
+    # code and label rules, including escaped quotes in link destinations.
+    bracket = (r"(?<bracket>\^\[(?:\\.|[^\]\\\x22])*\]|\[\^[^\]\s\x22]+\]|" + link + ")")
+    # A bare closer wins over a later braced closer (C2-I-059).
+    m = re.escape(mark)
+    close = rf"(?<=\S){m}(?![\p{{L}}\p{{N}}{m}])"
+    braced = (r"(?<bs>\{(?<bo>[_~=^,/*+-])(?:\\.|(?&skipcode)|(?&bracket)|"
+              + TITLE_EDITORIAL + "|" + TITLE_URL + r"|(?&bs)|" + NO_LINE_COMMENT + f"(?!{close})"
+              + r'(?!\k<bo>\})[^"\\`{])*+\k<bo>\})')
+    step = (r'\\.|(?<skipcode>' + code + ')|' + bracket + '|' + TITLE_EDITORIAL + '|' + TITLE_URL + '|' + braced
+            + '|' + NO_LINE_COMMENT + rf'[^"{re.escape(mark)}`\[\\]')
     return paired_style(mark, step, stop)
 
 
@@ -85,7 +101,7 @@ def style_opener(mark, stop=""):
     # construct, a comment or the parent's closer go one at a time through the last branch.
     stop_first = (stop[:2] if stop.startswith("\\") else stop[:1]) if stop else ""
     special = r"\[{<!%\^" + stop_first
-    step = (r"\\.|\{%.*?%\}|</#[^>\s]+>|" + AUTOLINK + "|" + ATTR_BLOCK
+    step = (r"\\.|\{%.*?%\}|</#[^>\s]+>|" + AUTOLINK + "|" + ATTR_BLOCK + "|" + EDITORIAL
             + "|(?<skipcode>" + CODE_SKIP + ")|" + BRACKET + "|" + BRACED_SKIP
             + rf"|[^{m}\n\\`{special}]++|" + not_stop + NO_LINE_COMMENT + f"[{special}]")
     return paired_style(mark, step, not_stop)
@@ -140,6 +156,8 @@ def title_contexts(w):
     w('      <context name="TitleInline" attribute="Div Title" lineEndContext="#stay">')
     w(rule("RegExpr", attribute="Comment", context="#stay",
            String=r'(?<=\s)%%(?!%)(?:\\.|[^"\\])*'))
+    w(rule("RegExpr", attribute="Editorial", context="#stay", String=TITLE_EDITORIAL))
+    w(rule("RegExpr", attribute="URL", context="#stay", String=TITLE_URL))
     # A title ends at its quote; an inline closer in a following label or
     # attribute cannot pair with an opener here. Test the complete span before
     # opening a style context; nested spans then use these same bounded rules.
@@ -300,9 +318,13 @@ def inline_contexts(w):
     w(rule("RegExpr", attribute="Footnote", context="#stay", String=r"\[\^[^\]\s]+\]"))
     w(rule("RegExpr", attribute="Footnote", context="InlineNote", String=r"\^" + PAIRED + r"\["))
     w(rule("RegExpr", attribute="Link", context="LinkText", String=r"!?" + PAIRED + r"\["))
+    w(rule("RegExpr", attribute="Editorial", context="#stay", String=EDITORIAL))
+    # Use the same balanced prediction in the consuming context. In
+    # particular a closer in code or a link title does not open a style.
+    definitions = "(?(DEFINE)(?<skipcode>" + CODE_SKIP + ")" + BRACKET + ")"
     for name, op, close in BRACED:
         w(rule("RegExpr", attribute=name, context=f"Braced_{name}",
-               String=re.escape(op) + "(?=.*?" + re.escape(close) + ")"))
+               String="(?=" + re.escape(op) + ")(?=" + definitions + BRACED_SKIP + ")" + re.escape(op)))
     w(rule("RegExpr", context="#stay", String=DELIMITER_RUN))
     w(rule("RegExpr", attribute="Strong", context="StrongSpan", String=style_opener("*")))
     w(rule("RegExpr", attribute="Emphasis", context="EmphSpan", String=style_opener("/")))

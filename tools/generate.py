@@ -254,10 +254,13 @@ def fence_openers(w, langs, anchored):
 
 
 # Attribute blocks glued to a span, link or code span (AfterSpan); quoted values may hold braces.
-ATTR_BLOCK = r"""\{(?:"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|[^{}"'\n])*\}"""
-GLUED_ATTRS = rf"(?:{ATTR_BLOCK})*"
-# A link destination or reference as LinkTail takes it.
-LINK_TAIL = r'(?:\((?:[^()\s]|\([^()\s]*\))*(?:\s+"[^"]*")?\)|\[[^\]\n]*\])?'
+ATTR_BLOCK = r"""\{(?:"(?:[^"\\\n]|\\.)*+"|'(?:[^'\\\n]|\\.)*+'|[^{}"'\n])*+\}"""
+GLUED_ATTRS = rf"(?:{ATTR_BLOCK})*+"
+# Not text inside a skipped construct either: a line comment runs to the end of the line.
+NO_LINE_COMMENT = r"(?!(?<=\s)%%(?!%))"
+# A link destination (balanced parentheses, quoted title) or reference, as Carve reads them.
+LINK_TAIL = (r"""(?:(?<dst>\((?:\\.|"(?:[^"\\\n]|\\.)*+"|'(?:[^'\\\n]|\\.)*+'|(?&dst)|[^()\\\n"'])*+\))"""
+             r"|\[[^\]\n]*\])?")
 
 
 def code_skip(name):
@@ -265,12 +268,12 @@ def code_skip(name):
 
 
 def braced_skip():
-    """A braced style whole, with nested braced styles and code spans inside it (recursive)."""
-    alts = []
-    for i, op in enumerate("_~=^,/*"):
-        o = re.escape(op)
-        alts.append(rf"\{{{o}(?:\\.|{code_skip(f'bskip{i}')}|(?&bs)|(?!{o}\}})[^\\\n`])*{o}\}}")
-    return "(?<bs>" + "|".join(alts) + ")"
+    """A braced style whole, with comments, nested braced styles and code spans inside it.
+
+    Possessive loop: each character has one reading, so unclosed openers cannot backtrack
+    exponentially. A recursion restores `bo`, so each level closes on its own mark."""
+    return (r"(?<bs>\{(?<bo>[_~=^,/*])(?:\\.|\{%.*?%\}|" + code_skip("bskip") + r"|(?&bs)|"
+            + NO_LINE_COMMENT + r"(?!\k<bo>\})[^\\\n`{]|\{(?![_~=^,/*%]))*+\k<bo>\})")
 
 
 def style_opener(mark, stop=""):
@@ -278,15 +281,21 @@ def style_opener(mark, stop=""):
     m = re.escape(mark)
     before = r"(?<![\p{L}\p{N}*])" if mark == "*" else r"(?<![\p{L}\p{N}/:])"
     not_stop = f"(?!{stop})" if stop else ""
-    label = r"(?<lbl>\[(?:\\.|\{%.*?%\}|" + code_skip("lskip") + r"|(?&lbl)|[^\[\]\n\\`])*\])"
-    # Each step takes a whole nested construct (escape, comment, autolink, code span, braced
-    # style, link, each with its glued attributes, or attributes glued to a bare span) or one
-    # plain character, atomically: marks inside a construct never pair here. `stop` is the
-    # parent's closer: it ends the search and is never a closer here.
-    step = (r"(?>\\.|\{%.*?%\}|<(?:https?|ftp|mailto):[^>\s]+>|<[^@>\s]+@[^>\s]+>"
+    label = (r"(?<lbl>\[(?:\\.|\{%.*?%\}|" + code_skip("lskip") + r"|(?&lbl)|"
+             + NO_LINE_COMMENT + r"[^\[\]\n\\`])*+\])")
+    # Each step takes a whole nested construct (escape, comment, autolink, cross reference,
+    # code span, braced style, link, each with its glued attributes, or attributes glued to a
+    # closed span or symbol) or a run of plain text, atomically: marks inside a construct
+    # never pair here. `stop` is the parent's closer: it ends the search and is never a
+    # closer here.
+    # Plain text runs without per-character lookaheads: characters that may start a
+    # construct, a comment or the parent's closer go one at a time through the last branch.
+    stop_first = (stop[:2] if stop.startswith("\\") else stop[:1]) if stop else ""
+    special = r"\[{<!%" + stop_first
+    step = (r"(?>\\.|\{%.*?%\}|<(?:https?|ftp|mailto):[^>\s]+>|<[^@>\s]+@[^>\s]+>|</#[^>\s]+>"
             r"|(?:" + CODE_SKIP + "|" + braced_skip() + "|!?" + label + LINK_TAIL + ")" + GLUED_ATTRS
-            + r"|(?<=[*/])" + ATTR_BLOCK + GLUED_ATTRS
-            + "|" + not_stop + rf"(?!(?<=\s)%%(?!%))[^{m}\n\\`])")
+            + r"|(?<=\S[*/:])" + ATTR_BLOCK + GLUED_ATTRS
+            + rf"|[^{m}\n\\`{special}]++|" + not_stop + NO_LINE_COMMENT + f"[{special}])")
     return (before + not_stop + m
             + rf"(?=(?![\s{m}]){step}*?(?<=\S){not_stop}{m}(?![\p{{L}}\p{{N}}{m}]))")
 

@@ -309,3 +309,63 @@ Normal Text
 :::
 |
 Div
+
+|
+Normal Text
+/see *go </#id> now* please/
+|    |   |     |    |
+Emphasis Cross Reference
+     |         |    |
+     Strong    Strong
+                    |
+                    Emphasis
+
+|
+Normal Text
+/see [home](docs/a 'hello') here/
+|    |     |
+Emphasis   Emphasis
+     |
+     Link
+
+|
+Normal Text
+/see [home](docs/page(a(b))) here/
+|    |     |
+Emphasis   Emphasis
+     |
+     Link
+
+|
+Normal Text
+w *{bold*} end
+| |      |
+Normal Text
+  |      |
+  Strong Normal Text
+
+|
+Normal Text
+/see :star:{href="docs/file"} here/
+|    |     |
+Emphasis   Emphasis
+     |
+     Symbol
+
+|
+Normal Text
+/see {=a {% =} %} and/or now=} here/
+|    |   |       |            |
+Emphasis Comment Highlight    Emphasis
+     |
+     Highlight
+
+|
+Normal Text
+w *a [b %% *ignore* ](u) end* tail
+|    |  |
+Normal Text
+     |  |
+     Link
+        |
+        Comment

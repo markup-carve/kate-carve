@@ -71,3 +71,17 @@ w {/a /b\\/} normal
 ::: note "w {*a *b\\*} normal"
 body
 :::
+
+/see *go </#id> now* please/
+
+/see [home](docs/a 'hello') here/
+
+/see [home](docs/page(a(b))) here/
+
+w *{bold*} end
+
+/see :star:{href="docs/file"} here/
+
+/see {=a {% =} %} and/or now=} here/
+
+w *a [b %% *ignore* ](u) end* tail

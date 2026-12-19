@@ -21,6 +21,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Strong and emphasis pair as Carve pairs them: after an escaped backslash
   pair, around code spans, links, autolinks and braced styles, never across a
   mark inside a word or past the closer of the span around them (#27).
+- Nested strong and emphasis pair across complete links, footnotes, attribute
+  blocks, revision spans and autolinks, so a mark inside one of them no longer
+  ends the span around it (#33).
 
 ## [0.2.1] - 2026-12-12
 

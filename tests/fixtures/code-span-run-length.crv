@@ -11,3 +11,9 @@ A title:
 ::: note "Unmatched ``run and `x`"
 body
 :::
+
+Two backslashes \\`` @user `x` leave the run unescaped.
+
+::: note "one \``x\` @user `more`"
+body
+:::

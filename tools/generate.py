@@ -60,6 +60,9 @@ BRACED = (
     ("Superscript", "{^", "^}"), ("Subscript", "{,", ",}"),
     ("Emphasis", "{/", "/}"), ("Strong", "{*", "*}"),
 )
+# A code span opens at a whole backtick run: not after a backtick, unless one backslash
+# escapes that backtick (two backslashes escape each other).
+RUN_START = r"(?:(?<!`)|(?<=(?<!\\)\\`))"
 INFO_END = r'(?=$|[\s"\[{])'
 # The opener's attribute run (C2-B-254, `code_fence_opener` in the spec's line-shapes.json,
 # parts from attribute-block.json): group 2 of an opener ends right before it, so the body
@@ -440,7 +443,7 @@ def build():
                          r'(?:' + title_destination + r'|\[[^"\]]*\])?')
     for name, prefix in (("Math", r"\$\$?"), ("Code", "")):
         w(rule("RegExpr", attribute=name, context="#stay",
-               String=prefix + r'(?<!(?<!\\)`)(`++)(?!`)(?:\\.|[^"\\])*?(?<!`)\1(?!`)'))
+               String=prefix + RUN_START + r'(`++)(?!`)(?:\\[^`]|\\(?=`)|[^"\\])*?(?<!`)\1(?!`)'))
     for _name, opener, closer in BRACED:
         plain = r'(?!(?:' + re.escape(closer) + r'|(?<=\s)%%(?!%)))[^"\\`\[]'
         bounded = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
@@ -772,7 +775,7 @@ def build():
     w(rule("RegExpr", attribute="Include", context="#stay",
            String=r'\{\{(?:[^}"\\“]|\\.|"(?:[^"\\]|\\.)*"|“[^”]*”|}(?!}))*\}\}'))
     w(rule("RegExpr", attribute="Math", context="MathSpan", String=r"\$\$?(`++)(?=.*?(?<!`)\1(?!`))"))
-    w(rule("RegExpr", attribute="Code", context="CodeSpan", String=r"(?<!(?<!\\)`)(`++)(?=.*?(?<!`)\1(?!`))"))
+    w(rule("RegExpr", attribute="Code", context="CodeSpan", String=RUN_START + r"(`++)(?=.*?(?<!`)\1(?!`))"))
     w(rule("RegExpr", attribute="Cross Reference", context="#stay", String=r"</#[^>\s]+>"))
     w(rule("RegExpr", attribute="Mention", context="#stay", String=SIGIL + "@" + RUN_FREE + NAME))
     w(rule("RegExpr", attribute="Tag", context="#stay", String=SIGIL + r"(?:(?<!\{)|(?<=\\\{)|(?![^{}\n]*\}))#" + RUN_FREE + NAME))

@@ -1135,8 +1135,8 @@
       </context>
       <context name="TitleInline" attribute="Div Title" lineEndContext="#stay">
         <RegExpr attribute="Comment" context="#stay" String='(?&lt;=\s)%%(?!%)(?:\\.|[^"\\])*'/>
-        <RegExpr attribute="Math" context="#stay" String='\$\$?(?&lt;!(?&lt;!\\)`)(`++)(?!`)(?:\\.|[^"\\])*?(?&lt;!`)\1(?!`)'/>
-        <RegExpr attribute="Code" context="#stay" String='(?&lt;!(?&lt;!\\)`)(`++)(?!`)(?:\\.|[^"\\])*?(?&lt;!`)\1(?!`)'/>
+        <RegExpr attribute="Math" context="#stay" String='\$\$?(?:(?&lt;!`)|(?&lt;=(?&lt;!\\)\\`))(`++)(?!`)(?:\\[^`]|\\(?=`)|[^"\\])*?(?&lt;!`)\1(?!`)'/>
+        <RegExpr attribute="Code" context="#stay" String='(?:(?&lt;!`)|(?&lt;=(?&lt;!\\)\\`))(`++)(?!`)(?:\\[^`]|\\(?=`)|[^"\\])*?(?&lt;!`)\1(?!`)'/>
         <RegExpr attribute="Underline" context="TitleBraced_Underline" String='\{_(?=(?:\\.|(?&lt;title_ticks&gt;`++)(?:(?!\k&lt;title_ticks&gt;|")[^"\\]|\\.)*\k&lt;title_ticks&gt;(?!`)|(?:!(?&lt;title_image_label&gt;\[(?:\\.|[^"\[\]\\]|(?&amp;title_image_label))*\])|(?&lt;title_label&gt;\[(?:\\.|(?&lt;label_ticks&gt;`++)(?:(?!\k&lt;label_ticks&gt;|")[^"\\]|\\.)*\k&lt;label_ticks&gt;(?!`)|!(?&lt;image_in_label&gt;\[(?:\\.|[^"\[\]\\]|(?&amp;image_in_label))*\])|(?!(?&lt;=\s)%%(?!%))[^"\[\]\\]|(?&amp;title_label))*\]))(?:(?&lt;title_dest&gt;\((?:\\.|[^"()\\]|(?&amp;title_dest))*\))|\[[^"\]]*\])?|(?!(?:_\}|(?&lt;=\s)%%(?!%)))[^"\\`\[])*?_\})'/>
         <RegExpr attribute="Strike" context="TitleBraced_Strike" String='\{\~(?=(?:\\.|(?&lt;title_ticks&gt;`++)(?:(?!\k&lt;title_ticks&gt;|")[^"\\]|\\.)*\k&lt;title_ticks&gt;(?!`)|(?:!(?&lt;title_image_label&gt;\[(?:\\.|[^"\[\]\\]|(?&amp;title_image_label))*\])|(?&lt;title_label&gt;\[(?:\\.|(?&lt;label_ticks&gt;`++)(?:(?!\k&lt;label_ticks&gt;|")[^"\\]|\\.)*\k&lt;label_ticks&gt;(?!`)|!(?&lt;image_in_label&gt;\[(?:\\.|[^"\[\]\\]|(?&amp;image_in_label))*\])|(?!(?&lt;=\s)%%(?!%))[^"\[\]\\]|(?&amp;title_label))*\]))(?:(?&lt;title_dest&gt;\((?:\\.|[^"()\\]|(?&amp;title_dest))*\))|\[[^"\]]*\])?|(?!(?:\~\}|(?&lt;=\s)%%(?!%)))[^"\\`\[])*?\~\})'/>
         <RegExpr attribute="Highlight" context="TitleBraced_Highlight" String='\{=(?=(?:\\.|(?&lt;title_ticks&gt;`++)(?:(?!\k&lt;title_ticks&gt;|")[^"\\]|\\.)*\k&lt;title_ticks&gt;(?!`)|(?:!(?&lt;title_image_label&gt;\[(?:\\.|[^"\[\]\\]|(?&amp;title_image_label))*\])|(?&lt;title_label&gt;\[(?:\\.|(?&lt;label_ticks&gt;`++)(?:(?!\k&lt;label_ticks&gt;|")[^"\\]|\\.)*\k&lt;label_ticks&gt;(?!`)|!(?&lt;image_in_label&gt;\[(?:\\.|[^"\[\]\\]|(?&amp;image_in_label))*\])|(?!(?&lt;=\s)%%(?!%))[^"\[\]\\]|(?&amp;title_label))*\]))(?:(?&lt;title_dest&gt;\((?:\\.|[^"()\\]|(?&amp;title_dest))*\))|\[[^"\]]*\])?|(?!(?:=\}|(?&lt;=\s)%%(?!%)))[^"\\`\[])*?=\})'/>
@@ -1742,7 +1742,7 @@
         <RegExpr attribute="Comment" context="#stay" String="(?&lt;=\s)%%(?!%).*$"/>
         <RegExpr attribute="Include" context="#stay" String='\{\{(?:[^}"\\“]|\\.|"(?:[^"\\]|\\.)*"|“[^”]*”|}(?!}))*\}\}'/>
         <RegExpr attribute="Math" context="MathSpan" String="\$\$?(`++)(?=.*?(?&lt;!`)\1(?!`))"/>
-        <RegExpr attribute="Code" context="CodeSpan" String="(?&lt;!(?&lt;!\\)`)(`++)(?=.*?(?&lt;!`)\1(?!`))"/>
+        <RegExpr attribute="Code" context="CodeSpan" String="(?:(?&lt;!`)|(?&lt;=(?&lt;!\\)\\`))(`++)(?=.*?(?&lt;!`)\1(?!`))"/>
         <RegExpr attribute="Cross Reference" context="#stay" String="&lt;/#[^&gt;\s]+&gt;"/>
         <RegExpr attribute="Mention" context="#stay" String="(?&lt;![\p{L}\p{N}])@(?=[A-Za-z0-9_.-]*+(?![\p{L}\p{N}\p{M}]))(?=[\w.-]*[A-Za-z])[A-Za-z0-9_-](?:[A-Za-z0-9_-]|\.(?=[A-Za-z0-9_]))*(?&lt;!-)(?![\p{L}\p{N}\p{M}])"/>
         <RegExpr attribute="Tag" context="#stay" String="(?&lt;![\p{L}\p{N}])(?:(?&lt;!\{)|(?&lt;=\\\{)|(?![^{}\n]*\}))#(?=[A-Za-z0-9_.-]*+(?![\p{L}\p{N}\p{M}]))(?=[\w.-]*[A-Za-z])[A-Za-z0-9_-](?:[A-Za-z0-9_-]|\.(?=[A-Za-z0-9_]))*(?&lt;!-)(?![\p{L}\p{N}\p{M}])"/>

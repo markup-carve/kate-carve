@@ -49,3 +49,33 @@ Normal Text
 :::
 |
 Div
+
+|
+Normal Text
+Two backslashes \\`` @user `x` leave the run unescaped.
+|               | |  |    ||  |
+Normal Text     Escape    Normal Text
+                  |  |     |  |
+                  Normal Text Normal Text
+                     |     |
+                     Mention
+                           |
+                           Code
+
+|
+Normal Text
+::: note "one \``x\` @user `more`"
+|  |    |       |   ||    ||     |
+Div|    Div Title   Div Title    Div Title
+   |            |    |    ||
+   Div Name     Code Mention
+                          ||
+                          Div Title
+                           |
+                           Code
+body
+|
+Normal Text
+:::
+|
+Div

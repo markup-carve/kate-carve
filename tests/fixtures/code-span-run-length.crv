@@ -17,3 +17,9 @@ Two backslashes \\`` @user `x` leave the run unescaped.
 ::: note "one \``x\` @user `more`"
 body
 :::
+
+Three backslashes \\\``x` @user` escape the first backtick only.
+
+::: note "*a `b\` `c*`" [@label] {#id}
+body
+:::

@@ -60,9 +60,11 @@ BRACED = (
     ("Superscript", "{^", "^}"), ("Subscript", "{,", ",}"),
     ("Emphasis", "{/", "/}"), ("Strong", "{*", "*}"),
 )
-# A code span opens at a whole backtick run: not after a backtick, unless one backslash
-# escapes that backtick (two backslashes escape each other).
-RUN_START = r"(?:(?<!`)|(?<=(?<!\\)\\`))"
+# A code span opens at a whole backtick run: not after a backtick, unless an odd run of
+# backslashes escapes it (pairs escape each other). Fixed-length lookbehinds count up to five.
+RUN_START = r"(?:(?<!`)|(?<=(?<!\\)\\`)|(?<=(?<!\\)\\\\\\`)|(?<=(?<!\\)\\\\\\\\\\`))"
+# Inside a code span a backslash is literal, so a backtick after one can still close it.
+SPAN_CHAR = r'\\[^`]|\\(?=`)'
 INFO_END = r'(?=$|[\s"\[{])'
 # The opener's attribute run (C2-B-254, `code_fence_opener` in the spec's line-shapes.json,
 # parts from attribute-block.json): group 2 of an opener ends right before it, so the body
@@ -430,11 +432,11 @@ def build():
     # A title ends at its quote; an inline closer in a following label or
     # attribute cannot pair with an opener here. Test the complete span before
     # opening a style context; nested spans then use these same bounded rules.
-    code_inside_title = r'(?<title_ticks>`++)(?:(?!\k<title_ticks>|")[^"\\]|\\.)*\k<title_ticks>(?!`)'
+    code_inside_title = r'(?<title_ticks>`++)(?:(?!\k<title_ticks>|")[^"\\]|' + SPAN_CHAR + r')*\k<title_ticks>(?!`)'
     title_destination = r'(?<title_dest>\((?:\\.|[^"()\\]|(?&title_dest))*\))'
     title_image_label = r'(?<title_image_label>\[(?:\\.|[^"\[\]\\]|(?&title_image_label))*\])'
     image_in_label = r'(?<image_in_label>\[(?:\\.|[^"\[\]\\]|(?&image_in_label))*\])'
-    code_in_label = r'(?<label_ticks>`++)(?:(?!\k<label_ticks>|")[^"\\]|\\.)*\k<label_ticks>(?!`)'
+    code_in_label = r'(?<label_ticks>`++)(?:(?!\k<label_ticks>|")[^"\\]|' + SPAN_CHAR + r')*\k<label_ticks>(?!`)'
     title_label = (r'(?<title_label>\[(?:\\.|' + code_in_label + r'|!' + image_in_label +
                    r'|(?!(?<=\s)%%(?!%))[^"\[\]\\]|(?&title_label))*\])')
     title_link_open = r'(?=' + title_label + r')\['
@@ -443,7 +445,7 @@ def build():
                          r'(?:' + title_destination + r'|\[[^"\]]*\])?')
     for name, prefix in (("Math", r"\$\$?"), ("Code", "")):
         w(rule("RegExpr", attribute=name, context="#stay",
-               String=prefix + RUN_START + r'(`++)(?!`)(?:\\[^`]|\\(?=`)|[^"\\])*?(?<!`)\1(?!`)'))
+               String=prefix + RUN_START + r'(`++)(?!`)(?:' + SPAN_CHAR + r'|[^"\\])*?(?<!`)\1(?!`)'))
     for _name, opener, closer in BRACED:
         plain = r'(?!(?:' + re.escape(closer) + r'|(?<=\s)%%(?!%)))[^"\\`\[]'
         bounded = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'

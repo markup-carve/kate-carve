@@ -1,0 +1,89 @@
+/see [hi](docs/O'Brien) now/
+|    |   |             |
+Emphasis URL           Emphasis
+     |
+     Link
+
+|
+Normal Text
+/see [x](https://example.com/ 'home') here/
+|    |  |
+Emphasis|
+     |  |
+     Link
+        |
+        Emphasis
+
+|
+Normal Text
+/see *guide*{title="https://site/"} here/
+|    |      |
+Emphasis    Emphasis
+     |
+     Strong
+
+|
+Normal Text
+w *foo:{abc*} end
+| |         |
+Normal Text Normal Text
+  |
+  Strong
+
+|
+Normal Text
+/work {href="docs/path"} done/
+|
+Emphasis
+
+|
+Normal Text
+w *a ^[ref](v*) end
+| |  |     |  |
+Normal Text|  Normal Text
+  |  |     |
+  Strong   Strong
+     |
+     Footnote
+
+|
+Normal Text
+*a {=b [c](url "=}") 2*3=} t*
+|  |   |  |         |     |
+Strong Link         Highlight
+   |      |               |
+   Highlight              Strong
+          |
+          URL
+
+|
+Normal Text
+/see {+and/or+} now/
+|    |         |
+Emphasis       Emphasis
+     |
+     Insertion
+
+|
+Normal Text
+*a {-x*y-} end*
+|  |      |
+Strong    Strong
+   |
+   Deletion
+
+|
+Normal Text
+*a {# b*c #} end*
+|  |        |
+Strong      Strong
+   |
+   Editorial
+
+|
+Normal Text
+/see <file:a/b> now/
+|    |         |
+Emphasis       Emphasis
+     |
+     URL

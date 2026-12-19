@@ -6,7 +6,7 @@ Usage: tools/generate.py [--check]
 import json
 import sys
 from pathlib import Path
-from inline_rules import ATTR_PART, inline_contexts, rule, title_contexts
+from inline_rules import ATTR_BLOCK, ATTR_PART, inline_contexts, rule, title_contexts
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "carve.xml"
@@ -571,7 +571,7 @@ def build():
 
     w('      <context name="AfterSpan" attribute="Normal Text" lineEndContext="#pop" '
       'fallthroughContext="#pop">')
-    w(rule("RegExpr", attribute="Attribute", context="#pop", String=r"(?:\{[^{}]+\})+"))
+    w(rule("RegExpr", attribute="Attribute", context="#pop", String=rf"(?:{ATTR_BLOCK}|\{{=[A-Za-z0-9_-]+\}})+"))
     w("      </context>")
     w('      <context name="CellAfterPrefix" attribute="Normal Text" lineEndContext="#pop" '
       'fallthroughContext="#pop">')

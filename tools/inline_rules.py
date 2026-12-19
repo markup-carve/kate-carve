@@ -45,20 +45,33 @@ NO_LINE_COMMENT = r"(?!(?<=\s)%%(?!%))"
 AUTOLINK = (r"""<[A-Za-z][A-Za-z0-9+.\-]*:(?:[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]"""
             r"""|[^\x00-\x7f\s\p{Cc}\p{Cf}])++>|<[^@>\s]+@[^>\s]+>""")
 EDITORIAL = "(?!" + ATTR_BLOCK + ")" + r"\{#(?!#\}).+?#\}"
-TITLE_EDITORIAL = r'\{#(?!#\})(?:\\.|[^"\\])+?#\}'
+TITLE_EDITORIAL = "(?!" + ATTR_BLOCK + ")" + r'\{#(?!#\})(?:\\.|[^"\\])+?#\}'
 TITLE_URL = AUTOLINK.replace("[^@>", '[^"@>').replace("[^>", '[^">')
 # Quotes start a title only after whitespace. Apostrophes in paths are literal.
-DESTINATION = (r"""\((?<path>(?:\\.|[^()\s\\]++|\((?&path)\))*+)"""
-               r"""(?:\s+(?:"(?:[^"\\]|\\.)*+"|'(?:[^'\\]|\\.)*+'))?\)""")
+DESTINATION = (r"""\((?<path>(?:\\[()\\]|\\(?![()\\])|[^() \t\n\\]++|\((?&path)\))*+)"""
+               r"""(?: (?:"(?:[^"\\]|\\.)*+"|'(?:[^'\\]|\\.)*+') *)?\)""")
 LABEL = (r"(?<lbl>\[(?:\\.|\{%.*?%\}|(?&skipcode)|(?&lbl)|"
          + NO_LINE_COMMENT + r"[^\[\]\n\\`])*+\])")
 # Both footnote forms end at the bracket, even when parentheses follow.
 BRACKET = (r"(?<bracket>\^(?&lbl)|\[\^[^\]\s]+\]|!?" + LABEL
            + "(?:" + DESTINATION + r"|\[[^\]\n]*\])?)")
 # Subroutine calls restore the opening mark when a nested braced form ends.
-BRACED_SKIP = (r"(?<bs>\{(?<bo>[_~=^,/*+-])(?:\\.|\{%.*?%\}|(?&skipcode)|(?&bracket)|"
-               + ATTR_BLOCK + "|" + EDITORIAL + "|" + AUTOLINK + r"|(?&bs)|" + NO_LINE_COMMENT
+BRACED_SKIP = (r"(?<bs>\{(?<bo>[_~=^,/*+-])(?!\k<bo>\})(?:\\.|\{%.*?%\}|(?&skipcode)|(?&bracket)|"
+               + ATTR_BLOCK + "|" + EDITORIAL + "|" + AUTOLINK + r"|\{(?<unclosed>[_~=^,/*+-])(?!.*?\k<unclosed>\})|(?&bs)|" + NO_LINE_COMMENT
                + r"(?!\k<bo>\})[^\\\n`{]|\{(?![_~=^,/*%+-]))*+\k<bo>\})")
+
+
+def braced_pattern(boundary=""):
+    """C2-I-059: a closer of the parent can win inside a braced opener."""
+    return BRACED_SKIP.replace(NO_LINE_COMMENT, NO_LINE_COMMENT + boundary)
+
+
+def reject_unpaired(w, boundary=""):
+    # Consume the opener as text if the enclosing context closes first.
+    definitions = "(?(DEFINE)(?<skipcode>" + CODE_SKIP + ")" + BRACKET + ")"
+    opener = r"\{[_~=^,/*+-]"
+    w(rule("RegExpr", context="#stay",
+           String="(?=" + opener + ")(?!" + definitions + braced_pattern(boundary) + ")" + opener))
 
 
 def paired_style(mark, step, boundary=""):
@@ -85,25 +98,35 @@ def title_style(mark, code, link, parent=""):
     # A bare closer wins over a later braced closer (C2-I-059).
     m = re.escape(mark)
     close = rf"(?<=\S){m}(?![\p{{L}}\p{{N}}{m}])"
-    braced = (r"(?<bs>\{(?<bo>[_~=^,/*+-])(?:\\.|(?&skipcode)|(?&bracket)|"
-              + TITLE_EDITORIAL + "|" + TITLE_URL + r"|(?&bs)|" + NO_LINE_COMMENT + f"(?!{close})"
+    braced = (r"(?<bs>\{(?<bo>[_~=^,/*+-])(?!\k<bo>\})(?:\\.|(?&skipcode)|(?&bracket)|"
+              + TITLE_EDITORIAL + "|" + TITLE_URL + r"|\{(?<unclosed>[_~=^,/*+-])(?!.*?\k<unclosed>\})|(?&bs)|" + NO_LINE_COMMENT + f"(?!{close})"
               + r'(?!\k<bo>\})[^"\\`{])*+\k<bo>\})')
     step = (r'\\.|(?<skipcode>' + code + ')|' + bracket + '|' + TITLE_EDITORIAL + '|' + TITLE_URL + '|' + braced
             + '|' + NO_LINE_COMMENT + rf'[^"{re.escape(mark)}`\[\\]')
+    if stop and parent in (r"\*", "/"):
+        stop = rf"(?!{parent}(?!{parent}))"
+        step = rf"{parent}{{2,}}+|" + step
     return paired_style(mark, step, stop)
 
 
 def style_opener(mark, stop=""):
     """Predict a pair without crossing the enclosing context."""
     m = re.escape(mark)
-    not_stop = f"(?!{stop})" if stop else ""
+    if stop in (r"\*", "/"):
+        # A run of the parent's mark is literal even inside a child.
+        not_stop = rf"(?!{stop}(?!{stop}))"
+    else:
+        not_stop = f"(?!{stop})" if stop else ""
     # Plain text runs without per-character lookaheads: characters that may start a
     # construct, a comment or the parent's closer go one at a time through the last branch.
     stop_first = (stop[:2] if stop.startswith("\\") else stop[:1]) if stop else ""
     special = r"\[{<!%\^" + stop_first
+    guard = rf"(?!(?<=\S){m}(?![\p{{L}}\p{{N}}{m}]))"
     step = (r"\\.|\{%.*?%\}|</#[^>\s]+>|" + AUTOLINK + "|" + ATTR_BLOCK + "|" + EDITORIAL
-            + "|(?<skipcode>" + CODE_SKIP + ")|" + BRACKET + "|" + BRACED_SKIP
+            + "|(?<skipcode>" + CODE_SKIP + ")|" + BRACKET + "|" + braced_pattern(guard)
             + rf"|[^{m}\n\\`{special}]++|" + not_stop + NO_LINE_COMMENT + f"[{special}]")
+    if stop in (r"\*", "/"):
+        step = rf"{stop}{{2,}}+|" + step
     return paired_style(mark, step, not_stop)
 
 
@@ -126,9 +149,18 @@ def link_contexts(w, suffix, color):
     w("      </context>")
 
 
+def delimiter_run(stop):
+    """Leave the final mark of a braced closer for its context (C2-I-057)."""
+    if stop in (r"\*\}", r"/\}"):
+        mark = stop[:-2]
+        return rf"{mark}+(?={stop})|{DELIMITER_RUN}"
+    return DELIMITER_RUN
+
+
 def bounded_styles(w, stop):
     """Style openers inside a context closed by `stop`: a style there closes before it."""
-    w(rule("RegExpr", context="#stay", String=DELIMITER_RUN))
+    reject_unpaired(w, f"(?!{stop})")
+    w(rule("RegExpr", context="#stay", String=delimiter_run(stop)))
     w(rule("RegExpr", attribute="Strong", context="StrongSpan", String=style_opener("*", stop=stop)))
     w(rule("RegExpr", attribute="Emphasis", context="EmphSpan", String=style_opener("/", stop=stop)))
     w(rule("RegExpr", context="#stay", String=r"[*/]"))
@@ -184,9 +216,9 @@ def title_contexts(w):
         plain = r'(?!(?:' + re.escape(closer) + r'|(?<=\s)%%(?!%)))[^"\\`\[]'
         bounded = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
         w(rule("RegExpr", attribute=_name, context=f"TitleBraced_{_name}",
-               String=re.escape(opener) + "(?=" + bounded + re.escape(closer) + ")"))
+               String=re.escape(opener) + "(?!" + re.escape(closer) + ")(?=" + bounded + re.escape(closer) + ")"))
     def title_styles(parent=""):
-        w(rule("RegExpr", context="#stay", String=DELIMITER_RUN))
+        w(rule("RegExpr", context="#stay", String=delimiter_run(parent)))
         for mark, attr, target in (("*", "Strong", "TitleStrong"), ("/", "Emphasis", "TitleEmph")):
             w(rule("RegExpr", attribute=attr, context=target,
                    String=title_style(mark, code_inside_title, link_inside_title, parent)))
@@ -214,7 +246,7 @@ def title_contexts(w):
                      r'|(?<=\s)%%(?!%)))[^"\\`\[]')
             body = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
             w(rule("RegExpr", attribute=child_name, context=f"TitleBraced_{child_name}",
-                   String=re.escape(opener) + "(?=" + body + re.escape(closer) + ")"))
+                   String=re.escape(opener) + "(?!" + re.escape(closer) + ")(?=" + body + re.escape(closer) + ")"))
         title_styles(parent_close)
         w(rule("RegExpr", attribute=parent_attribute, context="#stay", String=r'[*/]|\{[_~=^,/*]'))
 
@@ -321,10 +353,9 @@ def inline_contexts(w):
     w(rule("RegExpr", attribute="Editorial", context="#stay", String=EDITORIAL))
     # Use the same balanced prediction in the consuming context. In
     # particular a closer in code or a link title does not open a style.
-    definitions = "(?(DEFINE)(?<skipcode>" + CODE_SKIP + ")" + BRACKET + ")"
+    reject_unpaired(w)
     for name, op, close in BRACED:
-        w(rule("RegExpr", attribute=name, context=f"Braced_{name}",
-               String="(?=" + re.escape(op) + ")(?=" + definitions + BRACED_SKIP + ")" + re.escape(op)))
+        w(rule("StringDetect", attribute=name, context=f"Braced_{name}", String=op))
     w(rule("RegExpr", context="#stay", String=DELIMITER_RUN))
     w(rule("RegExpr", attribute="Strong", context="StrongSpan", String=style_opener("*")))
     w(rule("RegExpr", attribute="Emphasis", context="EmphSpan", String=style_opener("/")))
@@ -366,6 +397,8 @@ def bare_contexts(w):
     for name, attr, mark, other, other_attr in (("StrongSpan", "Strong", "*", "/", "Emphasis"),
                                                 ("EmphSpan", "Emphasis", "/", "*", "Strong")):
         w(f'      <context name="{name}" attribute="{attr}" lineEndContext="#pop">')
+        m = re.escape(mark)
+        reject_unpaired(w, rf"(?!(?<=\S){m}(?![\p{{L}}\p{{N}}{m}]))")
         # Skip ordinary words in one step even on long lines.
         w(rule("RegExpr", attribute=attr, context="#stay", String=r"[\p{L}\p{N} ]++"))
         w(rule("RegExpr", attribute=attr, context="#stay", String=ATTR_BLOCK))

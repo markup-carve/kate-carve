@@ -7,6 +7,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-19
+
+### Added
+
+- The attribute block at the end of a fence opener is colored as an attribute,
+  after a language word, a title or a label, as Carve 0.2.3 reads it (#23).
+
+### Fixed
+
+- A backtick in a fence's info string no longer opens a fence, and a code span
+  pairs only with a closing run of the same length (#25).
+- Strong and emphasis pair as Carve pairs them: after an escaped backslash
+  pair, around code spans, links, autolinks and braced styles, never across a
+  mark inside a word or past the closer of the span around them (#27).
+- Nested strong and emphasis pair across complete links, footnotes, attribute
+  blocks, revision spans and autolinks, so a mark inside one of them no longer
+  ends the span around it (#33).
+
 ## [0.2.1] - 2026-12-12
 
 ### Added

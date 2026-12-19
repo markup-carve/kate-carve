@@ -61,16 +61,24 @@ BRACED = (
     ("Emphasis", "{/", "/}"), ("Strong", "{*", "*}"),
 )
 INFO_END = r'(?=$|[\s"\[{])'
-# The opener's attribute run (C2-B-254, `code_fence_opener` in the spec's line-shapes.json):
-# group 2 of an opener ends right before it, so the body context colors it with a
-# lookbehind on %1%2 (Kate passes captures only to the context the opener enters).
-FENCE_TITLE = r'"(?:[^"\\]|\\.)*"'
-FENCE_LABEL = r"\[[^\]]*\]"
-FENCE_ATTRS = r"(?:\{[#.a-zA-Z%][^{}]*\})+[ \t]*$"
+# The opener's attribute run (C2-B-254, `code_fence_opener` in the spec's line-shapes.json,
+# parts from attribute-block.json): group 2 of an opener ends right before it, so the body
+# context colors it with a lookbehind on %1%2 (Kate passes captures only to the context the
+# opener enters). Without a run, group 3 captures the char before the head, never a `{`, so
+# the rule, which then needs that char at a `{`, cannot match a body line. The empty group 4
+# keeps group 3 in Kate's capture list when it is unset; Kate leaves a missing `%3` as text.
+# Kate expands `%N` inside an inserted capture again, so a title or label with `%` stays Fence.
+FENCE_TITLE = r'"(?:[^"\\%]|\\[^%])*"'
+FENCE_LABEL = r"\[[^\]%]*\]"
+_ATTR_PART = (r"""(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?"""
+              r"""|[A-Za-z_][-0-9A-Za-z_]*=(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[^\t "'\\|}]+)"""
+              r"""|[A-Za-z][-0-9A-Za-z_]*)""")
+FENCE_ATTRS = rf"(?:\{{ *{_ATTR_PART}(?: +{_ATTR_PART})* *\}})+[ \t]*$"
 FENCE_PARTS = rf"(?: +{FENCE_TITLE})?(?: +{FENCE_LABEL})?"
-FENCE_HEAD = rf"(?:{FENCE_PARTS} *(?={FENCE_ATTRS})|.*$)"
-FENCE_HEAD_ANY = (rf"(?:(?!=) ?(?:(?:[-#+./\w]+{FENCE_PARTS}|{FENCE_TITLE}(?: +{FENCE_LABEL})?|{FENCE_LABEL}) *)?"
-                  rf"(?={FENCE_ATTRS})|.*$)")
+FENCE_NO_ATTRS = r"(?<=(.)).*$"
+FENCE_HEAD = rf"(?:{FENCE_PARTS} *(?={FENCE_ATTRS})|{FENCE_NO_ATTRS})()"
+FENCE_HEAD_ANY = (rf"(?:(?!=) ?(?:(?:[-#+./0-9A-Za-z_]+{FENCE_PARTS}|{FENCE_TITLE}(?: +{FENCE_LABEL})?"
+                  rf"|{FENCE_LABEL}) *)?(?={FENCE_ATTRS})|{FENCE_NO_ATTRS})()")
 
 
 def roman(letters):
@@ -237,7 +245,7 @@ def fence_openers(w, langs, anchored):
 
 
 def fence_head_attrs(w):
-    w(rule("RegExpr", attribute="Attribute", context="#stay", String=rf"(?<=%1%2){FENCE_ATTRS}", dynamic="true"))
+    w(rule("RegExpr", attribute="Attribute", context="#stay", String=rf"(?<=%1%2)(?=\{{)%3{FENCE_ATTRS}", dynamic="true"))
 
 
 def build():

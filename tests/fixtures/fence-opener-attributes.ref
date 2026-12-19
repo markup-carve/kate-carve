@@ -180,3 +180,73 @@ Normal Text
   ```
 |
 Fence
+
+|
+Normal Text
+```
+|
+Fence
+``` {.example}
+|
+Code
+```
+|
+Fence
+
+|
+Normal Text
+```js "foo%1" {title=/*}
+|
+Fence
+let z = 3
+|  |  |||
+Reserved|
+   |  |||
+   Normal Text
+      |||
+      Symbol
+       ||
+       Normal Text
+        |
+        Decimal
+```
+|
+Fence
+
+|
+Normal Text
+```py { .red }{:en}{_id=1}{title="a}b"}
+|     |
+Fence Attribute
+padded, language, key and quoted value
+|                     |  |
+Normal Text           Operator Keyword
+                         |
+                         Normal Text
+```
+|
+Fence
+
+|
+Normal Text
+```py {.}
+|
+Fence
+an invalid block: no attributes
+|
+Normal Text
+```
+|
+Fence
+
+|
+Normal Text
+```ü {.x}
+|
+Fence
+a non-ASCII word is no language word
+|
+Code
+```
+|
+Fence

@@ -1,0 +1,46 @@
+```python {.numbered}
+x = {"a": 1}
+```
+
+```js "Title" [label] {#code-1}{.small}
+let y = 2
+```
+
+``` {.plain}
+text {.kept}
+```
+
+```{.glued}
+text
+```
+
+```unknown [l] {.x}
+text
+```
+
+```php {data-x=1}
+<?php echo 1;
+```
+
+````md {.outer}
+```py {.inner}
+```
+````
+
+```py foo {.x}
+further words: no attributes
+```
+
+```py {.x} {.y}
+two runs that are not glued: no attributes
+```
+
+```=html {.x}
+<b>raw takes no attributes</b>
+```
+
+- item
+
+  ```sh {.in-item}
+  ls
+  ```

@@ -22,7 +22,10 @@
 - Comments: `%%` lines, `{% %}` spans and `%%%` blocks
 - Fenced code: the language after the opener is embedded for every entry of
   [carve-grammars' fence table](https://github.com/markup-carve/carve-grammars/tree/main/fence-languages)
-  that KSyntaxHighlighting ships; any other fence stays plain code
+  that KSyntaxHighlighting ships; any other fence stays plain code. An
+  attribute block at the end of the opener (```` ```py "Title" {.numbered} ````)
+  is colored as an attribute; one behind further words or a raw `=format` is
+  not, since Carve does not apply it
 
 Emphasis and strong pair the way Carve does, so `and/or`, `/usr/bin` and
 `2*3*4` stay text.

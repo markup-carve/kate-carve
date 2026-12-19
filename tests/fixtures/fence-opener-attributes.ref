@@ -1,0 +1,182 @@
+```python {.numbered}
+|         |
+Fence     Attribute
+x = {"a": 1}
+| || |||| ||
+Normal Text|
+  || |||| ||
+  Operator|Normal Text
+   | |||| |
+   Normal Text
+     |||| |
+     String Deliminator
+      ||| |
+      String
+       || |
+       String Deliminator
+        | |
+        Normal Text
+          |
+          Int
+```
+|
+Fence
+
+|
+Normal Text
+```js "Title" [label] {#code-1}{.small}
+|                     |
+Fence                 Attribute
+let y = 2
+|  |  |||
+Reserved|
+   |  |||
+   Normal Text
+      |||
+      Symbol
+       ||
+       Normal Text
+        |
+        Decimal
+```
+|
+Fence
+
+|
+Normal Text
+``` {.plain}
+|   |
+Fence
+    |
+    Attribute
+text {.kept}
+|
+Code
+```
+|
+Fence
+
+|
+Normal Text
+```{.glued}
+|  |
+Fence
+   |
+   Attribute
+text
+|
+Code
+```
+|
+Fence
+
+|
+Normal Text
+```unknown [l] {.x}
+|              |
+Fence          Attribute
+text
+|
+Code
+```
+|
+Fence
+
+|
+Normal Text
+```php {data-x=1}
+|      |
+Fence  Attribute
+<?php echo 1;
+|    ||   |||
+Embedded Keyword
+     ||   |||
+     PHP Text
+      |   |||
+      Keyword
+          |||
+          PHP Text
+           ||
+           Decimal
+            |
+            Other
+```
+|
+Fence
+
+|
+Normal Text
+````md {.outer}
+|      |
+Fence  Attribute
+```py {.inner}
+|
+Fenced Code
+```
+|
+Fenced Code
+````
+|
+Fence
+
+|
+Normal Text
+```py foo {.x}
+|
+Fence
+further words: no attributes
+|
+Normal Text
+```
+|
+Fence
+
+|
+Normal Text
+```py {.x} {.y}
+|
+Fence
+two runs that are not glued: no attributes
+|                 |  |
+Normal Text       Operator Keyword
+                     |
+                     Normal Text
+```
+|
+Fence
+
+|
+Normal Text
+```=html {.x}
+|
+Fence
+<b>raw takes no attributes</b>
+|
+Code
+```
+|
+Fence
+
+|
+Normal Text
+- item
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+  ```sh {.in-item}
+| |     |
+Normal Text
+  |     |
+  Fence Attribute
+  ls
+| |
+Normal Text
+  |
+  Command
+  ```
+|
+Fence

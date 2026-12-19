@@ -61,6 +61,16 @@ BRACED = (
     ("Emphasis", "{/", "/}"), ("Strong", "{*", "*}"),
 )
 INFO_END = r'(?=$|[\s"\[{])'
+# The opener's attribute run (C2-B-254, `code_fence_opener` in the spec's line-shapes.json):
+# group 2 of an opener ends right before it, so the body context colors it with a
+# lookbehind on %1%2 (Kate passes captures only to the context the opener enters).
+FENCE_TITLE = r'"(?:[^"\\]|\\.)*"'
+FENCE_LABEL = r"\[[^\]]*\]"
+FENCE_ATTRS = r"(?:\{[#.a-zA-Z%][^{}]*\})+[ \t]*$"
+FENCE_PARTS = rf"(?: +{FENCE_TITLE})?(?: +{FENCE_LABEL})?"
+FENCE_HEAD = rf"(?:{FENCE_PARTS} *(?={FENCE_ATTRS})|.*$)"
+FENCE_HEAD_ANY = (rf"(?:(?!=) ?(?:(?:[-#+./\w]+{FENCE_PARTS}|{FENCE_TITLE}(?: +{FENCE_LABEL})?|{FENCE_LABEL}) *)?"
+                  rf"(?={FENCE_ATTRS})|.*$)")
 
 
 def roman(letters):
@@ -217,12 +227,17 @@ def fence_openers(w, langs, anchored):
         words = word_alt(langs["php"]["words"])
         for n in PHP_FENCE_LENGTHS:
             w(rule("RegExpr", attribute="Fence", context=go(f"FencePhp{n}"),
-                   String=rf"`{{{n}}}(?!`)(?:{words}){INFO_END}.*$", beginRegion="fence", **where))
+                   String=rf"(`{{{n}}}(?!`))((?:{words}){INFO_END}{FENCE_HEAD})", beginRegion="fence", **where))
     for lang, spec in langs.items():
         w(rule("RegExpr", attribute="Fence", context=go(f"Fence_{lang}"),
-               String=rf"(`{{3,}})(?:{word_alt(spec['words'])}){INFO_END}.*$", beginRegion="fence", **where))
+               String=rf"(`{{3,}})((?:{word_alt(spec['words'])}){INFO_END}{FENCE_HEAD})",
+               beginRegion="fence", **where))
     w(rule("RegExpr", attribute="Fence", context=go("FenceGeneric"),
-           String=r"(`{3,}).*$", beginRegion="fence", **where))
+           String=rf"(`{{3,}})({FENCE_HEAD_ANY})", beginRegion="fence", **where))
+
+
+def fence_head_attrs(w):
+    w(rule("RegExpr", attribute="Attribute", context="#stay", String=rf"(?<=%1%2){FENCE_ATTRS}", dynamic="true"))
 
 
 def build():
@@ -327,6 +342,8 @@ def build():
                    dynamic="true", endRegion="fence"))
             for r in leave:
                 w(r)
+            if name == "FenceGeneric":
+                fence_head_attrs(w)
             w("      </context>")
         for lang, spec in langs.items():
             w(f'      <context name="{item}Fence_{lang}" attribute="Code" lineEndContext="#stay" dynamic="true">')
@@ -334,6 +351,7 @@ def build():
                    dynamic="true", endRegion="fence"))
             for r in leave:
                 w(r)
+            fence_head_attrs(w)
             for kind, attrs in FENCE_EXTRA.get(lang, []):
                 w(rule(kind, **{"context": "#stay", **attrs}))
             if spec["context"] == "self":
@@ -359,8 +377,9 @@ def build():
     if "php" in langs:
         for n in PHP_FENCE_LENGTHS:
             close = rf"^\s*`{{{n},}}\s*$"
-            w(f'      <context name="FencePhp{n}" attribute="Code" lineEndContext="#stay">')
+            w(f'      <context name="FencePhp{n}" attribute="Code" lineEndContext="#stay" dynamic="true">')
             w(rule("RegExpr", attribute="Fence", context="#pop!AfterFence", String=close, endRegion="fence"))
+            fence_head_attrs(w)
             w(rule("RegExpr", attribute="Embedded Keyword", context="#stay", String=r"<\?(?:php\b|=)?"))
             w(rule("StringDetect", attribute="Embedded Keyword", context=f"FencePhpHtml{n}", String="?>"))
             w(rule("IncludeRules", context=langs["php"]["context"], includeAttrib="true"))

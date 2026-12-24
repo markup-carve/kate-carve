@@ -67,7 +67,7 @@ jobs:
       - name: Validate the KDE schema
         run: |
           curl -fsSL -o /tmp/language.xsd \
-            https://invent.kde.org/frameworks/syntax-highlighting/-/raw/v6.8.0/data/schema/language.xsd
+            https://raw.githubusercontent.com/KDE/syntax-highlighting/v6.8.0/data/schema/language.xsd
           xmllint --noout --schema /tmp/language.xsd carve.xml
       - name: Install the released Carve CLI
         run: npm install --prefix /tmp/carve --no-audit --no-fund @markup-carve/carve@0.2.3

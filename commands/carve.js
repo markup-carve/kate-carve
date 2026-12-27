@@ -39,7 +39,7 @@ var CARVE_ROMANS = [[1000, "m"], [900, "cm"], [500, "d"], [400, "cd"], [100, "c"
 // Lines that end a paragraph without a blank line above them.
 var CARVE_INTERRUPTER = /^ *(?:`{3,}[^`]*$|:{3,}|%{3,}|\||\*{3,}[ \t]*$)/;
 // Headings, terms, captions, definitions, comments and attribute lines: no open text below them.
-var CARVE_LONE = /^ *(?:(?:={1,6}|#{1,6}|::|\^)[ \t]+\S|\[(?!\^)[^\]]+\]: |%%|---[ \t]*$|\{[^{}]*\}[ \t]*$)/;
+var CARVE_LONE = /^ *(?:(?:={1,6}|#{1,6}|::|\^)[ \t]+\S|\[(?!\^)[^\]]+\]: |%%|\{[^{}]*\}[ \t]*$)/;
 var CARVE_CONTAINER = /^(?:[-*.:]|\w{1,9}[.)])/;
 var CARVE_BLOCK = /^(?:`{3,}(?=[^`]*$)|%{3,})/;
 var CARVE_FOOTNOTE = /^\[\^(?:[^\]\\]|\\.)+\]:(?= )/;
@@ -206,7 +206,7 @@ function carveLazy(lines, line) {
     }
     // An indented line above may be the end of a block that was never closed.
     var top = line - 1;
-    while (top > 0 && carveIndentOf(lines[top]) > carveIndentOf(lines[line]) && !carveBlank(lines[top - 1])) {
+    while (top > 0 && (carveBlank(lines[top]) || carveIndentOf(lines[top]) > carveIndentOf(lines[line]))) {
         top--;
     }
     var above = lines.slice(top, line - 1).concat("").join("\n");
@@ -265,9 +265,32 @@ function carveParent(lines, line, item) {
     return null;
 }
 
+// Whether front matter ends at `line`.
+function carveFrontEnd(lines, line) {
+    if (!/^---\s*$/.test(lines[line]) || !/^---(?: ?[A-Za-z0-9]+)?[ \t]*$/.test(lines[0])) {
+        return false;
+    }
+    for (var i = 1; i < line; i++) {
+        if (/^---\s*$/.test(lines[i])) {
+            return false;
+        }
+    }
+    return line > 0;
+}
+
 // Whether the marker opens or continues a list. Below open text a list starts only
 // inside an item and at 1, `a` or `i`, so `2024. was` there is prose.
 function carveListed(lines, line, item) {
+    // Every deeper level asks for its ancestors again, so the answers stay with the lines.
+    var key = line + ":" + item.indent;
+    lines.listed = lines.listed || {};
+    if (!(key in lines.listed)) {
+        lines.listed[key] = carveOpensList(lines, line, item);
+    }
+    return lines.listed[key];
+}
+
+function carveOpensList(lines, line, item) {
     var parent = item.indent > 0 ? carveParent(lines, line, item) : null;
     while (parent && !carveListed(lines, parent.line, parent.item)) {
         parent = carveParent(lines, parent.line, parent.item);
@@ -286,7 +309,7 @@ function carveListed(lines, line, item) {
     for (var up = { line: line, item: item }; up; up = carvePreviousSibling(lines, line, item)) {
         line = up.line;
         item = up.item;
-        if (line === 0 || !carveHoldsText(lines[line - 1]) || parent && /^(?:[-*.]|[1aAiI][.)])$/.test(item.marker)) {
+        if (line === 0 || !carveHoldsText(lines[line - 1]) || carveFrontEnd(lines, line - 1) || parent && /^(?:[-*.]|[1aAiI][.)])$/.test(item.marker)) {
             return true;
         }
     }

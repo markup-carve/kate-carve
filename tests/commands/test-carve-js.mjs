@@ -236,11 +236,20 @@ test('a list may start right below front matter', () => {
 })
 
 test('a numbered line in a paragraph is no task', () => {
-  for (const text of ['Intro\n1. a\n   1. [ ] b', 'Intro\n. [ ] b']) {
+  for (const text of ['Intro\n1. a\n   1. [ ] b', 'Intro\n. [ ] b', 'Intro\n---\n1. [ ] b']) {
     assert.equal(kate(text, text.split('\n').length - 1, 0).run('carveToggleTask').text, text)
   }
 })
 
 test('no marker grows past nine characters', () => {
   assert.equal(kate('999999999. a\n           1. b', 1, 0).run('carveUnnest').text, '999999999. a\n       1. b')
+})
+
+test('a closed fence with a blank line leaves the item open', () => {
+  assert.equal(kate('- a\n- b\n  ```\n\n  ```\n  c\nlazy\n  - d', 1, 0).run('carveNest').text, '- a\n  - b\n    ```\n\n    ```\n    c\n  lazy\n    - d')
+})
+
+test('deep numbering in a paragraph is checked once per level', { timeout: 5000 }, () => {
+  const text = `Intro\n${Array.from({ length: 40 }, (_, i) => `${'   '.repeat(i)}1. [ ] b`).join('\n')}`
+  assert.equal(kate(text, 40, 0).run('carveToggleTask').text, text)
 })

@@ -1144,6 +1144,12 @@
       </context>
       <context name="ItemAfterFence" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop" fallthroughContext="#pop">
         <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
+        <RegExpr attribute="Normal Text" context="#pop!ItemAfterBlank" String="[ \t]+$" column="0"/>
+        <DetectSpaces attribute="Normal Text"/>
+        <RegExpr attribute="Caption Marker" context="#pop!Caption" String="(?&lt;=[ \t])\^(?= )" firstNonSpace="true"/>
+      </context>
+      <context name="ItemAfterGroup" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop" fallthroughContext="#pop">
+        <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
         <RegExpr attribute="Normal Text" context="#pop!AfterBlank" String="[ \t]+$" column="0"/>
         <DetectSpaces attribute="Normal Text"/>
         <RegExpr attribute="Caption Marker" context="#pop!Caption" String="(?&lt;=[ \t])\^(?= )" firstNonSpace="true"/>
@@ -1684,7 +1690,7 @@
       </context>
       <context name="ItemFigureGroup" attribute="Normal Text" lineEndContext="#stay" dynamic="true">
         <RegExpr attribute="Normal Text" context="#pop#pop" String="^[^ \t]" lookAhead="true"/>
-        <RegExpr attribute="Div" context="#pop!ItemAfterFence" String="^\s*%1:*[ \t]*$" dynamic="true"/>
+        <RegExpr attribute="Div" context="#pop!ItemAfterGroup" String="^\s*%1:*[ \t]*$" dynamic="true"/>
         <IncludeRules context="Blocks"/>
       </context>
       <context name="QuotedFigureGroup1" attribute="Normal Text" lineEndContext="#stay" dynamic="true">

@@ -392,14 +392,16 @@ def build():
     w(rule("DetectSpaces", attribute="Normal Text"))
     w(rule("RegExpr", attribute="Caption Marker", context="#pop!Caption", String=r"\^(?= )", firstNonSpace="true"))
     w("      </context>")
-    w('      <context name="ItemAfterFence" attribute="Normal Text" lineEndContext="#stay" '
-      'lineEmptyContext="#pop" fallthroughContext="#pop">')
-    w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="#pop!AfterBlank", String=r"[ \t]+$", column="0"))
-    w(rule("DetectSpaces", attribute="Normal Text"))
-    w(rule("RegExpr", attribute="Caption Marker", context="#pop!Caption", String=r"(?<=[ \t])\^(?= )",
-           firstNonSpace="true"))
-    w("      </context>")
+    # A figure group can also sit in embedded Carve, where no item is below it.
+    for name, blank in (("ItemAfterFence", "ItemAfterBlank"), ("ItemAfterGroup", "AfterBlank")):
+        w(f'      <context name="{name}" attribute="Normal Text" lineEndContext="#stay" '
+          'lineEmptyContext="#pop" fallthroughContext="#pop">')
+        w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
+        w(rule("RegExpr", attribute="Normal Text", context=f"#pop!{blank}", String=r"[ \t]+$", column="0"))
+        w(rule("DetectSpaces", attribute="Normal Text"))
+        w(rule("RegExpr", attribute="Caption Marker", context="#pop!Caption", String=r"(?<=[ \t])\^(?= )",
+               firstNonSpace="true"))
+        w("      </context>")
 
     for item in ("", "Item") if "php" in langs else ():
         leave = [rule("RegExpr", attribute="Normal Text", context="#pop", String=r"^[^ \t]", lookAhead="true")] if item else []
@@ -438,7 +440,7 @@ def build():
     w("      </context>")
     w('      <context name="ItemFigureGroup" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')
     w(rule("RegExpr", attribute="Normal Text", context="#pop#pop", String=r"^[^ \t]", lookAhead="true"))
-    w(rule("RegExpr", attribute="Div", context="#pop!ItemAfterFence",
+    w(rule("RegExpr", attribute="Div", context="#pop!ItemAfterGroup",
            String=r"^\s*%1:*[ \t]*$", dynamic="true"))
     w(rule("IncludeRules", context="Blocks"))
     w("      </context>")

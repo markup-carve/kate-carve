@@ -46,8 +46,9 @@ function kate(text, line, column, mode = 'Carve') {
       selection: () => null,
     },
   }
-  vm.runInNewContext(source, context)
-  return { run: (fn) => { context[fn](); return { text: lines.join('\n'), cursor } } }
+  vm.createContext(context)
+  vm.runInContext(source, context)
+  return { run: (fn) => { vm.runInContext(`${fn}()`, context, { timeout: 5000 }); return { text: lines.join('\n'), cursor } } }
 }
 
 test('nests a bullet under the item above, at its content column', () => {
@@ -249,7 +250,14 @@ test('a closed fence with a blank line leaves the item open', () => {
   assert.equal(kate('- a\n- b\n  ```\n\n  ```\n  c\nlazy\n  - d', 1, 0).run('carveNest').text, '- a\n  - b\n    ```\n\n    ```\n    c\n  lazy\n    - d')
 })
 
-test('deep numbering in a paragraph is checked once per level', { timeout: 5000 }, () => {
+test('deep numbering in a paragraph is checked once per level', () => {
   const text = `Intro\n${Array.from({ length: 40 }, (_, i) => `${'   '.repeat(i)}1. [ ] b`).join('\n')}`
   assert.equal(kate(text, 40, 0).run('carveToggleTask').text, text)
+})
+
+test('a metadata block above a list is no open text', () => {
+  assert.equal(kate('Intro\n\n---yaml\nt: X\n---\n1. a\n2. b', 6, 0).run('carveNest').text, 'Intro\n\n---yaml\nt: X\n---\n1. a\n   1. b')
+  const text = '---\ntags:\n\n  - a\n---\nIntro\n    1. [ ] b'
+  assert.equal(kate(text, 6, 0).run('carveToggleTask').text, text)
+  assert.equal(kate('- a\n- b\n---\n  %%%\n  %%%\n\n  c\nlazy\n  - d', 1, 0).run('carveNest').text, '- a\n  - b\n  ---\n    %%%\n    %%%\n\n    c\n  lazy\n    - d')
 })

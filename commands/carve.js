@@ -201,7 +201,8 @@ function carveHoldsText(text) {
 
 // A line that continues the paragraph above it, whatever its indent.
 function carveLazy(lines, line) {
-    if (line === 0 || carveParseItem(lines[line]) || CARVE_INTERRUPTER.test(lines[line]) || !carveHoldsText(lines[line - 1])) {
+    if (line === 0 || carveParseItem(lines[line]) || CARVE_INTERRUPTER.test(lines[line]) || !carveHoldsText(lines[line - 1]) ||
+            carveMetadataEnd(lines, line - 1)) {
         return false;
     }
     // An indented line above may be the end of a block that was never closed.
@@ -209,7 +210,8 @@ function carveLazy(lines, line) {
     while (top > 0 && (carveBlank(lines[top]) || carveIndentOf(lines[top]) > carveIndentOf(lines[line]))) {
         top--;
     }
-    var above = lines.slice(top, line - 1).concat("").join("\n");
+    // The leading break keeps a `---` at the start from being read as front matter.
+    var above = "\n" + lines.slice(top, line - 1).concat("").join("\n");
     return !/`{3}|%{3}/.test(above) || !carveOpaque(above, lines[line - 1]);
 }
 
@@ -265,17 +267,17 @@ function carveParent(lines, line, item) {
     return null;
 }
 
-// Whether front matter ends at `line`.
-function carveFrontEnd(lines, line) {
-    if (!/^---\s*$/.test(lines[line]) || !/^---(?: ?[A-Za-z0-9]+)?[ \t]*$/.test(lines[0])) {
+// Whether front matter or another metadata block ends at `line`.
+function carveMetadataEnd(lines, line) {
+    if (!/^---\s*$/.test(lines[line])) {
         return false;
     }
-    for (var i = 1; i < line; i++) {
-        if (/^---\s*$/.test(lines[i])) {
-            return false;
+    for (var i = line - 1; i >= 0; i--) {
+        if (/^---(?: ?[A-Za-z0-9]+)?[ \t]*$/.test(lines[i])) {
+            return i === 0 || /\w/.test(lines[i]);
         }
     }
-    return line > 0;
+    return false;
 }
 
 // Whether the marker opens or continues a list. Below open text a list starts only
@@ -309,7 +311,7 @@ function carveOpensList(lines, line, item) {
     for (var up = { line: line, item: item }; up; up = carvePreviousSibling(lines, line, item)) {
         line = up.line;
         item = up.item;
-        if (line === 0 || !carveHoldsText(lines[line - 1]) || carveFrontEnd(lines, line - 1) || parent && /^(?:[-*.]|[1aAiI][.)])$/.test(item.marker)) {
+        if (line === 0 || !carveHoldsText(lines[line - 1]) || carveMetadataEnd(lines, line - 1) || parent && /^(?:[-*.]|[1aAiI][.)])$/.test(item.marker)) {
             return true;
         }
     }

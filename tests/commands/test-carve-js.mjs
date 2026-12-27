@@ -169,6 +169,9 @@ test('items after a block are items again', () => {
     'a ```b` c',
     '[^n]: ```\n  code\n  ```',
     'text\n[^n]: ```',
+    '- [^n]: ```',
+    '- item\n[^a]\n  %%%',
+    '[^a]: ```\n  ```\n[^b]: ```\n  ```',
     '::: note\n\n---yaml',
   ]
   for (const text of before) {

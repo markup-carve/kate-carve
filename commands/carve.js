@@ -34,7 +34,7 @@ var CARVE_ROMAN = "(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,
 var CARVE_ITEM = new RegExp("^( *)([-*]|\\.(?!" + CARVE_ATTRS + " +\\. )|(?:\\d{1,9}|" + CARVE_ROMAN + "|[a-z])[.)]|(?:" +
     CARVE_ROMAN.toUpperCase() + "|[A-Z])(?:\\)|\\.(?=" + CARVE_ATTRS + "(?:  | *$))))(" + CARVE_ATTRS + ")( +|$)");
 var CARVE_ORDINAL = /^(\d+)([.)])/;
-var CARVE_CONTAINER = /^(?:[-*.:]|\[\^|\w{1,9}[.)])/;
+var CARVE_CONTAINER = /^(?:[-*.:]|\w{1,9}[.)])/;
 var CARVE_BLOCK = /^(?:`{3,}(?=[^`]*$)|%{3,})/;
 var CARVE_FOOTNOTE = /^\[\^(?:[^\]\\]|\\.)+\]:(?= )/;
 var CARVE_TASK = /^( {1,2}\[)([ xX_\/!\->?])\](?=[ ][ \t]*\S)/;
@@ -86,7 +86,8 @@ function carveTrack(state, text) {
     text = carveExpand(text);
     var column = carveIndentOf(text);
     var rest = text.slice(column);
-    var container = CARVE_CONTAINER.test(rest);
+    var note = column === 0 && state.afterBlank && CARVE_FOOTNOTE.exec(rest);
+    var container = note || CARVE_CONTAINER.test(rest);
     if (state.afterBlank || container || CARVE_BLOCK.test(rest)) {
         while (state.open.length && state.open[state.open.length - 1] >= column) {
             state.open.pop();
@@ -96,12 +97,12 @@ function carveTrack(state, text) {
     state.described = /^:: /.test(rest) || state.described && !(state.afterBlank && column === 0 && !/^: /.test(rest));
     while (container) {
         var item = carveParseItem(rest);
-        var note = state.afterBlank && CARVE_FOOTNOTE.exec(rest);
         var head = item ? item.marker + item.attrs : note ? note[0] : state.described && /^: /.test(rest) ? ":" : "";
         if (!head) {
             break;
         }
         state.open.push(column);
+        note = null;
         rest = rest.slice(head.length);
         var box = item && carveTaskBox(item, rest);
         rest = box ? rest.slice(box[0].length) : rest;
@@ -133,10 +134,12 @@ function carveOpaque(text, current) {
                 block = null;
                 break;
             }
+            // Neither a blank line nor a closed block leaves open text.
+            state.afterBlank = carveBlank(line);
             if (block.close.test(line)) {
                 block = null;
+                state.afterBlank = true;
             }
-            state.afterBlank = carveBlank(line);
             read += line.length + 1;
         }
         var hit = text.length;

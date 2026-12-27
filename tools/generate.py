@@ -6,7 +6,7 @@ Usage: tools/generate.py [--check]
 import json
 import sys
 from pathlib import Path
-from inline_rules import ATTR_BLOCK, ATTR_PART, inline_contexts, rule, title_contexts
+from inline_rules import ATTR_BLOCK, ATTR_PART, cell_contexts, inline_contexts, rule, title_contexts
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "carve.xml"
@@ -82,6 +82,10 @@ FENCE_CLOSE = r"^\s*%1`*\s*$"
 PHP_FENCE_LENGTHS = range(3, 10)
 # Quote depth is counted up to this; a continuation row must match its row's depth.
 MAX_QUOTE_DEPTH = 6
+# A snippet takes classes, keys and flags, but no id.
+SNIPPET_PART = r"(?!(?i:id)[= }])(?:" + ATTR_PART.replace("[.#]", r"\.") + ")"
+SNIPPET = (rf"\{{\$[A-Za-z0-9_][A-Za-z0-9_-]*(?:(?: +{SNIPPET_PART})+ *)?\}}"
+           rf"(?:\{{ *{SNIPPET_PART}(?: +{SNIPPET_PART})* *\}})*")
 # C2-B-014, -019, -200: the lines that end a paragraph without a blank line.
 # A sigil (`|`, `>`, `{`, `"`) needs a space before it to open a div.
 DIV_OPEN = r":{3,}(?=[ A-Za-z0-9_-]|[ \t]*$)"
@@ -185,10 +189,10 @@ def block_rules(w, depth, chain=False):
     add("Div", "DivLine", DIV_OPEN)
     add("Attribute", "AfterBlank" if anchored else "#stay", r"(?:\{[#.a-zA-Z%][^{}]*\})+[ \t]*$")
     if anchored:
-        add("Footnote", "InlineLine", r"\[\^[^\]\s]+\]:")
-        add("Abbreviation", "PlainLine", r"\*\[[A-Za-z0-9]+\]:(?= \S)")
-        add("Snippet", "InlineLine", r"\{\$[A-Za-z0-9_-]+\}:(?= )")
-        add("Reference", "RefDefTail", r"\[[^\]]+\]:(?=\s)")
+        add("Footnote", "InlineLine", r"\[\^(?! *\])(?:\\.|[^\[\]\\])+\]:(?= .*\S)")
+        add("Abbreviation", "PlainLine", r"\*\[[A-Za-z0-9]+\]:(?= [ \t]*\S)")
+        add("Snippet", "InlineLine", SNIPPET + r":(?= [ \t]*[^ \t])")
+        add("Reference", "RefDefTail", r"\[(?!\^| *\])(?:\\.|[^\[\]\\])+\]:(?=\s)")
     if not in_quote:
         add("Quote Marker", "QuoteMarks1", r">(?= |$)")
     if anchored:
@@ -596,9 +600,10 @@ def build():
             w(rule("RegExpr", attribute="Caption Marker", context="#pop#pop!Caption",
                    String=r"\^(?= )", firstNonSpace="true"))
         w("      </context>")
-        w(f'      <context name="{q}TableContinuation" attribute="Normal Text" lineEndContext="#pop">')
-        w(rule("DetectChar", attribute="Table Pipe", context=f"#pop!{q}TableRow", char="|", lookAhead="true"))
-        w(rule("IncludeRules", context="Inline"))
+        # A continuation adds plain content to the cells above: no header, span or attribute.
+        w(f'      <context name="{q}TableContinuation" attribute="Normal Text" lineEndContext="{q}AfterTableRow">')
+        w(rule("DetectChar", attribute="Table Pipe", context="#stay", char="|"))
+        w(rule("IncludeRules", context="CellInline"))
         w("      </context>")
         if d:
             w(f'      <context name="{q}Continuation" attribute="Normal Text" lineEndContext="#pop">')
@@ -609,15 +614,11 @@ def build():
     for name, attr in (("TableHeaderCell", "Table Header"), ("TableCell", "Normal Text")):
         w(f'      <context name="{name}" attribute="{attr}" lineEndContext="#pop">')
         w(rule("DetectChar", attribute="Table Pipe", context="#pop", char="|", lookAhead="true"))
-        w(rule("RegExpr", attribute="Attribute", context="CellAfterPrefix", String=r"(?<=\||\|=)(?:\{[^{}]*\})+"))
+        w(rule("RegExpr", attribute="Attribute", context="CellAfterPrefix", String=r"(?<=\||\|=)(?:\{[^{}|]*\})+"))
         w(rule("RegExpr", attribute="Span Mark", context="#stay", String=r"(?<=\||\|=)[ \t]*[<^][ \t]*(?=\|)"))
-        w(rule("IncludeRules", context="Inline"))
+        w(rule("IncludeRules", context="CellInline"))
         w("      </context>")
 
-    w('      <context name="AfterSpan" attribute="Normal Text" lineEndContext="#pop" '
-      'fallthroughContext="#pop">')
-    w(rule("RegExpr", attribute="Attribute", context="#pop", String=rf"(?:{ATTR_BLOCK}|\{{=[A-Za-z0-9_-]+\}})+"))
-    w("      </context>")
     w('      <context name="CellAfterPrefix" attribute="Normal Text" lineEndContext="#pop" '
       'fallthroughContext="#pop">')
     w(rule("RegExpr", attribute="Span Mark", context="#pop", String=r"[ \t]*[<^][ \t]*(?=\|)"))
@@ -628,6 +629,7 @@ def build():
     w("      </context>")
 
     inline_contexts(w)
+    cell_contexts(w)
 
     w("    </contexts>")
     w("    <itemDatas>")

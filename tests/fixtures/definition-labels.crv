@@ -1,0 +1,26 @@
+A note[^my note], *one [^b* c] d* and [x][a\]b].
+
+::: note "See[^my note] there"
+:::
+
+| note[^my note] | b |
+
+[^my note]: Text with *strong*
+
+[^a\] b]: Text
+
+[^ ]: no definition
+
+[^x]:no definition
+
+*[HTML]:  Hyper Text
+
+[a\]b]: /u
+
+[a[b]: /u
+
+{$v .c}: One
+
+{$v .c k="a b"}{.d}: Two
+
+{$v .c #i}: no definition

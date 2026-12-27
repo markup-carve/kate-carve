@@ -1,0 +1,110 @@
+A note[^my note], *one [^b* c] d* and [x][a\]b].
+|     |         | |    |      |  |    |  |   |
+Normal Text     Normal Text   Strong  Link   Normal Text
+      |           |    |         |       |
+      Footnote    Strong         Normal Text
+                       |                 |
+                       Footnote          Reference
+
+|
+Normal Text
+::: note "See[^my note] there"
+|  |    |    |         |
+Div|    Div Title      Div Title
+   |         |
+   Div Name  Footnote
+:::
+|
+Div
+
+|
+Normal Text
+| note[^my note] | b |
+||    |         |||  |
+Table Pipe      Normal Text
+ |    |          ||  |
+ Normal Text     Table Pipe
+      |           |  |
+      Footnote    Normal Text
+                     |
+                     Table Pipe
+
+|
+Normal Text
+[^my note]: Text with *strong*
+|          |          |
+Footnote   Normal Text|
+                      |
+                      Strong
+
+|
+Normal Text
+[^a\] b]: Text
+|        |
+Footnote Normal Text
+
+|
+Normal Text
+[^ ]: no definition
+|   |
+Link|
+    |
+    Normal Text
+
+|
+Normal Text
+[^x]:no definition
+|   |
+Footnote
+    |
+    Normal Text
+
+|
+Normal Text
+*[HTML]:  Hyper Text
+|       |
+Abbreviation
+        |
+        Normal Text
+
+|
+Normal Text
+[a\]b]: /u
+|      ||
+Reference
+       ||
+       Normal Text
+        |
+        URL
+
+|
+Normal Text
+[a[b]: /u
+| |  |
+Normal Text
+  |  |
+  Link
+     |
+     Normal Text
+
+|
+Normal Text
+{$v .c}: One
+|       |
+Snippet Normal Text
+
+|
+Normal Text
+{$v .c k="a b"}{.d}: Two
+|                   |
+Snippet             Normal Text
+
+|
+Normal Text
+{$v .c #i}: no definition
+|      | |
+Normal Text
+       | |
+       Tag
+         |
+         Normal Text

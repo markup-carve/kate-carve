@@ -1,0 +1,103 @@
+| *a | < | b* |
+||   ||  ||   |
+Table Pipe|   Table Pipe
+ |   ||  ||
+ Normal Text
+     ||  ||
+     Table Pipe
+      |  ||
+      Span Mark
+         ||
+         Table Pipe
+          |
+          Normal Text
+| /a | b/ | {=c | d=} | [e | f](u) |
+||   ||   ||    ||    ||   ||      |
+Table Pipe|Normal Text|Normal Text Table Pipe
+ |   ||   |     ||    |    ||
+ Normal Text    Table Pipe Table Pipe
+     ||   |      |    |     |
+     Table Pipe  Normal Text|
+      |   |           |     |
+      Normal Text     Table Pipe
+          |                 |
+          Table Pipe        Normal Text
+| ^[a | b] | {% a | b %} | {# c | d #} |
+||    ||   ||     ||     ||     ||     |
+Table Pipe Table Pipe    Table Pipe    Table Pipe
+ |    ||    |     ||      |     ||
+ Normal Text|     Table Pipe    Table Pipe
+      ||    |      |      |      |
+      Table Pipe   Normal Text   Normal Text
+       |    |             |
+       Normal Text        Normal Text
+            |
+            Normal Text
+| `a | b` | *c `|` d* | [e `|` f](u) |
+|||      ||||  |  |  ||||  |  |  |  ||
+Table Pipe|Normal Text|Normal Text  Normal Text
+ ||      || |  |  |  || |  |  |  |   |
+ Normal Text|  Code  Normal Text URL Table Pipe
+  |      || |     |   | |  |  |
+  Code   Normal Text  Table Pipe
+          | |     |     |  |  |
+          Table Pipe    Link  Link
+            |     |        |
+            Strong|        Code
+                  |
+                  Strong
+| a \| *b \| c* | {% d \| e %} |
+||  | ||  | |  ||||           ||
+Table Pipe| Strong|           Normal Text
+ |  | ||  |    ||||            |
+ Normal Text   Normal Text     Table Pipe
+    | ||  |     |||
+    Escape|     Table Pipe
+      ||  |      ||
+      Normal Text|Comment
+       |  |      |
+       Strong    Normal Text
+          |
+          Escape
+| a %% b | *c* |
+||  |    |||  ||
+Table Pipe|Strong
+ |  |    ||   ||
+ Normal Text  Normal Text
+    |    ||    |
+    Comment    Table Pipe
+         ||
+         Table Pipe
+          |
+          Normal Text
+|= *a | b* |= c |
+| |   ||   | |  |
+Table Pipe Table Pipe
+  |   ||     |  |
+  Table Header  Table Pipe
+      ||     |
+      Table Pipe
+       |     |
+       Normal Text
+             |
+             Table Header
+
+|
+Normal Text
+> | *a | < | b* |
+||||   ||  ||   |
+Quote Marker|   Table Pipe
+ |||   ||  ||
+ Normal Text|
+  ||   ||  ||
+  Table Pipe|
+   |   ||  ||
+   Normal Text
+       ||  ||
+       Table Pipe
+        |  ||
+        Span Mark
+           ||
+           Table Pipe
+            |
+            Normal Text

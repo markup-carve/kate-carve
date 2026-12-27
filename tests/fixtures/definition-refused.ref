@@ -1,0 +1,111 @@
+{$v id=x}: hello
+|
+Normal Text
+- a
+|
+Normal Text
+
+|
+Normal Text
+{$v .c}{ID}: hello
+|
+Normal Text
+
+|
+Normal Text
+{$-v .foo}: hello
+|
+Normal Text
+
+|
+Normal Text
+{$n .note}: 
+|
+Normal Text
+- list
+|
+Normal Text
+
+|
+Normal Text
+[^a %% b]: *hello*
+|         ||
+Footnote  Normal Text
+           |
+           Strong
+
+|
+Normal Text
+[^a\] [b]: text
+|        |
+Footnote Normal Text
+
+|
+Normal Text
+See [x][a\] %% b] *rest*
+|   |  |   ||
+Normal Text|Comment
+    |  |   |
+    Link   Normal Text
+       |
+       Reference
+
+|
+Normal Text
+See [x][a\] b] *rest*
+|   |  |   |   |
+Normal Text|   Strong
+    |  |   |
+    Link   Normal Text
+       |
+       Reference
+
+|
+Normal Text
+::: |
+|  |
+Div|
+   |
+   Div Name
+See [x][a %% b] *rest*
+|   |  |       ||
+Normal Text    Normal Text
+    |  |        |
+    Link        Strong
+       |
+       Reference
+:::
+|
+Div
+
+|
+Normal Text
+{$n}:  
+|    |
+Snippet
+     |
+     Normal Text
+- list
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+[^n]:  
+|   |
+Footnote
+    |
+    Normal Text
+- list
+|
+Normal Text
+
+|
+Normal Text
+[^a %% b]:  *hello*
+|         | |
+Footnote  Normal Text
+            |
+            Strong

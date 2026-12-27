@@ -272,20 +272,34 @@ function carveMetadataEnd(lines, line) {
     if (!/^---\s*$/.test(lines[line])) {
         return false;
     }
-    var plain = true;
-    var tagged = false;
-    for (var i = line - 1; i > 0; i--) {
-        if (/^---\s*$/.test(lines[i])) {
-            return tagged;
+    // Read from the top once: what looks like an opener may be text of a fence, a div or a block.
+    if (!lines.metadataEnds) {
+        lines.metadataEnds = {};
+        var close = null;
+        var metadata = false;
+        var divs = 0;
+        for (var i = 0; i < lines.length; i++) {
+            var text = lines[i];
+            if (close) {
+                if (close.test(text)) {
+                    close = null;
+                    lines.metadataEnds[i] = metadata;
+                }
+                continue;
+            }
+            var fence = /^\s*(`{3,}|%{3,})/.exec(text);
+            var start = i === 0 || carveBlank(lines[i - 1]);
+            metadata = !divs && start && (i === 0 ? /^---(?: ?[A-Za-z0-9]+)?[ \t]*$/ : /^--- ?[A-Za-z0-9]+[ \t]*$/).test(text);
+            if (metadata) {
+                close = /^---\s*$/;
+            } else if (fence) {
+                close = new RegExp("^\\s*" + fence[1] + fence[1].charAt(0) + "*\\s*$");
+            } else if (/^:{3,}/.test(text)) {
+                divs += divs && /^:+\s*$/.test(text) ? -1 : 1;
+            }
         }
-        // The nearest opener counts, unless a fence or div line shows that it may sit in another block.
-        if (plain && /^---/.test(lines[i])) {
-            tagged = /^--- ?[A-Za-z0-9]+[ \t]*$/.test(lines[i]) && carveBlank(lines[i - 1]);
-            plain = false;
-        }
-        plain = plain && !/^\s*(?:`{3}|%{3}|:{3})/.test(lines[i]);
     }
-    return tagged || /^---(?: ?[A-Za-z0-9]+)?[ \t]*$/.test(lines[0]);
+    return lines.metadataEnds[line] === true;
 }
 
 // Whether the marker opens or continues a list. Below open text a list starts only

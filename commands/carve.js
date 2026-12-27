@@ -272,23 +272,20 @@ function carveMetadataEnd(lines, line) {
     if (!/^---\s*$/.test(lines[line])) {
         return false;
     }
-    var fenced = false;
-    for (var i = line - 1; i >= 0; i--) {
-        if (/^---(?: ?[A-Za-z0-9]+)?[ \t]*$/.test(lines[i])) {
-            if (i === 0) {
-                return true;
-            }
-            if (!/\w/.test(lines[i])) {
-                return false;
-            }
-            if (carveBlank(lines[i - 1])) {
-                // With a fence in between, the opener may be part of an example.
-                return !fenced;
-            }
+    var plain = true;
+    var tagged = false;
+    for (var i = line - 1; i > 0; i--) {
+        if (/^---\s*$/.test(lines[i])) {
+            return tagged;
         }
-        fenced = fenced || /^\s*(?:`{3}|%{3})/.test(lines[i]);
+        // The nearest opener counts, unless a fence or div line shows that it may sit in another block.
+        if (plain && /^---/.test(lines[i])) {
+            tagged = /^--- ?[A-Za-z0-9]+[ \t]*$/.test(lines[i]) && carveBlank(lines[i - 1]);
+            plain = false;
+        }
+        plain = plain && !/^\s*(?:`{3}|%{3}|:{3})/.test(lines[i]);
     }
-    return false;
+    return tagged || /^---(?: ?[A-Za-z0-9]+)?[ \t]*$/.test(lines[0]);
 }
 
 // Whether the marker opens or continues a list. Below open text a list starts only

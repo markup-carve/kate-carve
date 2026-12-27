@@ -214,3 +214,7 @@ test('siblings below an un-nested item become a list of their own', () => {
   assert.equal(kate('1. a\n   1. b\nlazy\n   2. c\n      body\n\n   3. d\n2. e', 1, 4).run('carveUnnest').text, '1. a\n2. b\nlazy\n   1. c\n      body\n\n   2. d\n2. e')
   assert.equal(kate('1. a\n   - b\n     - c\n   - d', 1, 4).run('carveUnnest').text, '1. a\n- b\n  - c\n  - d')
 })
+
+test('siblings that join a list in another style continue that style', () => {
+  assert.equal(kate('a. x\n   1. y\n      a. z\n   2. b\n   3. c', 1, 0).run('carveUnnest').text, 'a. x\nb. y\n   a. z\n   b. b\n   c. c')
+})

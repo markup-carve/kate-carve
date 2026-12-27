@@ -412,7 +412,13 @@ function carveAdopt(lines, line, moved, column) {
         }
         if (last === moved.lines.length) {
             style = CARVE_ORDINAL.test(item.marker) ? carveStyle(lines, i, item) : "";
-            marker = carveMarkerAt(lines.slice(0, line).concat(moved.lines), next, target, item.marker, style, line);
+            var above = lines.slice(0, line).concat(moved.lines);
+            marker = carveMarkerAt(above, next, target, item.marker, style, line);
+            if (style) {
+                // A list already there may count in letters where the adopted one had numbers.
+                above.push(" ".repeat(target) + marker + "  x");
+                style = carveStyle(above, next, carveParseItem(above[next]));
+            }
         } else {
             marker = style && carveSameDelimiter(marker, item.marker) ? carveNext(marker, style) : null;
         }

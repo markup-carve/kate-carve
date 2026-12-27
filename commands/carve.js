@@ -27,8 +27,16 @@ require("range.js");
 // so a fixed indent width breaks ordered lists. Quotes and tab indentation are
 // left to carve-lsp's parser-checked Nest/Un-nest code actions.
 
-var CARVE_ITEM = /^( *)((?:[-*+.]|\(?(?:\d+|[a-zA-Z]|[ivxlcdmIVXLCDM]+)[.)])(?: +|$))/;
-var CARVE_ORDINAL = /^(\(?)(\d+)([.)])/;
+var CARVE_ATTRS = "(?:\\{ *PART(?: +PART)* *\\})*".replace(/PART/g,
+    "(?:[.#][-\\w]+|:[-\\w]*|[A-Za-z_][-\\w]*(?:=(?:\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'|[^\\t \"'\\\\|}]+))?)");
+var CARVE_ROMAN = "(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})";
+// Marker, glued attributes and separator. An uppercase letter or numeral with a dot needs two spaces.
+var CARVE_ITEM = new RegExp("^( *)([-*]|\\.(?! \\. )|(?:\\d{1,9}|" + CARVE_ROMAN + "|[a-z])[.)]|(?:" +
+    CARVE_ROMAN.toUpperCase() + "|[A-Z])(?:\\)|\\.(?=" + CARVE_ATTRS + "(?:  | *$))))(" + CARVE_ATTRS + ")( +|$)");
+var CARVE_ORDINAL = /^(\d+)([.)])/;
+var CARVE_CONTAINER = /^(?:[-*.:]|\w{1,9}[.)])/;
+var CARVE_BLOCK = /^(?:`{3,}(?=[^`]*$)|%{3,})/;
+var CARVE_TASK = /^( \[)([ xX_\/!\->?])\](?=[ ][ \t]*\S)/;
 
 function carveParseItem(text) {
     if (/^[ ]*([-*_])(?:[ \t]*\1){2,}[ \t]*$/.test(text)) {
@@ -38,12 +46,112 @@ function carveParseItem(text) {
     if (!m) {
         return null;
     }
-    var marker = m[2].replace(/ +$/, "");
-    var width = m[2].length;
-    if (width === marker.length) {
-        width += 1;
+    // Attributes belong to the marker but do not widen the content column.
+    return { indent: m[1].length, marker: m[2], attrs: m[3], content: m[1].length + m[2].length + (m[4].length || 1) };
+}
+
+// Whether the line `text` still belongs to `block`: a line left of its owner ends it.
+function carveInBlock(block, text) {
+    var column = carveIndentOf(text);
+    return carveBlank(text) || column > block.owner || text.charAt(column) === "%" && block.close.test(text);
+}
+
+// Follows the open containers over one line; returns the code, comment or metadata block it opens.
+function carveTrack(state, text) {
+    if (carveBlank(text)) {
+        state.afterBlank = true;
+        return null;
     }
-    return { indent: m[1].length, marker: marker, content: m[1].length + width };
+    var column = carveIndentOf(text);
+    var rest = text.slice(column);
+    var container = CARVE_CONTAINER.test(rest);
+    if (state.afterBlank || container || CARVE_BLOCK.test(rest)) {
+        while (state.open.length && state.open[state.open.length - 1] >= column) {
+            state.open.pop();
+        }
+    }
+    // A `:` line opens a description only below a term.
+    state.described = /^:: /.test(rest) || state.described && !(state.afterBlank && column === 0 && !/^: /.test(rest));
+    while (container) {
+        var item = carveParseItem(rest);
+        var head = item ? item.marker + item.attrs : state.described && /^: /.test(rest) ? ":" : "";
+        if (!head) {
+            break;
+        }
+        state.open.push(column);
+        rest = rest.slice(head.length).replace(CARVE_TASK, "");
+        column = text.length - rest.length + carveIndentOf(rest);
+        rest = rest.replace(/^ +/, "");
+    }
+    var block = null;
+    var mark = CARVE_BLOCK.exec(rest);
+    if (mark) {
+        var owner = state.open.length ? state.open[state.open.length - 1] : -1;
+        block = { close: new RegExp("^\\s*" + mark[0] + mark[0].charAt(0) + "*\\s*$"), owner: owner };
+    } else if (state.afterBlank && /^--- ?[A-Za-z0-9]+[ \t]*$/.test(text)) {
+        block = { close: /^---\s*$/, owner: -1 };
+    }
+    // Metadata may also follow an attribute line that starts a block.
+    state.afterBlank = state.afterBlank && /^ *\{[^{}]*\}[ \t]*$/.test(text);
+    return block;
+}
+
+// Whether `current`, the line below `text`, is inside a code, comment or metadata block,
+// where nothing is a list item. Jumps between possible openers to stay fast in long files.
+function carveOpaque(text, current) {
+    var state = { open: [], described: false, afterBlank: true };
+    var front = /^---(?: ?[A-Za-z0-9]+)?[ \t]*\n/.exec(text);
+    var block = front ? { close: /^---\s*$/, owner: -1 } : null;
+    var read = front ? front[0].length : 0;
+    var marks = ["```", "%%%", "\n---"];
+    var hits = [-2, -2, -2];
+    for (;;) {
+        while (block) {
+            if (read >= text.length) {
+                return carveInBlock(block, current);
+            }
+            var line = text.slice(read, text.indexOf("\n", read));
+            if (!carveInBlock(block, line)) {
+                block = null;
+                break;
+            }
+            if (block.close.test(line)) {
+                block = null;
+            }
+            state.afterBlank = carveBlank(line);
+            read += line.length + 1;
+        }
+        var hit = text.length;
+        for (var i = 0; i < marks.length; i++) {
+            var from = marks[i].charAt(0) === "\n" ? read - 1 : read;
+            if (hits[i] < from) {
+                hits[i] = text.indexOf(marks[i], from);
+                if (hits[i] < 0) {
+                    hits[i] = text.length;
+                }
+            }
+            hit = Math.min(hit, hits[i]);
+        }
+        if (hit >= text.length) {
+            return false;
+        }
+        var next = text.indexOf("\n", hit + 1) + 1;
+        // Back to the last line that no container can hold.
+        var at = text.lastIndexOf("\n", next - 2) + 1;
+        while (at > read && !(text.charAt(at - 2) === "\n" && /[^ \t\n]/.test(text.charAt(at)) &&
+                !CARVE_CONTAINER.test(text.substr(at, 11)))) {
+            at = at < 2 ? 0 : text.lastIndexOf("\n", at - 2) + 1;
+        }
+        if (at > read) {
+            state = { open: [], described: false, afterBlank: true };
+        }
+        while (at < next) {
+            var end = text.indexOf("\n", at);
+            block = carveTrack(state, text.slice(at, end));
+            at = end + 1;
+        }
+        read = next;
+    }
 }
 
 function carveIndentOf(text) {
@@ -120,12 +228,12 @@ function carveOrdinalAt(lines, line, column, marker, stop) {
         }
         var other = carveParseItem(lines[i]);
         var ord = other && CARVE_ORDINAL.exec(other.marker);
-        if (ord && ord[1] === own[1] && ord[3] === own[3]) {
-            return own[1] + (parseInt(ord[2], 10) + 1) + own[3];
+        if (ord && ord[2] === own[2]) {
+            return (parseInt(ord[1], 10) + 1) + own[2];
         }
         break;
     }
-    return own[1] + "1" + own[3];
+    return "1" + own[2];
 }
 
 // The new text of lines first..last after moving the item at `line`, or null
@@ -157,8 +265,8 @@ function carveShift(lines, line, direction) {
         marker = item.marker;
         var own = CARVE_ORDINAL.exec(item.marker);
         var up = CARVE_ORDINAL.exec(parent.item.marker);
-        if (own && up && own[1] === up[1] && own[3] === up[3]) {
-            marker = own[1] + (parseInt(up[2], 10) + 1) + own[3];
+        if (own && up && own[2] === up[2]) {
+            marker = (parseInt(up[1], 10) + 1) + own[2];
         }
     }
     var delta = target - item.indent;
@@ -180,22 +288,15 @@ function carveShift(lines, line, direction) {
     return { first: line, last: end, lines: out, column: marker.length - item.marker.length + delta };
 }
 
-// Only bullets carry a task box; after an ordered marker `[x]` is text. Any
-// state other than open (`[x]`, `[-]`, `[>]`, ...) toggles back to open.
+// Any state other than open (`[x]`, `[-]`, `[>]`, ...) toggles back to open.
 function carveToggled(text) {
-    var m = /^( *[-*+] +\[)([^\]])\]/.exec(text);
+    var item = carveParseItem(text);
+    var head = item ? item.indent + item.marker.length + item.attrs.length : 0;
+    var m = item && CARVE_TASK.exec(text.slice(head));
     if (!m) {
         return null;
     }
-    return m[1] + (m[2] === " " ? "x" : " ") + "]" + text.slice(m[0].length);
-}
-
-function carveDocumentLines() {
-    var lines = [];
-    for (var i = 0; i < document.lines(); i++) {
-        lines.push(document.line(i));
-    }
-    return lines;
+    return text.slice(0, head) + m[1] + (m[2] === " " ? "x" : " ") + text.slice(head + m[1].length + 1);
 }
 
 function carveReplaceLines(first, last, replacement) {
@@ -223,8 +324,11 @@ function carveFallback(direction) {
 function carveMove(direction) {
     var cursor = view.cursorPosition();
     // Bound to Tab, the commands run in every file type; only Carve gets lists.
-    var carve = document.highlightingMode() === "Carve";
-    var result = carve ? carveShift(carveDocumentLines(), cursor.line, direction) : null;
+    var result = null;
+    if (document.highlightingMode() === "Carve" && carveParseItem(document.line(cursor.line)) &&
+            !carveOpaque(document.text(0, 0, cursor.line, 0), document.line(cursor.line))) {
+        result = carveShift(document.text().split("\n"), cursor.line, direction);
+    }
     if (!result) {
         carveFallback(direction);
         return;
@@ -246,7 +350,7 @@ function carveUnnest() {
 function carveToggleTask() {
     var cursor = view.cursorPosition();
     var next = carveToggled(document.line(cursor.line));
-    if (next === null) {
+    if (next === null || carveOpaque(document.text(0, 0, cursor.line, 0), document.line(cursor.line))) {
         return;
     }
     document.editBegin();

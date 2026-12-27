@@ -1,0 +1,28 @@
+  - An indented item
+
+  ```
+code without an indent
+  ```
+
+# Heading after it
+
+- item
+
+---yaml
+a: 1
+---
+
+  ```
+code after the metadata
+  ```
+
+# Second heading
+
+text
+
+  %% indented comment
+---toml
+b = 2
+---
+
+# Third heading

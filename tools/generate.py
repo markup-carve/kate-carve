@@ -226,10 +226,10 @@ def fence_openers(w, langs, into=""):
            String=rf"(`{{3,}})(?=[^`]*$)({FENCE_HEAD_ANY})", beginRegion="fence", **where))
 
 
-def metadata_openers(w, metadata, go=""):
+def metadata_openers(w, metadata, go="", gap=" ?"):
     for fmt, _ctx in metadata:
         w(rule("RegExpr", attribute="Frontmatter Marker", context=f"{go}Meta_{fmt}",
-               String=rf"--- ?{fmt}[ \t]*$", column="0", beginRegion="frontmatter"))
+               String=rf"---{gap}{fmt}[ \t]*$", column="0", beginRegion="frontmatter"))
 
 
 def fence_head_attrs(w):
@@ -276,19 +276,20 @@ def build():
     # Only the top level has items and metadata; other contexts include Blocks.
     w('      <context name="Normal" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="AfterBlank">')
     w(rule("RegExpr", attribute="Normal Text", context="AfterBlank", String=r"[ \t]+$", column="0"))
-    w(rule("RegExpr", attribute="Normal Text", context="Item", String=LIST_MARKER, firstNonSpace="true", lookAhead="true"))
+    w(rule("RegExpr", attribute="Normal Text", context="Item", String=LIST_MARKER, column="0", lookAhead="true"))
     w(rule("IncludeRules", context="Blocks"))
     w("      </context>")
     # Metadata opens after a blank line or an attribute line (C2-B-232).
-    w('      <context name="AfterBlank" attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#pop">')
-    w(rule("RegExpr", attribute="Normal Text", context="#stay", String=r"[ \t]+$", column="0"))
-    w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
-    metadata_openers(w, metadata, "#pop!")
-    w("      </context>")
+    for name, go in (("AfterBlank", "#pop!"), ("ItemAfterBlank", "#pop#pop!")):
+        w(f'      <context name="{name}" attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#pop">')
+        w(rule("RegExpr", attribute="Normal Text", context="#stay", String=r"[ \t]+(?=$|%%(?!%))", column="0"))
+        w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
+        metadata_openers(w, metadata, go)
+        w("      </context>")
     # An item lasts until a line at column 0 that is no item. A fence inside it ends there too.
-    w('      <context name="Item" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="AfterBlank">')
+    w('      <context name="Item" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="ItemAfterBlank">')
     w(rule("RegExpr", attribute="Normal Text", context="#pop", String=rf"^(?!{LIST_MARKER})[^ \t]", lookAhead="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="AfterBlank", String=r"[ \t]+$", column="0"))
+    w(rule("RegExpr", attribute="Normal Text", context="ItemAfterBlank", String=r"[ \t]+$", column="0"))
     w(rule("RegExpr", attribute="Normal Text", context="ItemFenceOpen", String=r"(?<=[ \t])`{3,}(?=[^`]*$)",
            firstNonSpace="true", lookAhead="true"))
     w(rule("IncludeRules", context="Blocks"))
@@ -372,7 +373,7 @@ def build():
             for kind, attrs in FENCE_EXTRA.get(lang, []):
                 w(rule(kind, **{"context": "#stay", **attrs}))
             if spec["context"] == "self":
-                metadata_openers(w, metadata)
+                metadata_openers(w, metadata, gap="")
                 w(rule("IncludeRules", context="Blocks"))
             else:
                 w(rule("IncludeRules", context=spec["context"], includeAttrib="true"))
@@ -388,7 +389,7 @@ def build():
     w('      <context name="ItemAfterFence" attribute="Normal Text" lineEndContext="#stay" '
       'lineEmptyContext="#pop" fallthroughContext="#pop">')
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="#pop!AfterBlank", String=r"[ \t]+$", column="0"))
+    w(rule("RegExpr", attribute="Normal Text", context="#pop!ItemAfterBlank", String=r"[ \t]+$", column="0"))
     w(rule("DetectSpaces", attribute="Normal Text"))
     w(rule("RegExpr", attribute="Caption Marker", context="#pop!Caption", String=r"(?<=[ \t])\^(?= )",
            firstNonSpace="true"))

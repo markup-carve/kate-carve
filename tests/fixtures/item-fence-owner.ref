@@ -1,0 +1,114 @@
+  - An indented item
+| ||
+Normal Text
+  ||
+  List Marker
+   |
+   Normal Text
+
+|
+Normal Text
+  ```
+| |
+Normal Text
+  |
+  Fence
+code without an indent
+|
+Code
+  ```
+|
+Fence
+
+|
+Normal Text
+# Heading after it
+||
+Heading Marker
+ |
+ Heading
+
+|
+Normal Text
+- item
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+---yaml
+|
+Frontmatter Marker
+a: 1
+||||
+Key|
+ |||
+ Key Points Operator
+  ||
+  Normal Text
+   |
+   Integer
+---
+|
+Frontmatter Marker
+
+|
+Normal Text
+  ```
+| |
+Normal Text
+  |
+  Fence
+code after the metadata
+|
+Code
+  ```
+|
+Fence
+
+|
+Normal Text
+# Second heading
+||
+Heading Marker
+ |
+ Heading
+
+|
+Normal Text
+text
+|
+Normal Text
+
+|
+Normal Text
+  %% indented comment
+| |
+Normal Text
+  |
+  Comment
+---toml
+|
+Frontmatter Marker
+b = 2
+|||||
+Key|Int
+ |||
+ Whitespace
+  ||
+  Assignment
+   |
+   Whitespace
+---
+|
+Frontmatter Marker
+
+|
+Normal Text
+# Third heading
+||
+Heading Marker
+ |
+ Heading

@@ -101,8 +101,8 @@ three commands that measure the item above instead:
 
 | Command | Does |
 |---|---|
-| **Carve: Nest List Item** | Moves the item under the one above it, at that item's content column, with its body and children. A number restarts at `1.` or takes the next one in an existing child list. |
-| **Carve: Un-nest List Item** | Moves the item out to its parent's level. A number follows the parent's. |
+| **Carve: Nest List Item** | Moves the item under the one above it, at that item's content column, with its body and children. A number restarts at `1.` (a letter or numeral at `a.` or `i.`) or takes the next one in an existing child list. |
+| **Carve: Un-nest List Item** | Moves the item out to its parent's level. A number follows the parent's. Items that followed it become its children, numbered from the start. |
 | **Carve: Toggle Task** | Switches `[ ]` and `[x]` on a bulleted task. |
 
 Install the file and restart Kate:

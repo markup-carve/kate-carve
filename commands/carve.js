@@ -33,7 +33,11 @@ var CARVE_ROMAN = "(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,
 // Marker, glued attributes and separator. An uppercase letter or numeral with a dot needs two spaces.
 var CARVE_ITEM = new RegExp("^( *)([-*]|\\.(?!" + CARVE_ATTRS + " +\\. )|(?:\\d{1,9}|" + CARVE_ROMAN + "|[a-z])[.)]|(?:" +
     CARVE_ROMAN.toUpperCase() + "|[A-Z])(?:\\)|\\.(?=" + CARVE_ATTRS + "(?:  | *$))))(" + CARVE_ATTRS + ")( +|$)");
-var CARVE_ORDINAL = /^(\d+)([.)])/;
+var CARVE_ORDINAL = /^(\w+)([.)])$/;
+var CARVE_ROMANS = [[1000, "m"], [900, "cm"], [500, "d"], [400, "cd"], [100, "c"], [90, "xc"], [50, "l"], [40, "xl"], [10, "x"],
+    [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]];
+// Lines that end a paragraph without a blank line above them.
+var CARVE_INTERRUPTER = /^ *(?:`{3,}[^`]*$|:{3,}|%{3,}|\||\*{3,}[ \t]*$)/;
 var CARVE_CONTAINER = /^(?:[-*.:]|\w{1,9}[.)])/;
 var CARVE_BLOCK = /^(?:`{3,}(?=[^`]*$)|%{3,})/;
 var CARVE_FOOTNOTE = /^\[\^(?:[^\]\\]|\\.)+\]:(?= )/;
@@ -179,11 +183,27 @@ function carveIndentOf(text) {
 }
 
 function carveBlank(text) {
-    return /^[ \t]*$/.test(text);
+    return text === "" || (text.charAt(0) === " " || text.charAt(0) === "\t") && /^[ \t]*$/.test(text);
 }
 
-// Last line of the item that starts at `line`: deeper lines and blank lines
-// followed by deeper lines belong to it.
+// Whether a paragraph is still open below this line.
+function carveHoldsText(text) {
+    var item;
+    while ((item = carveParseItem(text))) {
+        text = text.slice(item.indent + item.marker.length + item.attrs.length);
+        var box = carveTaskBox(item, text);
+        text = box ? text.slice(box[0].length) : text;
+    }
+    return !carveBlank(text) && !CARVE_INTERRUPTER.test(text) && !/^ *(?:={1,6}|#{1,6})[ \t]+\S/.test(text);
+}
+
+// A line that continues the paragraph above it, whatever its indent.
+function carveLazy(lines, line) {
+    return line > 0 && !carveParseItem(lines[line]) && !CARVE_INTERRUPTER.test(lines[line]) && carveHoldsText(lines[line - 1]);
+}
+
+// Last line of the item that starts at `line`: deeper lines, and blank or lazy
+// lines followed by deeper lines, belong to it.
 function carveBlockEnd(lines, line, item) {
     var end = line;
     for (var i = line + 1; i < lines.length; i++) {
@@ -191,6 +211,9 @@ function carveBlockEnd(lines, line, item) {
             continue;
         }
         if (carveIndentOf(lines[i]) <= item.indent) {
+            if (carveLazy(lines, i)) {
+                continue;
+            }
             break;
         }
         end = i;
@@ -208,6 +231,9 @@ function carvePreviousSibling(lines, line, item) {
             continue;
         }
         var other = carveParseItem(lines[i]);
+        if (!other && carveLazy(lines, i)) {
+            continue;
+        }
         return indent === item.indent && other ? { line: i, item: other } : null;
     }
     return null;
@@ -219,7 +245,7 @@ function carveParent(lines, line, item) {
             continue;
         }
         var indent = carveIndentOf(lines[i]);
-        if (indent >= item.indent) {
+        if (indent >= item.indent || carveLazy(lines, i)) {
             continue;
         }
         var other = carveParseItem(lines[i]);
@@ -228,11 +254,101 @@ function carveParent(lines, line, item) {
     return null;
 }
 
-// The ordinal an ordered item takes at `column`: one past the item above it
-// there with the same delimiter, else 1. Bullets keep their marker.
-function carveOrdinalAt(lines, line, column, marker, stop) {
-    var own = CARVE_ORDINAL.exec(marker);
-    if (!own) {
+// Whether the marker opens or continues a list. Below open text a list starts only
+// inside an item and at 1, `a` or `i`, so `2024. was` there is prose.
+function carveListed(lines, line, item) {
+    var parent = item.indent > 0 ? carveParent(lines, line, item) : null;
+    if (!parent) {
+        // Not in an item: fast answer for a run of lines that starts with a list.
+        var top = line;
+        while (top > 0 && !carveBlank(lines[top - 1])) {
+            top--;
+        }
+        var first = carveParseItem(lines[top]);
+        if (first && first.indent === item.indent) {
+            return true;
+        }
+    }
+    for (var up = { line: line, item: item }; up; up = carvePreviousSibling(lines, line, item)) {
+        line = up.line;
+        item = up.item;
+        if (line === 0 || !carveHoldsText(lines[line - 1]) || parent && /^(?:[-*.]|[1aAiI][.)])$/.test(item.marker)) {
+            return true;
+        }
+    }
+    if (!parent) {
+        return false;
+    }
+    // `- 1. a` opens the list on its parent's line.
+    var text = lines[parent.line];
+    for (var inner = parent.item; inner && inner.indent < item.indent; inner = carveParseItem(text)) {
+        var head = inner.indent + inner.marker.length + inner.attrs.length;
+        text = " ".repeat(head) + text.slice(head);
+    }
+    return !!inner && inner.indent === item.indent;
+}
+
+// Numbering style of an ordered marker: `1`, `a`, `A`, `i` or `I`. A single letter
+// such as `v` is a numeral only in a list that starts at `i` or holds longer numerals.
+function carveStyle(lines, line, item) {
+    var own = CARVE_ORDINAL.exec(item.marker);
+    if (/^\d/.test(own[1])) {
+        return "1";
+    }
+    var upper = own[1] === own[1].toUpperCase();
+    var letter = own[1];
+    for (var up = { line: line, item: item }; up; up = carvePreviousSibling(lines, up.line, up.item)) {
+        var ord = CARVE_ORDINAL.exec(up.item.marker);
+        if (!ord || ord[2] !== own[2] || /^\d/.test(ord[1]) || (ord[1] === ord[1].toUpperCase()) !== upper) {
+            break;
+        }
+        letter = ord[1];
+        if (letter.length > 1 || !/[ivxlcdm]/i.test(letter)) {
+            break;
+        }
+    }
+    var roman = letter.length > 1 || letter.toLowerCase() === "i";
+    return upper ? (roman ? "I" : "A") : (roman ? "i" : "a");
+}
+
+function carveNext(marker, style) {
+    var ord = CARVE_ORDINAL.exec(marker);
+    var next;
+    if (style === "1") {
+        next = String(parseInt(ord[1], 10) + 1);
+    } else if (style === "a" || style === "A") {
+        next = /z/i.test(ord[1]) ? ord[1] : String.fromCharCode(ord[1].charCodeAt(0) + 1);
+    } else {
+        var value = 1;
+        var rest = ord[1].toLowerCase();
+        next = "";
+        CARVE_ROMANS.forEach(function (roman) {
+            while (rest.indexOf(roman[1]) === 0) {
+                value += roman[0];
+                rest = rest.slice(roman[1].length);
+            }
+        });
+        CARVE_ROMANS.forEach(function (roman) {
+            while (value >= roman[0]) {
+                next += roman[1];
+                value -= roman[0];
+            }
+        });
+        next = style === "I" ? next.toUpperCase() : next;
+    }
+    return next + ord[2];
+}
+
+function carveSameDelimiter(marker, other) {
+    var a = CARVE_ORDINAL.exec(marker);
+    var b = CARVE_ORDINAL.exec(other);
+    return !!a && !!b && a[2] === b[2];
+}
+
+// The marker an ordered item takes at `column`: the next one of the list above it
+// there with the same delimiter, else the first of its own style. Bullets keep theirs.
+function carveMarkerAt(lines, line, column, marker, style, stop) {
+    if (!style) {
         return marker;
     }
     for (var i = line - 1; i > stop; i--) {
@@ -240,20 +356,73 @@ function carveOrdinalAt(lines, line, column, marker, stop) {
             continue;
         }
         var indent = carveIndentOf(lines[i]);
-        if (indent < column) {
+        if (indent < column && !carveLazy(lines, i)) {
             break;
         }
-        if (indent > column) {
+        if (indent !== column || carveLazy(lines, i)) {
             continue;
         }
         var other = carveParseItem(lines[i]);
-        var ord = other && CARVE_ORDINAL.exec(other.marker);
-        if (ord && ord[2] === own[2]) {
-            return (parseInt(ord[1], 10) + 1) + own[2];
+        if (other && carveSameDelimiter(marker, other.marker) && carveListed(lines, i, other)) {
+            return carveNext(other.marker, carveStyle(lines, i, other));
         }
         break;
     }
-    return "1" + own[2];
+    return style + CARVE_ORDINAL.exec(marker)[2];
+}
+
+// Lines line..end of an item, moved to column `target` with a new marker.
+function carveRewrite(lines, line, item, end, target, marker) {
+    var gap = item.content - item.indent - item.marker.length;
+    var widen = gap < 2 && /^[A-Z]+\.$/.test(marker) ? " " : "";
+    // The body follows the content column, which also moves when renumbering
+    // changes the marker width (`9.` to `10.`).
+    var delta = target + marker.length + widen.length - item.indent - item.marker.length;
+    var head = item.indent + item.marker.length;
+    var out = [" ".repeat(target) + marker + item.attrs + widen + lines[line].slice(head + item.attrs.length)];
+    for (var i = line + 1; i <= end; i++) {
+        var current = lines[i];
+        if (!carveBlank(current)) {
+            current = delta > 0 ? " ".repeat(delta) + current : current.slice(Math.min(-delta, carveIndentOf(current)));
+        }
+        out.push(current);
+    }
+    return { lines: out, delta: delta };
+}
+
+// Items below an un-nested one become its children: they move to its content column
+// if that is further left, and a number starts a new list, because `2.` would be text.
+function carveAdopt(lines, line, moved, column) {
+    var next = line + moved.lines.length;
+    var target = Math.min(column, carveParseItem(moved.lines[0]).content);
+    var out = moved.lines.slice();
+    var last = out.length;
+    var style = "";
+    var marker = null;
+    for (var i = next; i < lines.length; i++) {
+        var item = carveParseItem(lines[i]);
+        if (!item && (carveBlank(lines[i]) || carveLazy(lines, i))) {
+            out.push(lines[i]);
+            continue;
+        }
+        if (!item || item.indent !== column) {
+            break;
+        }
+        if (last === moved.lines.length) {
+            style = CARVE_ORDINAL.test(item.marker) ? carveStyle(lines, i, item) : "";
+            marker = carveMarkerAt(lines.slice(0, line).concat(moved.lines), next, target, item.marker, style, line);
+        } else {
+            marker = style && carveSameDelimiter(marker, item.marker) ? carveNext(marker, style) : null;
+        }
+        if (!marker && target === column) {
+            break;
+        }
+        var end = carveBlockEnd(lines, i, item);
+        Array.prototype.push.apply(out, carveRewrite(lines, i, item, end, target, marker || item.marker).lines);
+        last = out.length;
+        i = end;
+    }
+    return out.slice(0, last);
 }
 
 // The new text of lines first..last after moving the item at `line`, or null
@@ -269,43 +438,31 @@ function carveShift(lines, line, direction) {
     }
     var target;
     var marker;
+    var style = CARVE_ORDINAL.test(item.marker) ? carveStyle(lines, line, item) : "";
     if (direction === "indent") {
         var sibling = carvePreviousSibling(lines, line, item);
-        if (!sibling) {
+        if (!sibling || !carveListed(lines, sibling.line, sibling.item)) {
             return null;
         }
         target = sibling.item.content;
-        marker = carveOrdinalAt(lines, line, target, item.marker, sibling.line);
+        marker = carveMarkerAt(lines, line, target, item.marker, style, sibling.line);
     } else {
-        var parent = carveParent(lines, line, item);
+        var parent = carveListed(lines, line, item) ? carveParent(lines, line, item) : null;
+        while (parent && !carveListed(lines, parent.line, parent.item)) {
+            parent = carveParent(lines, parent.line, parent.item);
+        }
         if (!parent) {
             return null;
         }
         target = parent.item.indent;
         marker = item.marker;
-        var own = CARVE_ORDINAL.exec(item.marker);
-        var up = CARVE_ORDINAL.exec(parent.item.marker);
-        if (own && up && own[2] === up[2]) {
-            marker = (parseInt(up[1], 10) + 1) + own[2];
+        if (carveSameDelimiter(marker, parent.item.marker)) {
+            marker = carveNext(parent.item.marker, carveStyle(lines, parent.line, parent.item));
         }
     }
-    var delta = target - item.indent;
-    // The body follows the content column, which also moves when renumbering
-    // changes the marker width (`9.` to `10.`).
-    var bodyDelta = delta + marker.length - item.marker.length;
-    var end = carveBlockEnd(lines, line, item);
-    var out = [];
-    for (var i = line; i <= end; i++) {
-        var current = lines[i];
-        if (i === line) {
-            var rest = current.slice(item.indent + item.marker.length);
-            current = " ".repeat(target) + marker + rest;
-        } else if (!carveBlank(current)) {
-            current = bodyDelta > 0 ? " ".repeat(bodyDelta) + current : current.slice(Math.min(-bodyDelta, carveIndentOf(current)));
-        }
-        out.push(current);
-    }
-    return { first: line, last: end, lines: out, column: marker.length - item.marker.length + delta };
+    var moved = carveRewrite(lines, line, item, carveBlockEnd(lines, line, item), target, marker);
+    var out = direction === "indent" ? moved.lines : carveAdopt(lines, line, moved, item.indent);
+    return { first: line, last: line + out.length - 1, lines: out, column: moved.delta };
 }
 
 // Only bullets: a number below open text is prose. Any state other than open (`[x]`, `[-]`, `[>]`, ...) toggles back to open.

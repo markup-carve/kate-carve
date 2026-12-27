@@ -179,3 +179,33 @@ test('items after a block are items again', () => {
     assert.equal(kate(`${text}\n\n- [ ] b`, last + 1, 0).run('carveToggleTask').text, `${text}\n\n- [x] b`)
   }
 })
+
+test('letters and roman numerals restart and continue like numbers', () => {
+  assert.equal(kate('a. first\nb. second', 1, 2).run('carveNest').text, 'a. first\n   a. second')
+  assert.equal(kate('i. first\nii. second', 1, 2).run('carveNest').text, 'i. first\n   i. second')
+  assert.equal(kate('h) x\ni) y', 1, 2).run('carveNest').text, 'h) x\n   a) y')
+  assert.equal(kate('iv. x\nv. y\n    body', 1, 2).run('carveNest').text, 'iv. x\n    i. y\n        body')
+  assert.equal(kate('1. x\n   a. y\n2. z', 2, 2).run('carveNest').text, '1. x\n   a. y\n   b. z')
+  assert.equal(kate('viii. x\n      i. y', 1, 8).run('carveUnnest').text, 'viii. x\nix. y')
+  assert.equal(kate('A.  x\n    1. y\n       body', 1, 4).run('carveUnnest').text, 'A.  x\nB.  y\n    body')
+})
+
+test('a number inside a paragraph is no list to join or to leave', () => {
+  assert.equal(kate('1. a\n   2024. first\n2. next', 2, 2).run('carveNest').text, '1. a\n   2024. first\n   1. next')
+  assert.equal(kate('1. a\n   2024. x\n   2025. y', 2, 0).run('carveNest').text, '1. a\n   2024. x\n       2025. y')
+  assert.equal(kate('1. a\n\n   3. x\n2. b', 3, 2).run('carveNest').text, '1. a\n\n   3. x\n   4. b')
+  assert.equal(kate('- 1. a\n  2. b\n  3. c', 2, 2).run('carveNest').text, '- 1. a\n  2. b\n     1. c')
+})
+
+test('children below a lazy line move with their item', () => {
+  assert.equal(kate('- a\n- b\nlazy\n  - c', 1, 2).run('carveNest').text, '- a\n  - b\n  lazy\n    - c')
+  assert.equal(kate('- a\n  - b\nlazy\n  - c', 3, 2).run('carveNest').text, '- a\n  - b\nlazy\n    - c')
+  assert.equal(kate('- a\n- b\n\ntext\n  - c', 1, 2).run('carveNest').text, '- a\n  - b\n\ntext\n  - c')
+})
+
+test('siblings below an un-nested item become a list of their own', () => {
+  assert.equal(kate('1. a\n   1. b\n   2. c', 1, 4).run('carveUnnest').text, '1. a\n2. b\n   1. c')
+  assert.equal(kate('1. a\n   1. b\n      1. x\n   2. c\n   3. d', 1, 4).run('carveUnnest').text, '1. a\n2. b\n   1. x\n   2. c\n   3. d')
+  assert.equal(kate('1. a\n   1. b\nlazy\n   2. c\n      body\n\n   3. d\n2. e', 1, 4).run('carveUnnest').text, '1. a\n2. b\nlazy\n   1. c\n      body\n\n   2. d\n2. e')
+  assert.equal(kate('1. a\n   - b\n     - c\n   - d', 1, 4).run('carveUnnest').text, '1. a\n- b\n  - c\n  - d')
+})

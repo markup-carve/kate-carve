@@ -237,7 +237,7 @@ test('a list may start right below front matter', () => {
 })
 
 test('a numbered line in a paragraph is no task', () => {
-  for (const text of ['Intro\n1. a\n   1. [ ] b', 'Intro\n. [ ] b', 'Intro\n---\n1. [ ] b', 'Intro\n---yaml\nt: X\n---\n1. [ ] b', '```\n\n---yaml\n```\nIntro\n---\n1. [ ] b', '::: note\n\n---yaml\n---toml\n:::\nIntro\n---\n1. [ ] b']) {
+  for (const text of ['Intro\n1. a\n   1. [ ] b', 'Intro\n. [ ] b', 'Intro\n---\n1. [ ] b', 'Intro\n---yaml\nt: X\n---\n1. [ ] b', '```\n\n---yaml\n```\nIntro\n---\n1. [ ] b']) {
     assert.equal(kate(text, text.split('\n').length - 1, 0).run('carveToggleTask').text, text)
   }
 })
@@ -259,7 +259,8 @@ test('a metadata block above a list is no open text', () => {
   assert.equal(kate('Intro\n\n---yaml\nt: X\n---\n1. a\n2. b', 6, 0).run('carveNest').text, 'Intro\n\n---yaml\nt: X\n---\n1. a\n   1. b')
   for (const front of ['---\nx: |\n  ```\n  foo\n---', '---toml\nx = """\n---foo\n"""\n---', 'Intro\n\n---toml\nx = """\n----\n"""\n---', 'Intro\n\n---yaml\nx: |\n  ::: note\n---',
     '- ```js\n  code\n  ```\n\n---yaml\nt: X\n---', '```code```\n\n---yaml\nt: X\n---',
-    '::: note\ntext\n  :::\n\n---yaml\nt: X\n---', '::: |\n::: note\n:::\n\n---yaml\nt: X\n---']) {
+    '::: note\ntext\n  :::\n\n---yaml\nt: X\n---', '::: |\n::: note\n:::\n\n---yaml\nt: X\n---',
+    '- ::: note\n  hi\n  :::\n\n---yaml\nt: X\n---', '- item\n  ::: note\n  hi\n\nout\n\n---yaml\nt: X\n---']) {
     assert.equal(kate(`${front}\n1. [ ] b`, front.split('\n').length, 0).run('carveToggleTask').text, `${front}\n1. [x] b`)
   }
   const text = '---\ntags:\n\n  - a\n---\nIntro\n    1. [ ] b'

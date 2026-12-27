@@ -272,14 +272,12 @@ function carveMetadataEnd(lines, line) {
     if (!/^---\s*$/.test(lines[line])) {
         return false;
     }
-    // Read from the top once: what looks like an opener may be text of a fence, a div or a block.
+    // Read from the top once: what looks like an opener may be text of a fence or of another block.
     if (!lines.metadataEnds) {
         lines.metadataEnds = {};
         var state = { open: [], described: false, afterBlank: true };
         var block = null;
         var metadata = false;
-        var verse = false;
-        var divs = 0;
         for (var i = 0; i < lines.length; i++) {
             var text = lines[i];
             if (metadata || block && carveInBlock(block, text)) {
@@ -292,17 +290,9 @@ function carveMetadataEnd(lines, line) {
                 }
                 continue;
             }
-            metadata = !divs && (i === 0 ? /^---(?: ?[A-Za-z0-9]+)?[ \t]*$/.test(text) :
-                carveBlank(lines[i - 1]) && /^--- ?[A-Za-z0-9]+[ \t]*$/.test(text));
+            metadata = i === 0 ? /^---(?: ?[A-Za-z0-9]+)?[ \t]*$/.test(text) :
+                carveBlank(lines[i - 1]) && /^--- ?[A-Za-z0-9]+[ \t]*$/.test(text);
             block = metadata ? null : carveTrack(state, text);
-            // A line block holds no other div.
-            if (/^\s*:{3,}\s*$/.test(text)) {
-                divs += divs ? -1 : 1;
-                verse = false;
-            } else if (/^\s*:{3,}/.test(text) && !verse) {
-                divs++;
-                verse = /^\s*:{3,}\s*\|/.test(text);
-            }
         }
     }
     return lines.metadataEnds[line] === true;

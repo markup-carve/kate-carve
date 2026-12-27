@@ -53,10 +53,10 @@ Normal Text|Comment
 |
 Normal Text
 See [x][a\] b] *rest*
-|   |  |      ||
-Normal Text   Normal Text
-    |  |       |
-    Link       Strong
+|   |  |   |   |
+Normal Text|   Strong
+    |  |   |
+    Link   Normal Text
        |
        Reference
 
@@ -90,3 +90,14 @@ Snippet
 List Marker
  |
  Normal Text
+
+|
+Normal Text
+[^n]:  
+|   |
+Footnote
+    |
+    Normal Text
+- list
+|
+Normal Text

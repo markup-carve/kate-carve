@@ -59,11 +59,9 @@ DESTINATION = (r"""\((?<path>(?:\\[()\\]|\\(?![()\\])|[^() \t\n\\]++|\((?&path)\
                r"""(?: (?:"(?:[^"\\]|\\.)*+"|'(?:[^'\\]|\\.)*+') *)?\)""")
 LABEL = (r"(?<lbl>\[(?:\\.|\{%.*?%\}|(?&skipcode)|(?&lbl)|"
          + NO_LINE_COMMENT + r"[^\[\]\n\\`])*+\])")
-# An escaped bracket belongs to the label, unless a line comment starts before the next one.
-REFERENCE = r"\[(?:\\(?!\]).|\\\](?![^\]\n]*\s%%(?!%))|[^\]\\\n])*\\?\]"
 # Both footnote forms end at the bracket, even when parentheses follow.
 BRACKET = (r"(?<bracket>\^(?&lbl)|" + FOOTNOTE + "|!?" + LABEL
-           + "(?:" + DESTINATION + "|" + REFERENCE + ")?)")
+           + "(?:" + DESTINATION + r"|\[[^\]\n]*\])?)")
 # Subroutine calls restore the opening mark when a nested braced form ends.
 BRACED_SKIP = (r"(?<bs>\{(?<bo>[_~=^,/*+-])(?!\k<bo>\})(?:\\.|\{%.*?%\}|(?&skipcode)|(?&bracket)|"
                + ATTR_BLOCK + "|" + EDITORIAL + "|" + AUTOLINK + r"|\{(?<unclosed>[_~=^,/*+-])(?!.*?\k<unclosed>\})|(?&bs)|" + NO_LINE_COMMENT
@@ -153,7 +151,7 @@ def link_contexts(w, suffix, color):
     # Complex destinations keep the surrounding color but consume the entire
     # tail, so punctuation in a title cannot close an enclosing style.
     w(rule("RegExpr", attribute=color, context="#pop!AfterSpan", String=DESTINATION))
-    w(rule("RegExpr", attribute="Reference", context="#pop!AfterSpan", String=REFERENCE))
+    w(rule("RegExpr", attribute="Reference", context="#pop!AfterSpan", String=r"\[[^\]]*\]"))
     w(rule("RegExpr", attribute="Attribute", context="#pop", String=r"\{[^}]*\}"))
     w("      </context>")
 
@@ -412,7 +410,9 @@ def within_cell(pattern):
     for i in range(1, len(parts), 2):
         if parts[i] == ".":
             # Atomic, because `\\|` is an escaped backslash and a separator. A comment closes inside backticks too.
-            parts[i] = r"(?>\\[\\|`]|(?!`+[^`\n]*[%#]\})" + CODE_SKIP.replace("skip", f"skip{i}") + r"|[^|\n])"
+            closer = re.match(r"[*+]\?([%#])", parts[i + 1])
+            guard = rf"(?!`+[^`\n]*{closer[1]}\}})" if closer else ""
+            parts[i] = r"(?>\\[\\|`]|" + guard + CODE_SKIP.replace("skip", f"skip{i}") + r"|[^|\n])"
         elif parts[i].startswith("[^"):
             inner = parts[i][:-1] + "|]"
             # A class that takes a backslash takes an escaped separator too.

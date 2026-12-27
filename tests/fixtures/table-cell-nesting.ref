@@ -133,3 +133,34 @@ Table Pipe| Table Header  Table Pipe
          Normal Text   Normal Text
           |
           Table Pipe
+| [x][a\\| *next*] | c |
+|||  | | |||     | ||  |
+Table Pipe|Strong| Table Pipe
+ ||  | | ||      |  |  |
+ Normal Text     Normal Text
+  |  | | ||         |  |
+  Link Escape       Normal Text
+     |   ||            |
+     Normal Text       Table Pipe
+         ||
+         Table Pipe
+          |
+          Normal Text
+| [x][a\|b] | c |
+|||  |     |||  |
+Table Pipe Normal Text
+ ||  |      ||  |
+ Normal Text|Normal Text
+  |  |      |   |
+  Link      Table Pipe
+     |          |
+     Reference  Table Pipe
+| {% a ` x #} | ` b %} | c |
+|||                   |||  |
+Table Pipe            Normal Text
+ ||                    ||  |
+ Normal Text           Table Pipe
+  |                     |  |
+  Comment               Normal Text
+                           |
+                           Table Pipe

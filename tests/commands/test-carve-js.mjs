@@ -257,7 +257,9 @@ test('deep numbering in a paragraph is checked once per level', () => {
 
 test('a metadata block above a list is no open text', () => {
   assert.equal(kate('Intro\n\n---yaml\nt: X\n---\n1. a\n2. b', 6, 0).run('carveNest').text, 'Intro\n\n---yaml\nt: X\n---\n1. a\n   1. b')
-  for (const front of ['---\nx: |\n  ```\n  foo\n---', '---toml\nx = """\n---foo\n"""\n---', 'Intro\n\n---toml\nx = """\n----\n"""\n---', 'Intro\n\n---yaml\nx: |\n  ::: note\n---']) {
+  for (const front of ['---\nx: |\n  ```\n  foo\n---', '---toml\nx = """\n---foo\n"""\n---', 'Intro\n\n---toml\nx = """\n----\n"""\n---', 'Intro\n\n---yaml\nx: |\n  ::: note\n---',
+    '- ```js\n  code\n  ```\n\n---yaml\nt: X\n---', '```code```\n\n---yaml\nt: X\n---',
+    '::: note\ntext\n  :::\n\n---yaml\nt: X\n---', '::: |\n::: note\n:::\n\n---yaml\nt: X\n---']) {
     assert.equal(kate(`${front}\n1. [ ] b`, front.split('\n').length, 0).run('carveToggleTask').text, `${front}\n1. [x] b`)
   }
   const text = '---\ntags:\n\n  - a\n---\nIntro\n    1. [ ] b'

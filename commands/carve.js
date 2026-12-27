@@ -275,27 +275,33 @@ function carveMetadataEnd(lines, line) {
     // Read from the top once: what looks like an opener may be text of a fence, a div or a block.
     if (!lines.metadataEnds) {
         lines.metadataEnds = {};
-        var close = null;
+        var state = { open: [], described: false, afterBlank: true };
+        var block = null;
         var metadata = false;
+        var verse = false;
         var divs = 0;
         for (var i = 0; i < lines.length; i++) {
             var text = lines[i];
-            if (close) {
-                if (close.test(text)) {
-                    close = null;
+            if (metadata || block && carveInBlock(block, text)) {
+                state.afterBlank = carveBlank(text);
+                if ((metadata ? /^---\s*$/ : block.close).test(text)) {
                     lines.metadataEnds[i] = metadata;
+                    state.afterBlank = !metadata;
+                    metadata = false;
+                    block = null;
                 }
                 continue;
             }
-            var fence = /^\s*(`{3,}|%{3,})/.exec(text);
-            var start = i === 0 || carveBlank(lines[i - 1]);
-            metadata = !divs && start && (i === 0 ? /^---(?: ?[A-Za-z0-9]+)?[ \t]*$/ : /^--- ?[A-Za-z0-9]+[ \t]*$/).test(text);
-            if (metadata) {
-                close = /^---\s*$/;
-            } else if (fence) {
-                close = new RegExp("^\\s*" + fence[1] + fence[1].charAt(0) + "*\\s*$");
-            } else if (/^:{3,}/.test(text)) {
-                divs += divs && /^:+\s*$/.test(text) ? -1 : 1;
+            metadata = !divs && (i === 0 ? /^---(?: ?[A-Za-z0-9]+)?[ \t]*$/.test(text) :
+                carveBlank(lines[i - 1]) && /^--- ?[A-Za-z0-9]+[ \t]*$/.test(text));
+            block = metadata ? null : carveTrack(state, text);
+            // A line block holds no other div.
+            if (/^\s*:{3,}\s*$/.test(text)) {
+                divs += divs ? -1 : 1;
+                verse = false;
+            } else if (/^\s*:{3,}/.test(text) && !verse) {
+                divs++;
+                verse = /^\s*:{3,}\s*\|/.test(text);
             }
         }
     }

@@ -43,9 +43,50 @@ Footnote Normal Text
 |
 Normal Text
 See [x][a\] %% b] *rest*
-|   |    | ||
+|   |  |   ||
 Normal Text|Comment
-    |    | |
-    Link Escape
-           |
-           Link
+    |  |   |
+    Link   Normal Text
+       |
+       Reference
+
+|
+Normal Text
+See [x][a\] b] *rest*
+|   |  |      ||
+Normal Text   Normal Text
+    |  |       |
+    Link       Strong
+       |
+       Reference
+
+|
+Normal Text
+::: |
+|  |
+Div|
+   |
+   Div Name
+See [x][a %% b] *rest*
+|   |  |       ||
+Normal Text    Normal Text
+    |  |        |
+    Link        Strong
+       |
+       Reference
+:::
+|
+Div
+
+|
+Normal Text
+{$n}:  
+|    |
+Snippet
+     |
+     Normal Text
+- list
+||
+List Marker
+ |
+ Normal Text

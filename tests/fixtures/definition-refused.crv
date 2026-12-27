@@ -13,3 +13,12 @@
 [^a\] [b]: text
 
 See [x][a\] %% b] *rest*
+
+See [x][a\] b] *rest*
+
+::: |
+See [x][a %% b] *rest*
+:::
+
+{$n}:  
+- list

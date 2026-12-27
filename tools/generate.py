@@ -189,9 +189,9 @@ def block_rules(w, depth, chain=False):
     add("Div", "DivLine", DIV_OPEN)
     add("Attribute", "AfterBlank" if anchored else "#stay", r"(?:\{[#.a-zA-Z%][^{}]*\})+[ \t]*$")
     if anchored:
-        add("Footnote", "InlineLine", r"\[\^(?! *\])(?:\\.|[^\[\]\\])+\]:(?= [ \t]*\S)")
+        add("Footnote", "InlineLine", r"\[\^(?! *\])(?:\\.|[^\[\]\\])+\]:(?= [ \t]*[^ \t])")
         add("Abbreviation", "PlainLine", r"\*\[[A-Za-z0-9]+\]:(?= [ \t]*\S)")
-        add("Snippet", "InlineLine", SNIPPET + r":(?= [ \t]*\S)")
+        add("Snippet", "InlineLine", SNIPPET + r":(?= [ \t]*[^ \t])")
         add("Reference", "RefDefTail", r"\[(?!\^| *\])(?:\\.|[^\[\]\\])+\]:(?=\s)")
     if not in_quote:
         add("Quote Marker", "QuoteMarks1", r">(?= |$)")

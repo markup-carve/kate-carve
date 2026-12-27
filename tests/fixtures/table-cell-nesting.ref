@@ -98,3 +98,38 @@ Table Pipe|Table Pipe
        Strong   Normal Text
                  |
                  Table Pipe
+| [x](a\\|*next*) | c |
+|||  | | ||     | ||  |
+Table Pipe|     Normal Text
+ ||  | | ||       ||  |
+ Normal Text      Table Pipe
+  |  | | ||        |  |
+  Link Escape      Normal Text
+     |   ||           |
+     Normal Text      Table Pipe
+         ||
+         Table Pipe
+          |
+          Strong
+| {% a ` %} *x* ` | c |
+|||        ||  |  ||  |
+Table Pipe Normal Text|
+ ||         |  |  ||  |
+ Normal Text|  Normal Text
+  |         |     ||  |
+  Comment   Strong|Normal Text
+                  |   |
+                  Table Pipe
+                      |
+                      Table Pipe
+| {% a \` |= *b* ` %} | c |
+||     | || ||  |     ||  |
+Table Pipe| Table Header  Table Pipe
+ |     | ||  |  |     ||
+ Normal Text Strong   Table Pipe
+       | ||     |      |
+       Escape   Table Header
+         ||            |
+         Normal Text   Normal Text
+          |
+          Table Pipe

@@ -101,3 +101,11 @@ Footnote
 - list
 |
 Normal Text
+
+|
+Normal Text
+[^a %% b]:  *hello*
+|         | |
+Footnote  Normal Text
+            |
+            Strong

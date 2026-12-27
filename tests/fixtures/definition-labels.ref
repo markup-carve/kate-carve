@@ -1,6 +1,6 @@
 A note[^my note], *one [^b* c] d* and [x][a\]b].
-|     |         | |    |      |  |    |  |     |
-Normal Text     Normal Text   Strong  Link     Normal Text
+|     |         | |    |      |  |    |  |   |
+Normal Text     Normal Text   Strong  Link   Normal Text
       |           |    |         |       |
       Footnote    Strong         Normal Text
                        |                 |

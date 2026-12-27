@@ -164,3 +164,27 @@ Table Pipe            Normal Text
   Comment               Normal Text
                            |
                            Table Pipe
+| {% a ` #} `` %} *x* ` | c |
+|||              ||  |  ||  |
+Table Pipe       Normal Text|
+ ||               |  |  ||  |
+ Normal Text      Strong|Normal Text
+  |                  |  |   |
+  Comment            Normal Text
+                        |   |
+                        Table Pipe
+                            |
+                            Table Pipe
+| {# a `` ` %} | `` b #} | *c* |
+|||                     ||||  ||
+Table Pipe              Normal Text
+ ||                      |||  ||
+ Normal Text             Table Pipe
+  |                       ||  ||
+  Editorial               Normal Text
+                           |  ||
+                           Strong
+                              ||
+                              Normal Text
+                               |
+                               Table Pipe

@@ -411,8 +411,10 @@ def within_cell(pattern):
         if parts[i] == ".":
             # Atomic, because `\\|` is an escaped backslash and a separator. A comment closes inside backticks too.
             closer = re.match(r"[*+]\?([%#])", parts[i + 1])
-            guard = rf"(?!`+[^`\n]*{closer[1]}\}})" if closer else ""
-            parts[i] = r"(?>\\[\\|`]|" + guard + CODE_SKIP.replace("skip", f"skip{i}") + r"|[^|\n])"
+            code = CODE_SKIP.replace("skip", f"skip{i}")
+            if closer:
+                code = code.replace("(?:(?!", rf"(?:(?!{closer[1]}\}}|", 1)
+            parts[i] = r"(?>\\[\\|`]|" + code + r"|[^|\n])"
         elif parts[i].startswith("[^"):
             inner = parts[i][:-1] + "|]"
             # A class that takes a backslash takes an escaped separator too.

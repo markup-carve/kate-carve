@@ -89,11 +89,16 @@ test('a bare marker right after Enter nests too', () => {
   assert.equal(kate('- a\n- \n', 1, 2).run('carveNest').text, '- a\n  - \n')
 })
 
-test('toggles a task box on bullets only', () => {
+test('toggles a task box', () => {
   assert.equal(kate('- [ ] todo\n', 0, 0).run('carveToggleTask').text, '- [x] todo\n')
   assert.equal(kate('  * [X] done\n', 0, 0).run('carveToggleTask').text, '  * [ ] done\n')
   assert.equal(kate('- [>] moved\n', 0, 0).run('carveToggleTask').text, '- [ ] moved\n')
-  assert.equal(kate('1. [x] text\n', 0, 0).run('carveToggleTask').text, '1. [x] text\n')
+  assert.equal(kate('1. [ ] go\n', 0, 0).run('carveToggleTask').text, '1. [x] go\n')
+  assert.equal(kate('. [x] go\n', 0, 0).run('carveToggleTask').text, '. [ ] go\n')
+  assert.equal(kate('a) [ ] go\n', 0, 0).run('carveToggleTask').text, 'a) [x] go\n')
+  assert.equal(kate('A.  [ ] go\n', 0, 0).run('carveToggleTask').text, 'A.  [x] go\n')
+  assert.equal(kate('{.x}\n1. [ ] go\n', 1, 0).run('carveToggleTask').text, '{.x}\n1. [x] go\n')
+  assert.equal(kate('Intro\n1. [ ] go', 1, 0).run('carveToggleTask').text, 'Intro\n1. [ ] go')
   assert.equal(kate('-{.red} [ ] item\n', 0, 0).run('carveToggleTask').text, '-{.red} [x] item\n')
   assert.equal(kate('- plain\n', 0, 0).run('carveToggleTask').text, '- plain\n')
 })

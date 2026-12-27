@@ -38,6 +38,8 @@ var CARVE_ROMANS = [[1000, "m"], [900, "cm"], [500, "d"], [400, "cd"], [100, "c"
     [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]];
 // Lines that end a paragraph without a blank line above them.
 var CARVE_INTERRUPTER = /^ *(?:`{3,}[^`]*$|:{3,}|%{3,}|\||\*{3,}[ \t]*$)/;
+// Headings, terms, captions, definitions, comments and attribute lines: no open text below them.
+var CARVE_LONE = /^ *(?:(?:={1,6}|#{1,6}|::|\^)[ \t]+\S|\[(?!\^)[^\]]+\]: |%%|\{[^{}]*\}[ \t]*$)/;
 var CARVE_CONTAINER = /^(?:[-*.:]|\w{1,9}[.)])/;
 var CARVE_BLOCK = /^(?:`{3,}(?=[^`]*$)|%{3,})/;
 var CARVE_FOOTNOTE = /^\[\^(?:[^\]\\]|\\.)+\]:(?= )/;
@@ -194,7 +196,7 @@ function carveHoldsText(text) {
         var box = carveTaskBox(item, text);
         text = box ? text.slice(box[0].length) : text;
     }
-    return !carveBlank(text) && !CARVE_INTERRUPTER.test(text) && !/^ *(?:={1,6}|#{1,6})[ \t]+\S/.test(text);
+    return !carveBlank(text) && !CARVE_INTERRUPTER.test(text) && !CARVE_LONE.test(text);
 }
 
 // A line that continues the paragraph above it, whatever its indent.
@@ -465,11 +467,11 @@ function carveShift(lines, line, direction) {
     return { first: line, last: line + out.length - 1, lines: out, column: moved.delta };
 }
 
-// Only bullets: a number below open text is prose. Any state other than open (`[x]`, `[-]`, `[>]`, ...) toggles back to open.
+// Any state other than open (`[x]`, `[-]`, `[>]`, ...) toggles back to open.
 function carveToggled(text) {
     var item = carveParseItem(text);
     var head = item ? item.indent + item.marker.length + item.attrs.length : 0;
-    var m = item && /^[-*]$/.test(item.marker) && carveTaskBox(item, text.slice(head));
+    var m = item && carveTaskBox(item, text.slice(head));
     if (!m) {
         return null;
     }
@@ -528,6 +530,11 @@ function carveToggleTask() {
     var cursor = view.cursorPosition();
     var next = carveToggled(document.line(cursor.line));
     if (next === null || carveOpaque(document.text(0, 0, cursor.line, 0), document.line(cursor.line))) {
+        return;
+    }
+    // `Intro` directly above `1. [ ] go` makes that line prose.
+    var item = carveParseItem(document.line(cursor.line));
+    if (/\w/.test(item.marker) && !carveListed(document.text().split("\n"), cursor.line, item)) {
         return;
     }
     document.editBegin();

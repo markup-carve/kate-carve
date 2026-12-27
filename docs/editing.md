@@ -103,7 +103,7 @@ three commands that measure the item above instead:
 |---|---|
 | **Carve: Nest List Item** | Moves the item under the one above it, at that item's content column, with its body and children. A number restarts at `1.` or takes the next one in an existing child list. |
 | **Carve: Un-nest List Item** | Moves the item out to its parent's level. A number follows the parent's. |
-| **Carve: Toggle Task** | Switches `[ ]` and `[x]`. |
+| **Carve: Toggle Task** | Switches `[ ]` and `[x]` on a bulleted task. |
 
 Install the file and restart Kate:
 
@@ -124,7 +124,9 @@ moves between snippet fields. The shortcut applies in every file type, so other
 files get the same fallback indent.
 
 The commands read only the plain text: they leave tab-indented items and items
-inside `>` quotes alone (the code actions above handle those).
+inside `>` quotes alone (the code actions above handle those). Inside a code or
+comment block and in front matter, Nest and Un-nest only indent, and Toggle Task
+does nothing.
 
 ## Snippets
 

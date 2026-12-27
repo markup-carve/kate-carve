@@ -17,6 +17,11 @@ function kate(text, line, column, mode = 'Carve') {
       lines: () => lines.length,
       highlightingMode: () => mode,
       line: (i) => lines[i],
+      text(l1 = 0, c1 = 0, l2 = lines.length - 1, c2 = lines[l2].length) {
+        const part = lines.slice(l1, l2 + 1)
+        part[part.length - 1] = part[part.length - 1].slice(0, c2)
+        return [part[0].slice(c1), ...part.slice(1)].join('\n')
+      },
       editBegin() {},
       editEnd() {},
       variable: () => '',
@@ -89,6 +94,7 @@ test('toggles a task box on bullets only', () => {
   assert.equal(kate('  * [X] done\n', 0, 0).run('carveToggleTask').text, '  * [ ] done\n')
   assert.equal(kate('- [>] moved\n', 0, 0).run('carveToggleTask').text, '- [ ] moved\n')
   assert.equal(kate('1. [x] text\n', 0, 0).run('carveToggleTask').text, '1. [x] text\n')
+  assert.equal(kate('-{.red} [ ] item\n', 0, 0).run('carveToggleTask').text, '-{.red} [x] item\n')
   assert.equal(kate('- plain\n', 0, 0).run('carveToggleTask').text, '- plain\n')
 })
 
@@ -104,4 +110,72 @@ test('the body follows when renumbering widens or narrows the marker', () => {
 test('outside Carve files the commands only indent', () => {
   assert.equal(kate('- a\n- b\n', 1, 2, 'Markdown').run('carveNest').text, '- a\n-   b\n')
   assert.equal(kate('- a\n    - b\n', 1, 4, 'Markdown').run('carveUnnest').text, '- a\n- b\n')
+})
+
+test('leaves brackets that are no task box alone', () => {
+  for (const text of ['- [a](url)', '- [é] résumé', '- [x](url)', '- [x]', '-  [ ] two spaces', '+ [ ] no marker', 'A. [ ] one space', '-{bad!} [ ] text', '-{:en_US} [ ] text', '-{:en-} [ ] text', '-{_foo} [ ] text']) {
+    assert.equal(kate(text, 0, 0).run('carveToggleTask').text, text)
+  }
+})
+
+test('text that only looks like a marker is no item', () => {
+  assert.equal(kate('(1) Foo\n(2) Bar', 1, 0).run('carveNest').text, '(1) Foo\n    (2) Bar')
+  assert.equal(kate('A. Foo\nB. Bar', 1, 0).run('carveNest').text, 'A. Foo\n    B. Bar')
+  assert.equal(kate('- a\n+ b', 1, 0).run('carveNest').text, '- a\n    + b')
+  for (const text of ['.{.red} . b', '.  . b']) assert.equal(kate(`- a\n${text}`, 1, 0).run('carveNest').text, `- a\n    ${text}`)
+  assert.equal(kate('- a\ndid. b', 1, 0).run('carveNest').text, '- a\n    did. b')
+})
+
+test('attributes on the marker move with the item and do not widen its content column', () => {
+  assert.deepEqual(kate('- a\n-{.red} item', 1, 10).run('carveNest'), { text: '- a\n  -{.red} item', cursor: { line: 1, column: 12 } })
+  assert.equal(kate('- a\n  -{.red k="}"} item', 1, 0).run('carveUnnest').text, '- a\n-{.red k="}"} item')
+  assert.equal(kate('-{.red} a\n- b', 1, 2).run('carveNest').text, '-{.red} a\n  - b')
+  assert.equal(kate('1. a\n2.{.red} b', 1, 3).run('carveNest').text, '1. a\n   1.{.red} b')
+})
+
+test('code, comments and front matter hold no items', () => {
+  const blocks = [
+    '```txt\n1. a\n2. b\n```',
+    '- a\n  ````\n  ```\n  2. b\n  ````',
+    '- [ ] ```\n  - a\n  2. b\n  ```',
+    ':: term\n:  ```\n   1. a\n   2. b\n   ```',
+    '%%%\n1. a\n2. b\n%%%',
+    '---\n1. a\n2. b\n---',
+    '--- toml\n1. a\n2. b\n---',
+    '- a\n\n  ```\n\tcode\n  2. b\n  ```',
+    '- a\n\n\t```\n    2. b\n\t```',
+    '[^n]: ```\n  2. b\n  ```',
+    'A.  [ ] ```\n    2. b\n    ```',
+  ]
+  for (const text of blocks) {
+    const lines = text.split('\n')
+    const at = lines.findIndex((l) => l.trim() === '2. b')
+    const nested = lines.slice()
+    nested[at] = `    ${lines[at]}`
+    assert.equal(kate(text, at, 0).run('carveNest').text, nested.join('\n'))
+    lines[at] = lines[at].replace('2. b', '- [ ] b')
+    assert.equal(kate(lines.join('\n'), at, 0).run('carveToggleTask').text, lines.join('\n'))
+  }
+})
+
+test('items after a block are items again', () => {
+  const before = [
+    '```\n```js\n```',
+    '- x\n  ```\n  unfinished',
+    '%%%\n```\n%%%%',
+    '- %%%\n%%%',
+    '> ```\n> quoted\n> ```',
+    ':: term\n:  ```\n   code\n   ```',
+    'a ```b` c',
+    '[^n]: ```\n  code\n  ```',
+    'text\n[^n]: ```',
+    '- [^n]: ```',
+    '- item\n[^a]\n  %%%',
+    '[^a]: ```\n  ```\n[^b]: ```\n  ```',
+    '::: note\n\n---yaml',
+  ]
+  for (const text of before) {
+    const last = text.split('\n').length
+    assert.equal(kate(`${text}\n\n- [ ] b`, last + 1, 0).run('carveToggleTask').text, `${text}\n\n- [x] b`)
+  }
 })

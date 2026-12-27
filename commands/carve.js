@@ -39,7 +39,7 @@ var CARVE_ROMANS = [[1000, "m"], [900, "cm"], [500, "d"], [400, "cd"], [100, "c"
 // Lines that end a paragraph without a blank line above them.
 var CARVE_INTERRUPTER = /^ *(?:`{3,}[^`]*$|:{3,}|%{3,}|\||\*{3,}[ \t]*$)/;
 // Headings, terms, captions, definitions, comments and attribute lines: no open text below them.
-var CARVE_LONE = /^ *(?:(?:={1,6}|#{1,6}|::|\^)[ \t]+\S|\[(?!\^)[^\]]+\]: |%%|\{[^{}]*\}[ \t]*$)/;
+var CARVE_LONE = /^ *(?:(?:={1,6}|#{1,6}|::|\^)[ \t]+\S|\[(?!\^)[^\]]+\]: |%%|---[ \t]*$|\{[^{}]*\}[ \t]*$)/;
 var CARVE_CONTAINER = /^(?:[-*.:]|\w{1,9}[.)])/;
 var CARVE_BLOCK = /^(?:`{3,}(?=[^`]*$)|%{3,})/;
 var CARVE_FOOTNOTE = /^\[\^(?:[^\]\\]|\\.)+\]:(?= )/;
@@ -201,7 +201,16 @@ function carveHoldsText(text) {
 
 // A line that continues the paragraph above it, whatever its indent.
 function carveLazy(lines, line) {
-    return line > 0 && !carveParseItem(lines[line]) && !CARVE_INTERRUPTER.test(lines[line]) && carveHoldsText(lines[line - 1]);
+    if (line === 0 || carveParseItem(lines[line]) || CARVE_INTERRUPTER.test(lines[line]) || !carveHoldsText(lines[line - 1])) {
+        return false;
+    }
+    // An indented line above may be the end of a block that was never closed.
+    var top = line - 1;
+    while (top > 0 && carveIndentOf(lines[top]) > carveIndentOf(lines[line]) && !carveBlank(lines[top - 1])) {
+        top--;
+    }
+    var above = lines.slice(top, line - 1).concat("").join("\n");
+    return !/`{3}|%{3}/.test(above) || !carveOpaque(above, lines[line - 1]);
 }
 
 // Last line of the item that starts at `line`: deeper lines, and blank or lazy
@@ -260,6 +269,9 @@ function carveParent(lines, line, item) {
 // inside an item and at 1, `a` or `i`, so `2024. was` there is prose.
 function carveListed(lines, line, item) {
     var parent = item.indent > 0 ? carveParent(lines, line, item) : null;
+    while (parent && !carveListed(lines, parent.line, parent.item)) {
+        parent = carveParent(lines, parent.line, parent.item);
+    }
     if (!parent) {
         // Not in an item: fast answer for a run of lines that starts with a list.
         var top = line;
@@ -338,7 +350,8 @@ function carveNext(marker, style) {
         });
         next = style === "I" ? next.toUpperCase() : next;
     }
-    return next + ord[2];
+    // Carve reads no marker of more than nine digits or letters.
+    return next.length > 9 ? null : next + ord[2];
 }
 
 function carveSameDelimiter(marker, other) {
@@ -376,12 +389,14 @@ function carveMarkerAt(lines, line, column, marker, style, stop) {
 // Lines line..end of an item, moved to column `target` with a new marker.
 function carveRewrite(lines, line, item, end, target, marker) {
     var gap = item.content - item.indent - item.marker.length;
-    var widen = gap < 2 && /^[A-Z]+\.$/.test(marker) ? " " : "";
+    var wide = /^[A-Z]+\.$/;
+    var widen = gap < 2 && wide.test(marker) ? " " : "";
+    var narrow = gap === 2 && wide.test(item.marker) && !wide.test(marker) ? 1 : 0;
     // The body follows the content column, which also moves when renumbering
     // changes the marker width (`9.` to `10.`).
-    var delta = target + marker.length + widen.length - item.indent - item.marker.length;
+    var delta = target + marker.length + widen.length - narrow - item.indent - item.marker.length;
     var head = item.indent + item.marker.length;
-    var out = [" ".repeat(target) + marker + item.attrs + widen + lines[line].slice(head + item.attrs.length)];
+    var out = [" ".repeat(target) + marker + item.attrs + widen + lines[line].slice(head + item.attrs.length + narrow)];
     for (var i = line + 1; i <= end; i++) {
         var current = lines[i];
         if (!carveBlank(current)) {
@@ -400,6 +415,7 @@ function carveAdopt(lines, line, moved, column) {
     var out = moved.lines.slice();
     var last = out.length;
     var style = "";
+    var source = "";
     var marker = null;
     for (var i = next; i < lines.length; i++) {
         var item = carveParseItem(lines[i]);
@@ -410,17 +426,18 @@ function carveAdopt(lines, line, moved, column) {
         if (!item || item.indent !== column) {
             break;
         }
+        var own = CARVE_ORDINAL.test(item.marker) ? carveStyle(lines, i, item) : "";
         if (last === moved.lines.length) {
-            style = CARVE_ORDINAL.test(item.marker) ? carveStyle(lines, i, item) : "";
+            source = style = own;
             var above = lines.slice(0, line).concat(moved.lines);
             marker = carveMarkerAt(above, next, target, item.marker, style, line);
-            if (style) {
+            if (style && marker) {
                 // A list already there may count in letters where the adopted one had numbers.
                 above.push(" ".repeat(target) + marker + "  x");
                 style = carveStyle(above, next, carveParseItem(above[next]));
             }
         } else {
-            marker = style && carveSameDelimiter(marker, item.marker) ? carveNext(marker, style) : null;
+            marker = marker && style && own === source && carveSameDelimiter(marker, item.marker) ? carveNext(marker, style) : null;
         }
         if (!marker && target === column) {
             break;
@@ -467,6 +484,9 @@ function carveShift(lines, line, direction) {
         if (carveSameDelimiter(marker, parent.item.marker)) {
             marker = carveNext(parent.item.marker, carveStyle(lines, parent.line, parent.item));
         }
+    }
+    if (!marker) {
+        return null;
     }
     var moved = carveRewrite(lines, line, item, carveBlockEnd(lines, line, item), target, marker);
     var out = direction === "indent" ? moved.lines : carveAdopt(lines, line, moved, item.indent);
@@ -540,7 +560,7 @@ function carveToggleTask() {
     }
     // `Intro` directly above `1. [ ] go` makes that line prose.
     var item = carveParseItem(document.line(cursor.line));
-    if (/\w/.test(item.marker) && !carveListed(document.text().split("\n"), cursor.line, item)) {
+    if (/[\w.]/.test(item.marker) && !carveListed(document.text().split("\n"), cursor.line, item)) {
         return;
     }
     document.editBegin();

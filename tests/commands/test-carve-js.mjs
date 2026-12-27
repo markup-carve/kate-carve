@@ -218,3 +218,29 @@ test('siblings below an un-nested item become a list of their own', () => {
 test('siblings that join a list in another style continue that style', () => {
   assert.equal(kate('a. x\n   1. y\n      a. z\n   2. b\n   3. c', 1, 0).run('carveUnnest').text, 'a. x\nb. y\n   a. z\n   b. b\n   c. c')
 })
+
+test('a task keeps its box when the marker changes its style', () => {
+  assert.equal(kate('1. x\n   A.  [ ] y\n       z', 1, 0).run('carveUnnest').text, '1. x\n2. [ ] y\n   z')
+})
+
+test('a list in another style below the adopted siblings stays its own', () => {
+  assert.equal(kate('1. x\n   1. a\n   2. b\n   a. c\n   b. d', 1, 0).run('carveUnnest').text, '1. x\n2. a\n   1. b\n   a. c\n   b. d')
+})
+
+test('text below an unclosed block does not belong to the item', () => {
+  assert.equal(kate('- a\n- b\n  %%%\n  hidden\nout\n\n  - c', 1, 0).run('carveNest').text, '- a\n  - b\n    %%%\n    hidden\nout\n\n  - c')
+})
+
+test('a list may start right below front matter', () => {
+  assert.equal(kate('---\nt: X\n---\n1. a\n2. b', 4, 0).run('carveNest').text, '---\nt: X\n---\n1. a\n   1. b')
+})
+
+test('a numbered line in a paragraph is no task', () => {
+  for (const text of ['Intro\n1. a\n   1. [ ] b', 'Intro\n. [ ] b']) {
+    assert.equal(kate(text, text.split('\n').length - 1, 0).run('carveToggleTask').text, text)
+  }
+})
+
+test('no marker grows past nine characters', () => {
+  assert.equal(kate('999999999. a\n           1. b', 1, 0).run('carveUnnest').text, '999999999. a\n       1. b')
+})

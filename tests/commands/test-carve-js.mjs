@@ -237,7 +237,7 @@ test('a list may start right below front matter', () => {
 })
 
 test('a numbered line in a paragraph is no task', () => {
-  for (const text of ['Intro\n1. a\n   1. [ ] b', 'Intro\n. [ ] b', 'Intro\n---\n1. [ ] b']) {
+  for (const text of ['Intro\n1. a\n   1. [ ] b', 'Intro\n. [ ] b', 'Intro\n---\n1. [ ] b', 'Intro\n---yaml\nt: X\n---\n1. [ ] b', '```\n\n---yaml\n```\nIntro\n---\n1. [ ] b']) {
     assert.equal(kate(text, text.split('\n').length - 1, 0).run('carveToggleTask').text, text)
   }
 })

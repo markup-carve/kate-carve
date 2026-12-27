@@ -274,7 +274,11 @@ function carveMetadataEnd(lines, line) {
     }
     for (var i = line - 1; i >= 0; i--) {
         if (/^---(?: ?[A-Za-z0-9]+)?[ \t]*$/.test(lines[i])) {
-            return i === 0 || /\w/.test(lines[i]);
+            return i === 0 || /\w/.test(lines[i]) && carveBlank(lines[i - 1]);
+        }
+        // A fence in between: the opener may be part of an example.
+        if (/^\s*(?:`{3}|%{3})/.test(lines[i])) {
+            return false;
         }
     }
     return false;

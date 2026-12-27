@@ -1,0 +1,22 @@
+```carve
+|
+Fence
+= Example
+||
+Heading Marker
+ |
+ Heading
+--- yaml
+|
+Normal Text
+```
+|
+Fence
+
+|
+Normal Text
+# After
+||
+Heading Marker
+ |
+ Heading

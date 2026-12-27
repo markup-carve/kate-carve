@@ -83,7 +83,9 @@ PHP_FENCE_LENGTHS = range(3, 10)
 # Quote depth is counted up to this; a continuation row must match its row's depth.
 MAX_QUOTE_DEPTH = 6
 # C2-B-014, -019, -200: the lines that end a paragraph without a blank line.
-INTERRUPTER = r"`{3,}(?=[^`]*$)|:{3,}|%{3,}|\||\*{3,}[ \t]*$"
+# A sigil (`|`, `>`, `{`, `"`) needs a space before it to open a div.
+DIV_OPEN = r":{3,}(?=[ A-Za-z0-9_-]|[ \t]*$)"
+INTERRUPTER = r"`{3,}(?=[^`]*$)|" + DIV_OPEN + r"|%{3,}|\||\*{3,}[ \t]*$"
 # C2-B-197, -198: a paragraph of one image or display math line takes a caption.
 CAPTIONED_LINE = (r"(?:!(?<alt>\[(?:[^\[\]\\]|\\.|(?&alt))*\])"
                   r"(?:(?<dst>\((?:[^()\\]|\\.|(?&dst))*\))|\[[^\]]+\]|(?<=[^\s\[]\])\[\])"
@@ -175,13 +177,13 @@ def block_rules(w, depth, chain=False):
     # Of the divs only a figure group and a quote (`::: >`) take a caption (C2-B-147).
     quote_context = f"QuotedFigureGroup{depth}" if in_quote else "ItemFigureGroup" if chain else "FigureGroup"
     add("Quote Marker", quote_context,
-        r"(:{3,})(?=[ \t]*>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)")
+        r"(:{3,})(?= +>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)")
     if anchored:
-        add("Div", "FigureGroup", r"(:{3,})(?=[ \t]*figure[ \t]*(?:\{[^{}]+\}[ \t]*)*$)")
+        add("Div", "FigureGroup", r"(:{3,})(?= *figure[ \t]*(?:\{[^{}]+\}[ \t]*)*$)")
         add("Div", "#stay", r":{3,}[ \t]*$")
-        add("Div", "LineBlock", r"(:{3,})(?=[ \t]*[|\\][ \t]*$)")
-    add("Div", "DivLine", r":{3,}")
-    add("Attribute", "#stay", r"(?:\{[#.a-zA-Z%][^{}]*\})+[ \t]*$")
+        add("Div", "LineBlock", r"(:{3,})(?= +[|\\][ \t]*$)")
+    add("Div", "DivLine", DIV_OPEN)
+    add("Attribute", "AfterBlank" if anchored else "#stay", r"(?:\{[#.a-zA-Z%][^{}]*\})+[ \t]*$")
     if anchored:
         add("Footnote", "InlineLine", r"\[\^[^\]\s]+\]:")
         add("Abbreviation", "PlainLine", r"\*\[[A-Za-z0-9]+\]:(?= \S)")
@@ -202,25 +204,32 @@ def block_rules(w, depth, chain=False):
 
 
 # An info string that holds a backtick makes the line no opener (C2-B-118).
-def fence_openers(w, langs, anchored):
-    where = {"firstNonSpace": "true"} if anchored else {}
+# `into` prefixes the contexts of a fence in an item.
+def fence_openers(w, langs, into=""):
+    where = {} if into else {"firstNonSpace": "true"}
 
     def go(context):
-        return context if anchored else f"Item{context}"
+        return into + context
 
     w(rule("RegExpr", attribute="Fence", context=go("RawFence"),
-           String=r"(`{3,})=[A-Za-z]\w*\s*$", beginRegion="fence", **where))
-    if "php" in langs and anchored:
+           String=r"(`{3,}) ?=[A-Za-z]\w*\s*$", beginRegion="fence", **where))
+    if "php" in langs and into != "Item":
         words = word_alt(langs["php"]["words"])
         for n in PHP_FENCE_LENGTHS:
             w(rule("RegExpr", attribute="Fence", context=go(f"FencePhp{n}"),
-                   String=rf"(`{{{n}}}(?!`))(?=[^`]*$)((?:{words}){INFO_END}{FENCE_HEAD})", beginRegion="fence", **where))
+                   String=rf"(`{{{n}}}(?!`))(?=[^`]*$)( ?(?:{words}){INFO_END}{FENCE_HEAD})", beginRegion="fence", **where))
     for lang, spec in langs.items():
         w(rule("RegExpr", attribute="Fence", context=go(f"Fence_{lang}"),
-               String=rf"(`{{3,}})(?=[^`]*$)((?:{word_alt(spec['words'])}){INFO_END}{FENCE_HEAD})",
+               String=rf"(`{{3,}})(?=[^`]*$)( ?(?:{word_alt(spec['words'])}){INFO_END}{FENCE_HEAD})",
                beginRegion="fence", **where))
     w(rule("RegExpr", attribute="Fence", context=go("FenceGeneric"),
            String=rf"(`{{3,}})(?=[^`]*$)({FENCE_HEAD_ANY})", beginRegion="fence", **where))
+
+
+def metadata_openers(w, metadata, go="", gap=" ?"):
+    for fmt, _ctx in metadata:
+        w(rule("RegExpr", attribute="Frontmatter Marker", context=f"{go}Meta_{fmt}",
+               String=rf"---{gap}{fmt}[ \t]*$", column="0", beginRegion="frontmatter"))
 
 
 def fence_head_attrs(w):
@@ -264,14 +273,42 @@ def build():
             w(rule("IncludeRules", context=ctx, includeAttrib="true"))
         w("      </context>")
 
-    w('      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">')
+    # Only the top level has items and metadata; other contexts include Blocks.
+    w('      <context name="Normal" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="AfterBlank">')
+    w(rule("RegExpr", attribute="Normal Text", context="AfterBlank", String=r"[ \t]+$", column="0"))
+    w(rule("RegExpr", attribute="Normal Text", context="Item", String=LIST_MARKER, column="0", lookAhead="true"))
+    w(rule("RegExpr", attribute="Normal Text", context="IndentedItem", String=LIST_MARKER, firstNonSpace="true", lookAhead="true"))
+    w(rule("IncludeRules", context="Blocks"))
+    w("      </context>")
+    # Metadata opens after a blank line or an attribute line (C2-B-232).
+    for name, go in (("AfterBlank", "#pop!"), ("ItemAfterBlank", "#pop#pop!")):
+        w(f'      <context name="{name}" attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#pop">')
+        w(rule("RegExpr", attribute="Normal Text", context="#stay", String=r"[ \t]+(?=$|%%(?!%))", column="0"))
+        w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
+        metadata_openers(w, metadata, go)
+        w("      </context>")
+    # An item lasts until a line at column 0 that is no item. A fence inside it ends there too,
+    # but next to an indented marker the fence may be a block of its own.
+    for name in ("Item", "IndentedItem"):
+        w(f'      <context name="{name}" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="ItemAfterBlank">')
+        w(rule("RegExpr", attribute="Normal Text", context="#pop", String=rf"^(?!{LIST_MARKER})[^ \t]", lookAhead="true"))
+        w(rule("RegExpr", attribute="Normal Text", context="ItemAfterBlank", String=r"[ \t]+$", column="0"))
+        if name == "Item":
+            w(rule("RegExpr", attribute="Normal Text", context="ItemFenceOpen", String=r"(?<=[ \t])`{3,}(?=[^`]*$)",
+                   firstNonSpace="true", lookAhead="true"))
+        else:
+            w(rule("RegExpr", attribute="Normal Text", context="#pop!Item", String=LIST_MARKER, column="0", lookAhead="true"))
+        w(rule("IncludeRules", context="Blocks"))
+        w("      </context>")
+    w('      <context name="ItemFenceOpen" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop">')
+    fence_openers(w, langs, "#pop!Item")
+    w("      </context>")
+
+    w('      <context name="Blocks" attribute="Normal Text" lineEndContext="#stay">')
     w(rule("RegExpr", attribute="Comment", context="CommentBlock",
            String=r"(%{3,}).*$", firstNonSpace="true", beginRegion="comment"))
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
-    for fmt, _ctx in metadata:
-        w(rule("RegExpr", attribute="Frontmatter Marker", context=f"Meta_{fmt}",
-               String=rf"---{fmt}\s*$", column="0", beginRegion="frontmatter"))
-    fence_openers(w, langs, anchored=True)
+    fence_openers(w, langs)
     block_rules(w, 0)
     w(rule("RegExpr", attribute="Normal Text", context="ImageLine", String=CAPTIONED_LINE,
            firstNonSpace="true", lookAhead="true"))
@@ -301,14 +338,14 @@ def build():
     # Below a quote's text line: a caption (C2-B-018), or anything else goes on.
     w('      <context name="AfterQuoteLine" attribute="Normal Text" lineEndContext="#stay" '
       'lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">')
-    w(rule("RegExpr", attribute="Normal Text", context="#pop#pop", String=r"[ \t]+$", column="0"))
+    w(rule("RegExpr", attribute="Normal Text", context="#pop#pop!AfterBlank", String=r"[ \t]+$", column="0"))
     w(rule("RegExpr", attribute="Caption Marker", context="#pop#pop!Caption", String=r"\^(?= )", firstNonSpace="true"))
     w("      </context>")
     w('      <context name="PlainLine" attribute="Normal Text" lineEndContext="#pop"/>')
 
     w('      <context name="CommentBlock" attribute="Comment" lineEndContext="#stay" dynamic="true">')
     w(rule("RegExpr", attribute="Comment", context="#pop",
-           String=r"^\s*%1(?!%)\s*$", dynamic="true", endRegion="comment"))
+           String=r"^\s*%1%*\s*$", dynamic="true", endRegion="comment"))
     w(rule("DetectSpaces", attribute="Comment"))
     w(rule("IncludeRules", context="##Comments"))
     w("      </context>")
@@ -342,7 +379,8 @@ def build():
             for kind, attrs in FENCE_EXTRA.get(lang, []):
                 w(rule(kind, **{"context": "#stay", **attrs}))
             if spec["context"] == "self":
-                w(rule("IncludeRules", context="Normal"))
+                metadata_openers(w, metadata, gap="")
+                w(rule("IncludeRules", context="Blocks"))
             else:
                 w(rule("IncludeRules", context=spec["context"], includeAttrib="true"))
             w("      </context>")
@@ -350,29 +388,36 @@ def build():
     w('      <context name="AfterFence" attribute="Normal Text" lineEndContext="#stay" '
       'lineEmptyContext="#pop" fallthroughContext="#pop">')
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r"[ \t]+$", column="0"))
+    w(rule("RegExpr", attribute="Normal Text", context="#pop!AfterBlank", String=r"[ \t]+$", column="0"))
     w(rule("DetectSpaces", attribute="Normal Text"))
     w(rule("RegExpr", attribute="Caption Marker", context="#pop!Caption", String=r"\^(?= )", firstNonSpace="true"))
     w("      </context>")
-    w('      <context name="ItemAfterFence" attribute="Normal Text" lineEndContext="#stay" '
-      'lineEmptyContext="#pop" fallthroughContext="#pop">')
-    w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r"[ \t]+$", column="0"))
-    w(rule("RegExpr", attribute="Caption Marker", context="#pop!Caption", String=r"(?<=[ \t])\^(?= )",
-           firstNonSpace="true"))
-    w("      </context>")
+    # A figure group can also sit in embedded Carve, where no item is below it.
+    for name, blank in (("ItemAfterFence", "ItemAfterBlank"), ("ItemAfterGroup", "AfterBlank")):
+        w(f'      <context name="{name}" attribute="Normal Text" lineEndContext="#stay" '
+          'lineEmptyContext="#pop" fallthroughContext="#pop">')
+        w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
+        w(rule("RegExpr", attribute="Normal Text", context=f"#pop!{blank}", String=r"[ \t]+$", column="0"))
+        w(rule("DetectSpaces", attribute="Normal Text"))
+        w(rule("RegExpr", attribute="Caption Marker", context="#pop!Caption", String=r"(?<=[ \t])\^(?= )",
+               firstNonSpace="true"))
+        w("      </context>")
 
-    if "php" in langs:
+    for item in ("", "Item") if "php" in langs else ():
+        leave = [rule("RegExpr", attribute="Normal Text", context="#pop", String=r"^[^ \t]", lookAhead="true")] if item else []
         for n in PHP_FENCE_LENGTHS:
             close = rf"^\s*`{{{n},}}\s*$"
-            w(f'      <context name="FencePhp{n}" attribute="Code" lineEndContext="#stay" dynamic="true">')
-            w(rule("RegExpr", attribute="Fence", context="#pop!AfterFence", String=close, endRegion="fence"))
+            w(f'      <context name="{item}FencePhp{n}" attribute="Code" lineEndContext="#stay" dynamic="true">')
+            w(rule("RegExpr", attribute="Fence", context=f"#pop!{item}AfterFence", String=close, endRegion="fence"))
+            lines.extend(leave)
             fence_head_attrs(w)
             w(rule("RegExpr", attribute="Embedded Keyword", context="#stay", String=r"<\?(?:php\b|=)?"))
-            w(rule("StringDetect", attribute="Embedded Keyword", context=f"FencePhpHtml{n}", String="?>"))
+            w(rule("StringDetect", attribute="Embedded Keyword", context=f"{item}FencePhpHtml{n}", String="?>"))
             w(rule("IncludeRules", context=langs["php"]["context"], includeAttrib="true"))
             w("      </context>")
-            w(f'      <context name="FencePhpHtml{n}" attribute="Code" lineEndContext="#stay">')
+            w(f'      <context name="{item}FencePhpHtml{n}" attribute="Code" lineEndContext="#stay">')
             w(rule("RegExpr", attribute="Fence", context="#pop", String=close, lookAhead="true"))
+            lines.extend(leave)
             w(rule("RegExpr", attribute="Embedded Keyword", context="#pop", String=r"<\?(?:php\b|=)?"))
             w(rule("IncludeRules", context="##HTML", includeAttrib="true"))
             w("      </context>")
@@ -389,15 +434,15 @@ def build():
     w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"[ \t]*figure(?=[ \t]*(?:\{|$))"))
     w(rule("RegExpr", attribute="Attribute", context="#stay", String=r"[ \t]*\{[^{}]+\}"))
     w(rule("RegExpr", attribute="Quote Marker", context="NestedDiv",
-           String=r"(:{3,})(?=[ \t]*>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)", firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Div", context="NestedDiv", String=r"(:{3,})(?=[ \t]*\S)", firstNonSpace="true"))
-    w(rule("IncludeRules", context="Normal"))
+           String=r"(:{3,})(?= +>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)", firstNonSpace="true"))
+    w(rule("RegExpr", attribute="Div", context="NestedDiv", String="(" + DIV_OPEN + r")(?=[ \t]*\S)", firstNonSpace="true"))
+    w(rule("IncludeRules", context="Blocks"))
     w("      </context>")
     w('      <context name="ItemFigureGroup" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')
     w(rule("RegExpr", attribute="Normal Text", context="#pop#pop", String=r"^[^ \t]", lookAhead="true"))
-    w(rule("RegExpr", attribute="Div", context="#pop!ItemAfterFence",
+    w(rule("RegExpr", attribute="Div", context="#pop!ItemAfterGroup",
            String=r"^\s*%1:*[ \t]*$", dynamic="true"))
-    w(rule("IncludeRules", context="Normal"))
+    w(rule("IncludeRules", context="Blocks"))
     w("      </context>")
     for depth in range(1, MAX_QUOTE_DEPTH + 1):
         close = rf"^\s*(?:>\s*){{{depth}}}%1:*[ \t]*$"
@@ -405,7 +450,7 @@ def build():
           'lineEndContext="#stay" dynamic="true">')
         w(rule("RegExpr", attribute="Quote Marker", context="#pop!QuotedFigureClose",
                String=close, dynamic="true", lookAhead="true"))
-        w(rule("IncludeRules", context="Normal"))
+        w(rule("IncludeRules", context="Blocks"))
         w("      </context>")
     w('      <context name="QuotedFigureClose" attribute="Normal Text" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Quote Marker", context="#stay", String=r"^\s*(?:>\s*)+"))
@@ -414,9 +459,9 @@ def build():
     w('      <context name="NestedDiv" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')
     w(rule("RegExpr", attribute="Div", context="#pop", String=r"^\s*%1:*[ \t]*$", dynamic="true"))
     w(rule("RegExpr", attribute="Quote Marker", context="NestedDiv",
-           String=r"(:{3,})(?=[ \t]*>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)", firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Div", context="NestedDiv", String=r"(:{3,})(?=[ \t]*\S)", firstNonSpace="true"))
-    w(rule("IncludeRules", context="Normal"))
+           String=r"(:{3,})(?= +>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)", firstNonSpace="true"))
+    w(rule("RegExpr", attribute="Div", context="NestedDiv", String="(" + DIV_OPEN + r")(?=[ \t]*\S)", firstNonSpace="true"))
+    w(rule("IncludeRules", context="Blocks"))
     w("      </context>")
     w('      <context name="LineBlock" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')
     w(rule("RegExpr", attribute="Div", context="#pop!AfterFence", String=r"^\s*%1:*[ \t]*$", dynamic="true"))
@@ -451,7 +496,7 @@ def build():
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
     w('      <context name="DefListGap" attribute="Normal Text" lineEndContext="#stay" '
-      'lineEmptyContext="#stay" fallthroughContext="#pop#pop">')
+      'lineEmptyContext="#stay" fallthroughContext="#pop#pop!AfterBlank">')
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
     w(rule("RegExpr", attribute="Normal Text", context="#stay", String=r"[ \t]+$", column="0"))
     w(rule("DetectSpaces", attribute="Normal Text"))
@@ -483,7 +528,7 @@ def build():
     w('      <context name="Paragraph" attribute="Normal Text" lineEndContext="#stay" '
       'lineEmptyContext="#pop">')
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r"[ \t]+$", column="0"))
+    w(rule("RegExpr", attribute="Normal Text", context="#pop!AfterBlank", String=r"[ \t]+$", column="0"))
     w(rule("RegExpr", attribute="Normal Text", context="#pop", String=INTERRUPTER,
            firstNonSpace="true", lookAhead="true"))
     w(rule("IncludeRules", context="Inline"))
@@ -497,14 +542,14 @@ def build():
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
     w(rule("RegExpr", attribute="Caption Marker", context="#pop#pop!Caption", String=r"\^(?= )",
            firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="#pop#pop", String=r"[ \t]+$", column="0"))
+    w(rule("RegExpr", attribute="Normal Text", context="#pop#pop!AfterBlank", String=r"[ \t]+$", column="0"))
     w(rule("DetectSpaces", attribute="Normal Text"))
     w("      </context>")
     # An item's paragraph: a list marker continues the list (C2-B-015).
     w('      <context name="ListParagraph" attribute="Normal Text" lineEndContext="#stay" '
       'lineEmptyContext="#pop">')
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r"[ \t]+$", column="0"))
+    w(rule("RegExpr", attribute="Normal Text", context="#pop!AfterBlank", String=r"[ \t]+$", column="0"))
     w(rule("RegExpr", attribute="Normal Text", context="#pop", String=INTERRUPTER + "|" + LIST_MARKER,
            firstNonSpace="true", lookAhead="true"))
     w(rule("IncludeRules", context="Inline"))
@@ -515,7 +560,7 @@ def build():
       'fallthroughContext="#pop!ListParagraph">')
     w(rule("RegExpr", attribute="Task", context="#stay", String=r" \[[ xX_/!\->?]\](?= [ \t]*\S)"))
     w(rule("DetectSpaces", attribute="Normal Text"))
-    fence_openers(w, langs, anchored=False)
+    fence_openers(w, langs, "Item")
     block_rules(w, 0, chain=True)
     w("      </context>")
     w('      <context name="AfterListMarkerInQuote" attribute="Normal Text" lineEndContext="#pop" '
@@ -540,7 +585,7 @@ def build():
         w(f'      <context name="{q}AfterTableRow" attribute="Normal Text" lineEndContext="#stay" '
           'lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">')
         w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
-        w(rule("RegExpr", attribute="Normal Text", context="#pop#pop", String=r"[ \t]+$", column="0"))
+        w(rule("RegExpr", attribute="Normal Text", context="#pop#pop!AfterBlank", String=r"[ \t]+$", column="0"))
         w(rule("DetectSpaces", attribute="Normal Text"))
         if d:
             w(rule("RegExpr", attribute="Quote Marker", context=f"#pop#pop!{q}Continuation",

@@ -2,8 +2,8 @@
 
 ## What it highlights
 
-- Frontmatter on line 1 and `---yaml`, `---toml` and `---json` metadata blocks,
-  with their own language inside
+- Frontmatter on line 1 and `---yaml`, `---toml` and `---json` metadata blocks
+  below a blank line or an attribute line, with their own language inside
 - Headings (`=` and `#`), the `***` break, divs and admonitions (`:::`)
 - Block quotes, with lists, headings and tables inside them
 - Lists: `-` and `*`, `1.` and `1)`, letters, roman numerals, the
@@ -45,6 +45,10 @@ Emphasis and strong pair the way Carve does, so `and/or`, `/usr/bin` and
 - An embedded language that ends in an open construct (an unclosed string, for
   example) can hide the closing fence, as it does in Kate's Markdown mode. An
   indented fence, as in a list item, is more exposed to this.
+- An unclosed fence in a list item ends at the first line without an indent, not
+  at a less indented item of an outer list.
+- A metadata block after a blank line inside a `:::` div is colored, although
+  Carve reads it as text there.
 - Blocks nested in footnotes and descriptions, comments and references that
   wrap, and captions of includes are not followed. A caption below a quote is
   recognized only after a quoted text line.

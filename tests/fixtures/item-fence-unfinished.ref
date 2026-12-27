@@ -1,0 +1,156 @@
+- a
+||
+List Marker
+ |
+ Normal Text
+  ```
+| |
+Normal Text
+  |
+  Fence
+  x
+|
+Code
+- b
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+= Topic
+||
+Heading Marker
+ |
+ Heading
+
+|
+Normal Text
+1. a
+| |
+List Marker
+  |
+  Normal Text
+
+|
+Normal Text
+   ``` js
+|  |
+Normal Text
+   |
+   Fence
+   return
+|  |
+Normal Text
+   |
+   ControlFlow
+= Next
+||
+Heading Marker
+ |
+ Heading
+
+|
+Normal Text
+- a
+||
+List Marker
+ |
+ Normal Text
+  ```php
+| |
+Normal Text
+  |
+  Fence
+  echo 1 ?><b>
+| |   |||| |||
+PHP Text|Embedded Keyword
+  |   |||  |||
+  Keyword  Element Symbols
+      |||   ||
+      PHP Text
+       ||   ||
+       Decimal
+        |   ||
+        PHP Text
+            ||
+            Element
+             |
+             Element Symbols
+  text
+|
+Normal Text
+- b
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+- a
+||
+List Marker
+ |
+ Normal Text
+  - b
+| ||
+Normal Text
+  ||
+  List Marker
+   |
+   Normal Text
+    ```
+|   |
+Normal Text
+    |
+    Fence
+    x
+|
+Code
+    ```
+|
+Fence
+    %% c
+|   |
+Normal Text
+    |
+    Comment
+    ^ Caption
+|   ||
+Normal Text
+    ||
+    Caption Marker
+     |
+     Caption
+  - c
+| ||
+Normal Text
+  ||
+  List Marker
+   |
+   Normal Text
+
+|
+Normal Text
+- ```
+|||
+List Marker
+ ||
+ Normal Text
+  |
+  Fence
+  x
+|
+Code
+  ```
+|
+Fence
+  ^ Caption
+| ||
+Normal Text
+  ||
+  Caption Marker
+   |
+   Caption

@@ -1,0 +1,147 @@
+| a | b | c |
+||  ||  ||  |
+Table Pipe  Table Pipe
+ |  ||  ||
+ Normal Text
+    ||  ||
+    Table Pipe
+     |  ||
+     Normal Text
+        ||
+        Table Pipe
+         |
+         Normal Text
++ d | < | ^ |
+||  ||  ||  |
+Table Pipe  Table Pipe
+ |  ||  ||
+ Normal Text
+    ||  ||
+    Table Pipe
+     |  ||
+     Normal Text
+        ||
+        Table Pipe
+         |
+         Normal Text
+
+|
+Normal Text
+| a | b |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
++ c |= d |
+||  ||   |
+Table Pipe
+ |  ||   |
+ Normal Text
+    ||   |
+    Table Pipe
+     |   |
+     Normal Text
+         |
+         Table Pipe
+
+|
+Normal Text
+| a | b |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
++ c |{.x} d |
+||  ||      |
+Table Pipe  Table Pipe
+ |  ||
+ Normal Text
+    ||
+    Table Pipe
+     |
+     Normal Text
+
+|
+Normal Text
+| a | b |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
++ *c | d* |
+||   ||   |
+Table Pipe|
+ |   ||   |
+ Normal Text
+     ||   |
+     Table Pipe
+      |   |
+      Normal Text
+          |
+          Table Pipe
++ /e/ | `f | g` |
+|||  ||||      ||
+Table Pipe     Normal Text
+ ||  ||||       |
+ Normal Text    Table Pipe
+  |  ||||
+  Emphasis
+     ||||
+     Normal Text
+      |||
+      Table Pipe
+       ||
+       Normal Text
+        |
+        Code
+
+|
+Normal Text
+> | a | b |
+||||  ||  |
+Quote Marker
+ |||  ||  |
+ Normal Text
+  ||  ||  |
+  Table Pipe
+   |  ||  |
+   Normal Text
+      ||  |
+      Table Pipe
+       |  |
+       Normal Text
+          |
+          Table Pipe
+> + c | < |
+||||  ||  |
+Quote Marker
+ |||  ||  |
+ Normal Text
+  ||  ||  |
+  Table Pipe
+   |  ||  |
+   Normal Text
+      ||  |
+      Table Pipe
+       |  |
+       Normal Text
+          |
+          Table Pipe

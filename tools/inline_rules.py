@@ -1,6 +1,7 @@
 """Inline contexts and shared PCRE patterns for the Kate definition."""
 
 import re
+import xml.etree.ElementTree as ET
 from xml.sax.saxutils import quoteattr
 
 
@@ -41,7 +42,13 @@ ATTR_PART = (r"""(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?"""
               r"""|[A-Za-z][-0-9A-Za-z_]*)""")
 # C2-I-035: even an unattached valid block is an atom.
 ATTR_BLOCK = rf"\{{ *{ATTR_PART}(?: +{ATTR_PART})* *\}}"
+LINE_COMMENT = r"(?<=\s)%%(?!%).*$"
+CELL_COMMENT = r"(?<=\s)%%(?!%)(?:\\.|" + CODE_SKIP + r"|[^|`\\])*"
+CELL_PAIRED = r"(?=(\[(?:[^\[\]\n\\`]|\\.|" + CODE_SKIP + r"|(?1))*\]))"
 NO_LINE_COMMENT = r"(?!(?<=\s)%%(?!%))"
+# A label may hold spaces and escaped brackets, but not only spaces.
+FOOTNOTE = r"\[\^(?! *\])(?:[^\]\\%]++|\\.|" + NO_LINE_COMMENT + r"%)++\]"
+TITLE_FOOTNOTE = FOOTNOTE.replace(r"[^\]", r"[^\]\x22")
 AUTOLINK = (r"""<[A-Za-z][A-Za-z0-9+.\-]*:(?:[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]"""
             r"""|[^\x00-\x7f\s\p{Cc}\p{Cf}])++>|<[^@>\s]+@[^>\s]+>""")
 EDITORIAL = "(?!" + ATTR_BLOCK + ")" + r"\{#(?!#\}).+?#\}"
@@ -53,8 +60,8 @@ DESTINATION = (r"""\((?<path>(?:\\[()\\]|\\(?![()\\])|[^() \t\n\\]++|\((?&path)\
 LABEL = (r"(?<lbl>\[(?:\\.|\{%.*?%\}|(?&skipcode)|(?&lbl)|"
          + NO_LINE_COMMENT + r"[^\[\]\n\\`])*+\])")
 # Both footnote forms end at the bracket, even when parentheses follow.
-BRACKET = (r"(?<bracket>\^(?&lbl)|\[\^[^\]\s]+\]|!?" + LABEL
-           + "(?:" + DESTINATION + r"|\[[^\]\n]*\])?)")
+BRACKET = (r"(?<bracket>\^(?&lbl)|" + FOOTNOTE + "|!?" + LABEL
+           + "(?:" + DESTINATION + r"|\[(?:\\.|[^\]\\\n])*\])?)")
 # Subroutine calls restore the opening mark when a nested braced form ends.
 BRACED_SKIP = (r"(?<bs>\{(?<bo>[_~=^,/*+-])(?!\k<bo>\})(?:\\.|\{%.*?%\}|(?&skipcode)|(?&bracket)|"
                + ATTR_BLOCK + "|" + EDITORIAL + "|" + AUTOLINK + r"|\{(?<unclosed>[_~=^,/*+-])(?!.*?\k<unclosed>\})|(?&bs)|" + NO_LINE_COMMENT
@@ -94,7 +101,7 @@ def title_style(mark, code, link, parent=""):
     stop = f"(?!{parent})" if parent and parent != re.escape(mark) else ""
     # Title atoms stop at the enclosing quote. Keep their existing bounded
     # code and label rules, including escaped quotes in link destinations.
-    bracket = (r"(?<bracket>\^\[(?:\\.|[^\]\\\x22])*\]|\[\^[^\]\s\x22]+\]|" + link + ")")
+    bracket = (r"(?<bracket>\^\[(?:\\.|[^\]\\\x22])*\]|" + TITLE_FOOTNOTE + "|" + link + ")")
     # A bare closer wins over a later braced closer (C2-I-059).
     m = re.escape(mark)
     close = rf"(?<=\S){m}(?![\p{{L}}\p{{N}}{m}])"
@@ -144,7 +151,7 @@ def link_contexts(w, suffix, color):
     # Complex destinations keep the surrounding color but consume the entire
     # tail, so punctuation in a title cannot close an enclosing style.
     w(rule("RegExpr", attribute=color, context="#pop!AfterSpan", String=DESTINATION))
-    w(rule("RegExpr", attribute="Reference", context="#pop!AfterSpan", String=r"\[[^\]]*\]"))
+    w(rule("RegExpr", attribute="Reference", context="#pop!AfterSpan", String=r"\[(?:\\.|[^\]\\])*\]"))
     w(rule("RegExpr", attribute="Attribute", context="#pop", String=r"\{[^}]*\}"))
     w("      </context>")
 
@@ -232,7 +239,7 @@ def title_contexts(w):
            String=SIGIL + r"(?:(?<!\{)|(?<=\\\{)|(?![^{}\n]*\}))#" + RUN_FREE + NAME))
     w(rule("RegExpr", attribute="Symbol", context="#stay",
            String=SIGIL + r":[A-Za-z0-9+-][A-Za-z0-9_+-]*(?<!-):"))
-    w(rule("RegExpr", attribute="Footnote", context="#stay", String=r'\[\^[^\]"\s]+\]'))
+    w(rule("RegExpr", attribute="Footnote", context="#stay", String=TITLE_FOOTNOTE))
     w(rule("RegExpr", attribute="Footnote", context="#stay",
            String=r'\^\[(?:\\.|[^"\]\\])*\]'))
     w(rule("RegExpr", attribute="Link", context="TitleImage", String=title_image_open))
@@ -288,7 +295,7 @@ def title_contexts(w):
     w("      </context>")
     w('      <context name="TitleExtension" attribute="Extension" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Extension", context="#stay", String=r"\\."))
-    w(rule("RegExpr", attribute="Footnote", context="#stay", String=r'\[\^[^\]"\s]+\]'))
+    w(rule("RegExpr", attribute="Footnote", context="#stay", String=TITLE_FOOTNOTE))
     w(rule("RegExpr", attribute="Footnote", context="#stay",
            String=r'\^\[(?:\\.|[^"\]\\])*\]'))
     w(rule("RegExpr", attribute="Link", context="TitleImage", String=title_image_open))
@@ -300,7 +307,7 @@ def title_contexts(w):
     w("      </context>")
     w('      <context name="TitleExtensionNested" attribute="Extension" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Extension", context="#stay", String=r"\\."))
-    w(rule("RegExpr", attribute="Footnote", context="#stay", String=r'\[\^[^\]"\s]+\]'))
+    w(rule("RegExpr", attribute="Footnote", context="#stay", String=TITLE_FOOTNOTE))
     w(rule("RegExpr", attribute="Footnote", context="#stay",
            String=r'\^\[(?:\\.|[^"\]\\])*\]'))
     w(rule("RegExpr", attribute="Link", context="TitleImage", String=title_image_open))
@@ -330,7 +337,7 @@ def inline_contexts(w):
     w('      <context name="Inline" attribute="Normal Text" lineEndContext="#stay">')
     w(rule("RegExpr", attribute="Escape", context="#stay", String=r"\\[!-/:-@\[-`{-~]|\\$"))
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"\{%.*?%\}"))
-    w(rule("RegExpr", attribute="Comment", context="#stay", String=r"(?<=\s)%%(?!%).*$"))
+    w(rule("RegExpr", attribute="Comment", context="#stay", String=LINE_COMMENT))
     # A quoted path or option value may contain `}}`; only an outside pair closes.
     # Curly-quoted paths can contain literal ASCII quotes and backslashes.
     w(rule("RegExpr", attribute="Include", context="#stay",
@@ -347,7 +354,7 @@ def inline_contexts(w):
            String=SIGIL + r":[A-Za-z0-9+-][A-Za-z0-9_+-]*(?<!-):"))
     w(rule("RegExpr", attribute="URL", context="#stay",
            String=AUTOLINK))
-    w(rule("RegExpr", attribute="Footnote", context="#stay", String=r"\[\^[^\]\s]+\]"))
+    w(rule("RegExpr", attribute="Footnote", context="#stay", String=FOOTNOTE))
     w(rule("RegExpr", attribute="Footnote", context="InlineNote", String=r"\^" + PAIRED + r"\["))
     w(rule("RegExpr", attribute="Link", context="LinkText", String=r"!?" + PAIRED + r"\["))
     w(rule("RegExpr", attribute="Editorial", context="#stay", String=EDITORIAL))
@@ -389,7 +396,45 @@ def inline_contexts(w):
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
 
+    w('      <context name="AfterSpan" attribute="Normal Text" lineEndContext="#pop" '
+      'fallthroughContext="#pop">')
+    w(rule("RegExpr", attribute="Attribute", context="#pop", String=rf"(?:{ATTR_BLOCK}|\{{=[A-Za-z0-9_-]+\}})+"))
+    w("      </context>")
     bare_contexts(w)
+
+
+def within_cell(pattern):
+    """Keep a pattern before the next `|`. Only an escape or a code span may hold one."""
+    pattern = pattern.replace(PAIRED, CELL_PAIRED)
+    parts = re.split("(" + re.escape(CODE_SKIP) + r"|\\\\\.|\\.|\[(?:\\.|[^\]\\])+\]|\.)", pattern)
+    for i in range(1, len(parts), 2):
+        if parts[i] == ".":
+            parts[i] = r"(?:\\\||[^|\n])"
+        elif parts[i].startswith("[^"):
+            parts[i] = parts[i][:-1] + "|]"
+    return "".join(parts)
+
+
+def cell_contexts(w):
+    """The inline contexts again for table cells, where no construct crosses a `|`."""
+    lines = []
+    inline_contexts(lines.append)
+    contexts = ET.fromstring("<contexts>" + "\n".join(lines) + "</contexts>")
+    names = {c.get("name") for c in contexts}
+    for context in contexts:
+        attrs = {**context.attrib, "name": "Cell" + context.get("name")}
+        w("      <context " + " ".join(f"{k}={a(v)}" for k, v in attrs.items()) + ">")
+        for r in context:
+            attrs = dict(r.attrib)
+            *pops, target = attrs["context"].split("!")
+            if target in names:
+                attrs["context"] = "!".join([*pops, "Cell" + target])
+            if attrs.get("String") == LINE_COMMENT:
+                attrs["String"] = CELL_COMMENT
+            elif r.tag == "RegExpr" and attrs.get("attribute") not in ("Code", "Math"):
+                attrs["String"] = within_cell(attrs["String"])
+            w(rule(r.tag, **attrs))
+        w("      </context>")
 
 
 def bare_contexts(w):

@@ -89,13 +89,11 @@ test('a bare marker right after Enter nests too', () => {
   assert.equal(kate('- a\n- \n', 1, 2).run('carveNest').text, '- a\n  - \n')
 })
 
-test('toggles a task box', () => {
+test('toggles a task box on bullets only', () => {
   assert.equal(kate('- [ ] todo\n', 0, 0).run('carveToggleTask').text, '- [x] todo\n')
   assert.equal(kate('  * [X] done\n', 0, 0).run('carveToggleTask').text, '  * [ ] done\n')
   assert.equal(kate('- [>] moved\n', 0, 0).run('carveToggleTask').text, '- [ ] moved\n')
-  assert.equal(kate('1. [ ] go\n', 0, 0).run('carveToggleTask').text, '1. [x] go\n')
-  assert.equal(kate('. [x] go\n', 0, 0).run('carveToggleTask').text, '. [ ] go\n')
-  assert.equal(kate('a) [ ] go\n', 0, 0).run('carveToggleTask').text, 'a) [x] go\n')
+  assert.equal(kate('1. [x] text\n', 0, 0).run('carveToggleTask').text, '1. [x] text\n')
   assert.equal(kate('-{.red} [ ] item\n', 0, 0).run('carveToggleTask').text, '-{.red} [x] item\n')
   assert.equal(kate('- plain\n', 0, 0).run('carveToggleTask').text, '- plain\n')
 })
@@ -115,7 +113,7 @@ test('outside Carve files the commands only indent', () => {
 })
 
 test('leaves brackets that are no task box alone', () => {
-  for (const text of ['- [a](url)', '- [é] résumé', '- [x](url)', '- [x]', '-  [ ] two spaces', '+ [ ] no marker', 'A. [ ] one space', '-{bad!} [ ] text']) {
+  for (const text of ['- [a](url)', '- [é] résumé', '- [x](url)', '- [x]', '-  [ ] two spaces', '+ [ ] no marker', 'A. [ ] one space', '-{bad!} [ ] text', '-{:en_US} [ ] text', '-{:en-} [ ] text', '-{_foo} [ ] text']) {
     assert.equal(kate(text, 0, 0).run('carveToggleTask').text, text)
   }
 })
@@ -124,6 +122,7 @@ test('text that only looks like a marker is no item', () => {
   assert.equal(kate('(1) Foo\n(2) Bar', 1, 0).run('carveNest').text, '(1) Foo\n    (2) Bar')
   assert.equal(kate('A. Foo\nB. Bar', 1, 0).run('carveNest').text, 'A. Foo\n    B. Bar')
   assert.equal(kate('- a\n+ b', 1, 0).run('carveNest').text, '- a\n    + b')
+  for (const text of ['.{.red} . b', '.  . b']) assert.equal(kate(`- a\n${text}`, 1, 0).run('carveNest').text, `- a\n    ${text}`)
   assert.equal(kate('- a\ndid. b', 1, 0).run('carveNest').text, '- a\n    did. b')
 })
 
@@ -134,7 +133,7 @@ test('attributes on the marker move with the item and do not widen its content c
   assert.equal(kate('1. a\n2.{.red} b', 1, 3).run('carveNest').text, '1. a\n   1.{.red} b')
 })
 
-test('code, comment and metadata blocks hold no items', () => {
+test('code, comments and front matter hold no items', () => {
   const blocks = [
     '```txt\n1. a\n2. b\n```',
     '- a\n  ````\n  ```\n  2. b\n  ````',
@@ -142,8 +141,11 @@ test('code, comment and metadata blocks hold no items', () => {
     ':: term\n:  ```\n   1. a\n   2. b\n   ```',
     '%%%\n1. a\n2. b\n%%%',
     '---\n1. a\n2. b\n---',
-    'text\n\n--- toml\n1. a\n2. b\n---',
-    'text\n\n---yml\n1. a\n2. b\n---',
+    '--- toml\n1. a\n2. b\n---',
+    '- a\n\n  ```\n\tcode\n  2. b\n  ```',
+    '- a\n\n\t```\n    2. b\n\t```',
+    '[^n]: ```\n  2. b\n  ```',
+    'A.  [ ] ```\n    2. b\n    ```',
   ]
   for (const text of blocks) {
     const lines = text.split('\n')
@@ -165,6 +167,9 @@ test('items after a block are items again', () => {
     '> ```\n> quoted\n> ```',
     ':: term\n:  ```\n   code\n   ```',
     'a ```b` c',
+    '[^n]: ```\n  code\n  ```',
+    'text\n[^n]: ```',
+    '::: note\n\n---yaml',
   ]
   for (const text of before) {
     const last = text.split('\n').length

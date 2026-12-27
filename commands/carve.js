@@ -28,15 +28,16 @@ require("range.js");
 // left to carve-lsp's parser-checked Nest/Un-nest code actions.
 
 var CARVE_ATTRS = "(?:\\{ *PART(?: +PART)* *\\})*".replace(/PART/g,
-    "(?:[.#][-\\w]+|:[-\\w]*|[A-Za-z_][-\\w]*(?:=(?:\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'|[^\\t \"'\\\\|}]+))?)");
+    "(?:[.#][-\\w]+|:(?:[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)?(?![-\\w])|(?!_[-\\w]*[ }])[A-Za-z_][-\\w]*(?:=(?:\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'|[^\\t \"'\\\\|}]+))?)");
 var CARVE_ROMAN = "(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})";
 // Marker, glued attributes and separator. An uppercase letter or numeral with a dot needs two spaces.
-var CARVE_ITEM = new RegExp("^( *)([-*]|\\.(?! \\. )|(?:\\d{1,9}|" + CARVE_ROMAN + "|[a-z])[.)]|(?:" +
+var CARVE_ITEM = new RegExp("^( *)([-*]|\\.(?!" + CARVE_ATTRS + " +\\. )|(?:\\d{1,9}|" + CARVE_ROMAN + "|[a-z])[.)]|(?:" +
     CARVE_ROMAN.toUpperCase() + "|[A-Z])(?:\\)|\\.(?=" + CARVE_ATTRS + "(?:  | *$))))(" + CARVE_ATTRS + ")( +|$)");
 var CARVE_ORDINAL = /^(\d+)([.)])/;
-var CARVE_CONTAINER = /^(?:[-*.:]|\w{1,9}[.)])/;
+var CARVE_CONTAINER = /^(?:[-*.:]|\[\^|\w{1,9}[.)])/;
 var CARVE_BLOCK = /^(?:`{3,}(?=[^`]*$)|%{3,})/;
-var CARVE_TASK = /^( \[)([ xX_\/!\->?])\](?=[ ][ \t]*\S)/;
+var CARVE_FOOTNOTE = /^\[\^(?:[^\]\\]|\\.)+\]:(?= )/;
+var CARVE_TASK = /^( {1,2}\[)([ xX_\/!\->?])\](?=[ ][ \t]*\S)/;
 
 function carveParseItem(text) {
     if (/^[ ]*([-*_])(?:[ \t]*\1){2,}[ \t]*$/.test(text)) {
@@ -50,18 +51,39 @@ function carveParseItem(text) {
     return { indent: m[1].length, marker: m[2], attrs: m[3], content: m[1].length + m[2].length + (m[4].length || 1) };
 }
 
+// The task box after a marker; its separator is one space, or two where the marker needs two.
+function carveTaskBox(item, text) {
+    var m = CARVE_TASK.exec(text);
+    return m && m[1].length === (/^[A-Z]+\.$/.test(item.marker) ? 3 : 2) ? m : null;
+}
+
+// Tabs before the text as the spaces they stand for.
+function carveExpand(text) {
+    var m = /^ *\t[ \t]*/.exec(text);
+    if (!m) {
+        return text;
+    }
+    var column = 0;
+    for (var i = 0; i < m[0].length; i++) {
+        column += m[0].charAt(i) === "\t" ? 4 - column % 4 : 1;
+    }
+    return " ".repeat(column) + text.slice(m[0].length);
+}
+
 // Whether the line `text` still belongs to `block`: a line left of its owner ends it.
 function carveInBlock(block, text) {
+    text = carveExpand(text);
     var column = carveIndentOf(text);
     return carveBlank(text) || column > block.owner || text.charAt(column) === "%" && block.close.test(text);
 }
 
-// Follows the open containers over one line; returns the code, comment or metadata block it opens.
+// Follows the open containers over one line; returns the code or comment block it opens.
 function carveTrack(state, text) {
     if (carveBlank(text)) {
         state.afterBlank = true;
         return null;
     }
+    text = carveExpand(text);
     var column = carveIndentOf(text);
     var rest = text.slice(column);
     var container = CARVE_CONTAINER.test(rest);
@@ -74,37 +96,33 @@ function carveTrack(state, text) {
     state.described = /^:: /.test(rest) || state.described && !(state.afterBlank && column === 0 && !/^: /.test(rest));
     while (container) {
         var item = carveParseItem(rest);
-        var head = item ? item.marker + item.attrs : state.described && /^: /.test(rest) ? ":" : "";
+        var note = state.afterBlank && CARVE_FOOTNOTE.exec(rest);
+        var head = item ? item.marker + item.attrs : note ? note[0] : state.described && /^: /.test(rest) ? ":" : "";
         if (!head) {
             break;
         }
         state.open.push(column);
-        rest = rest.slice(head.length).replace(CARVE_TASK, "");
+        rest = rest.slice(head.length);
+        var box = item && carveTaskBox(item, rest);
+        rest = box ? rest.slice(box[0].length) : rest;
         column = text.length - rest.length + carveIndentOf(rest);
         rest = rest.replace(/^ +/, "");
     }
-    var block = null;
+    state.afterBlank = false;
     var mark = CARVE_BLOCK.exec(rest);
-    if (mark) {
-        var owner = state.open.length ? state.open[state.open.length - 1] : -1;
-        block = { close: new RegExp("^\\s*" + mark[0] + mark[0].charAt(0) + "*\\s*$"), owner: owner };
-    } else if (state.afterBlank && /^--- ?[A-Za-z0-9]+[ \t]*$/.test(text)) {
-        block = { close: /^---\s*$/, owner: -1 };
-    }
-    // Metadata may also follow an attribute line that starts a block.
-    state.afterBlank = state.afterBlank && /^ *\{[^{}]*\}[ \t]*$/.test(text);
-    return block;
+    var owner = state.open.length ? state.open[state.open.length - 1] : -1;
+    return mark ? { close: new RegExp("^\\s*" + mark[0] + mark[0].charAt(0) + "*\\s*$"), owner: owner } : null;
 }
 
-// Whether `current`, the line below `text`, is inside a code, comment or metadata block,
+// Whether `current`, the line below `text`, is inside front matter, code or a comment,
 // where nothing is a list item. Jumps between possible openers to stay fast in long files.
 function carveOpaque(text, current) {
     var state = { open: [], described: false, afterBlank: true };
     var front = /^---(?: ?[A-Za-z0-9]+)?[ \t]*\n/.exec(text);
     var block = front ? { close: /^---\s*$/, owner: -1 } : null;
     var read = front ? front[0].length : 0;
-    var marks = ["```", "%%%", "\n---"];
-    var hits = [-2, -2, -2];
+    var marks = ["```", "%%%"];
+    var hits = [-1, -1];
     for (;;) {
         while (block) {
             if (read >= text.length) {
@@ -123,9 +141,8 @@ function carveOpaque(text, current) {
         }
         var hit = text.length;
         for (var i = 0; i < marks.length; i++) {
-            var from = marks[i].charAt(0) === "\n" ? read - 1 : read;
-            if (hits[i] < from) {
-                hits[i] = text.indexOf(marks[i], from);
+            if (hits[i] < read) {
+                hits[i] = text.indexOf(marks[i], read);
                 if (hits[i] < 0) {
                     hits[i] = text.length;
                 }
@@ -288,11 +305,11 @@ function carveShift(lines, line, direction) {
     return { first: line, last: end, lines: out, column: marker.length - item.marker.length + delta };
 }
 
-// Any state other than open (`[x]`, `[-]`, `[>]`, ...) toggles back to open.
+// Only bullets: a number below open text is prose. Any state other than open (`[x]`, `[-]`, `[>]`, ...) toggles back to open.
 function carveToggled(text) {
     var item = carveParseItem(text);
     var head = item ? item.indent + item.marker.length + item.attrs.length : 0;
-    var m = item && CARVE_TASK.exec(text.slice(head));
+    var m = item && /^[-*]$/.test(item.marker) && carveTaskBox(item, text.slice(head));
     if (!m) {
         return null;
     }

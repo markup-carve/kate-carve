@@ -1,0 +1,100 @@
+| Link | Rest |
+||     ||     |
+Table Pipe    Table Pipe
+ |     ||
+ Normal Text
+       ||
+       Table Pipe
+        |
+        Normal Text
+| [![alt](pic)](url) | x |
+|||      |    ||    |||  |
+Table Pipe    Link  Normal Text
+ ||      |     |     ||  |
+ Normal Text   URL   Table Pipe
+  |      |            |  |
+  Link   URL          Normal Text
+                         |
+                         Table Pipe
+| ^[a [b](u) c] | x |
+|||   |  |  |  |||  |
+Table Pipe  Footnote|
+ ||   |  |     |||  |
+ Normal Text   Normal Text
+  |   |  |      ||  |
+  Footnote      Table Pipe
+      |  |       |  |
+      Link       Normal Text
+         |          |
+         URL        Table Pipe
+| [a](/a\|b) | x |
+|||  |      |||  |
+Table Pipe  Normal Text
+ ||  |       ||  |
+ Normal Text Table Pipe
+  |  |        |  |
+  Link        Normal Text
+     |           |
+     URL         Table Pipe
+| a</#hi\|there> | c |
+|| |            |||  |
+Table Pipe      Normal Text
+ | |             ||  |
+ Normal Text     Table Pipe
+   |              |  |
+   Cross Reference|  Table Pipe
+                  |
+                  Normal Text
+| {% a `|` b %} | c |
+|||            |||  |
+Table Pipe     Normal Text
+ ||             ||  |
+ Normal Text    Table Pipe
+  |              |  |
+  Comment        Normal Text
+                    |
+                    Table Pipe
+| {% a \\| b %} | c |
+||     | ||     ||  |
+Table Pipe|     Table Pipe
+ |     | ||      |  |
+ Normal Text     Normal Text
+       | ||         |
+       Escape       Table Pipe
+         ||
+         Table Pipe
+          |
+          Normal Text
+| a |{title="a\|b"} < | c |
+||  ||        | |     ||  |
+Table Pipe    Escape  Table Pipe
+ |  ||          |      |  |
+ Normal Text    Normal Text
+    ||                 |  |
+    Table Pipe         Normal Text
+     |                    |
+     Normal Text          Table Pipe
+| [a {% `[`] %} |= b | < |
+|||  |         || |  ||  |
+Table Pipe     Link  Table Pipe
+ ||  |          | |   |  |
+ Normal Text    Table Pipe
+  |  |            |   |  |
+  Link            Table Header
+     |                |  |
+     Comment          Span Mark
+                         |
+                         Table Pipe
+| *a \| b* | /c/ |
+|||  | |  ||||  ||
+Table Pipe|Table Pipe
+ ||  | |  | ||  ||
+ Normal Text|Emphasis
+  |  | |  | |   ||
+  Strong  Normal Text
+     | |    |   ||
+     Escape Normal Text
+       |        ||
+       Strong   Normal Text
+                 |
+                 Table Pipe

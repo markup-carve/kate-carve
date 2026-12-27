@@ -44,7 +44,7 @@ ATTR_PART = (r"""(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?"""
 ATTR_BLOCK = rf"\{{ *{ATTR_PART}(?: +{ATTR_PART})* *\}}"
 LINE_COMMENT = r"(?<=\s)%%(?!%).*$"
 CELL_COMMENT = r"(?<=\s)%%(?!%)(?:\\.|" + CODE_SKIP + r"|[^|`\\])*"
-CELL_PAIRED = r"(?=(\[(?:[^\[\]\n\\`]|\\.|" + CODE_SKIP + r"|(?1))*\]))"
+CELL_PAIRED = r"(?=(?<pair>\[(?:[^\[\]\n\\`]|\\.|" + CODE_SKIP + r"|(?&pair))*\]))"
 NO_LINE_COMMENT = r"(?!(?<=\s)%%(?!%))"
 # A label may hold spaces and escaped brackets, but not only spaces.
 FOOTNOTE = r"\[\^(?! *\])(?:[^\]\\%]++|\\.|" + NO_LINE_COMMENT + r"%)++\]"
@@ -61,7 +61,7 @@ LABEL = (r"(?<lbl>\[(?:\\.|\{%.*?%\}|(?&skipcode)|(?&lbl)|"
          + NO_LINE_COMMENT + r"[^\[\]\n\\`])*+\])")
 # Both footnote forms end at the bracket, even when parentheses follow.
 BRACKET = (r"(?<bracket>\^(?&lbl)|" + FOOTNOTE + "|!?" + LABEL
-           + "(?:" + DESTINATION + r"|\[(?:\\.|[^\]\\\n])*\])?)")
+           + "(?:" + DESTINATION + r"|\[(?:\\.|" + NO_LINE_COMMENT + r"[^\]\\\n])*\])?)")
 # Subroutine calls restore the opening mark when a nested braced form ends.
 BRACED_SKIP = (r"(?<bs>\{(?<bo>[_~=^,/*+-])(?!\k<bo>\})(?:\\.|\{%.*?%\}|(?&skipcode)|(?&bracket)|"
                + ATTR_BLOCK + "|" + EDITORIAL + "|" + AUTOLINK + r"|\{(?<unclosed>[_~=^,/*+-])(?!.*?\k<unclosed>\})|(?&bs)|" + NO_LINE_COMMENT
@@ -151,7 +151,7 @@ def link_contexts(w, suffix, color):
     # Complex destinations keep the surrounding color but consume the entire
     # tail, so punctuation in a title cannot close an enclosing style.
     w(rule("RegExpr", attribute=color, context="#pop!AfterSpan", String=DESTINATION))
-    w(rule("RegExpr", attribute="Reference", context="#pop!AfterSpan", String=r"\[(?:\\.|[^\]\\])*\]"))
+    w(rule("RegExpr", attribute="Reference", context="#pop!AfterSpan", String=r"\[(?:\\.|" + NO_LINE_COMMENT + r"[^\]\\])*\]"))
     w(rule("RegExpr", attribute="Attribute", context="#pop", String=r"\{[^}]*\}"))
     w("      </context>")
 
@@ -409,9 +409,12 @@ def within_cell(pattern):
     parts = re.split("(" + re.escape(CODE_SKIP) + r"|\\\\\.|\\.|\[(?:\\.|[^\]\\])+\]|\.)", pattern)
     for i in range(1, len(parts), 2):
         if parts[i] == ".":
-            parts[i] = r"(?:\\\||[^|\n])"
+            # Atomic, because `\\|` is an escaped backslash and a separator.
+            parts[i] = r"(?>\\\\|\\\||" + CODE_SKIP.replace("skip", f"skip{i}") + r"|[^|\n])"
         elif parts[i].startswith("[^"):
-            parts[i] = parts[i][:-1] + "|]"
+            inner = parts[i][:-1] + "|]"
+            # A class that takes a backslash takes an escaped separator too.
+            parts[i] = inner if r"\\" in inner else r"(?:\\\||" + inner + ")"
     return "".join(parts)
 
 
@@ -434,6 +437,8 @@ def cell_contexts(w):
             elif r.tag == "RegExpr" and attrs.get("attribute") not in ("Code", "Math"):
                 attrs["String"] = within_cell(attrs["String"])
             w(rule(r.tag, **attrs))
+        if context.get("name") != "Inline" and context.get("attribute") not in ("Code", "Math"):
+            w(rule("DetectChar", attribute="Table Pipe", context="#pop", char="|", lookAhead="true"))
         w("      </context>")
 
 

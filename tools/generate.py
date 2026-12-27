@@ -6,7 +6,7 @@ Usage: tools/generate.py [--check]
 import json
 import sys
 from pathlib import Path
-from inline_rules import ATTR_BLOCK, ATTR_PART, FOOTNOTE, cell_contexts, inline_contexts, rule, title_contexts
+from inline_rules import ATTR_BLOCK, ATTR_PART, cell_contexts, inline_contexts, rule, title_contexts
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "carve.xml"
@@ -83,8 +83,8 @@ PHP_FENCE_LENGTHS = range(3, 10)
 # Quote depth is counted up to this; a continuation row must match its row's depth.
 MAX_QUOTE_DEPTH = 6
 # A snippet takes classes, keys and flags, but no id.
-SNIPPET_PART = ATTR_PART.replace("[.#]", r"\.")
-SNIPPET = (rf"\{{\$[A-Za-z0-9_-]+(?:(?: +{SNIPPET_PART})+ *)?\}}"
+SNIPPET_PART = r"(?!(?i:id)[= }])(?:" + ATTR_PART.replace("[.#]", r"\.") + ")"
+SNIPPET = (rf"\{{\$[A-Za-z0-9_][A-Za-z0-9_-]*(?:(?: +{SNIPPET_PART})+ *)?\}}"
            rf"(?:\{{ *{SNIPPET_PART}(?: +{SNIPPET_PART})* *\}})*")
 # C2-B-014, -019, -200: the lines that end a paragraph without a blank line.
 # A sigil (`|`, `>`, `{`, `"`) needs a space before it to open a div.
@@ -189,9 +189,9 @@ def block_rules(w, depth, chain=False):
     add("Div", "DivLine", DIV_OPEN)
     add("Attribute", "AfterBlank" if anchored else "#stay", r"(?:\{[#.a-zA-Z%][^{}]*\})+[ \t]*$")
     if anchored:
-        add("Footnote", "InlineLine", FOOTNOTE + r":(?= )")
+        add("Footnote", "InlineLine", r"\[\^(?! *\])(?:\\.|[^\[\]\\])+\]:(?= [ \t]*\S)")
         add("Abbreviation", "PlainLine", r"\*\[[A-Za-z0-9]+\]:(?= [ \t]*\S)")
-        add("Snippet", "InlineLine", SNIPPET + r":(?= )")
+        add("Snippet", "InlineLine", SNIPPET + r":(?= [ \t]*\S)")
         add("Reference", "RefDefTail", r"\[(?!\^| *\])(?:\\.|[^\[\]\\])+\]:(?=\s)")
     if not in_quote:
         add("Quote Marker", "QuoteMarks1", r">(?= |$)")

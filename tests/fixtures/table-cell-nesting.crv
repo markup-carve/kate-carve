@@ -1,0 +1,10 @@
+| Link | Rest |
+| [![alt](pic)](url) | x |
+| ^[a [b](u) c] | x |
+| [a](/a\|b) | x |
+| a</#hi\|there> | c |
+| {% a `|` b %} | c |
+| {% a \\| b %} | c |
+| a |{title="a\|b"} < | c |
+| [a {% `[`] %} |= b | < |
+| *a \| b* | /c/ |

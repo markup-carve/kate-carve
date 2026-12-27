@@ -1,0 +1,15 @@
+{$v id=x}: hello
+- a
+
+{$v .c}{ID}: hello
+
+{$-v .foo}: hello
+
+{$n .note}: 
+- list
+
+[^a %% b]: *hello*
+
+[^a\] [b]: text
+
+See [x][a\] %% b] *rest*

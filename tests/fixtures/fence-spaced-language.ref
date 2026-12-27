@@ -1,0 +1,81 @@
+``` js
+|
+Fence
+const x = 1;
+|    |  ||||
+Keyword Symbol
+     |   |||
+     Normal Text
+         |||
+         Normal Text
+          ||
+          Decimal
+           |
+           Symbol
+```
+|
+Fence
+
+|
+Normal Text
+``` php {.numbered}
+|       |
+Fence   Attribute
+echo 1 ?><b>
+|   |||| |||
+Keyword| Element Symbols
+    ||||  ||
+    PHP Text
+     |||  ||
+     Decimal
+      ||  ||
+      PHP Text
+       |  ||
+       Embedded Keyword
+          ||
+          Element
+           |
+           Element Symbols
+```
+|
+Fence
+
+|
+Normal Text
+- ``` json
+|||
+List Marker
+ ||
+ Normal Text
+  |
+  Fence
+  {"a": 1}
+| ||  ||||
+Style_Normal
+  ||  ||||
+  Style_Seperator_Pair
+   |  ||||
+   Style_String_Key
+      ||||
+      Style_Seperator_Pair
+       |||
+       Style_Normal
+        ||
+        Style_Decimal
+         |
+         Style_Seperator_Pair
+  ```
+|
+Fence
+
+|
+Normal Text
+```  js
+|
+Fence
+two spaces
+|
+Code
+```
+|
+Fence

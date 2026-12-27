@@ -1,0 +1,114 @@
+= Chapter
+||
+Heading Marker
+ |
+ Heading
+---yaml
+|
+Normal Text
+
+|
+Normal Text
+= Next
+||
+Heading Marker
+ |
+ Heading
+
+|
+Normal Text
+- item
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+--- toml
+|
+Frontmatter Marker
+k = 1
+|||||
+Key|Int
+ |||
+ Whitespace
+  ||
+  Assignment
+   |
+   Whitespace
+---
+|
+Frontmatter Marker
+
+|
+Normal Text
+- item
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+---json
+|
+Frontmatter Marker
+{"k": 1}
+||  ||||
+Style_Seperator_Pair
+ |  ||||
+ Style_String_Key
+    ||||
+    Style_Seperator_Pair
+     |||
+     Style_Normal
+      ||
+      Style_Decimal
+       |
+       Style_Seperator_Pair
+---
+|
+Frontmatter Marker
+
+|
+Normal Text
+| cell |
+||     |
+Table Pipe
+ |     |
+ Normal Text
+       |
+       Table Pipe
+---yaml
+|
+Normal Text
+
+|
+Normal Text
+{.x}
+|
+Attribute
+---yaml
+|
+Frontmatter Marker
+k: 1
+||||
+Key|
+ |||
+ Key Points Operator
+  ||
+  Normal Text
+   |
+   Integer
+---
+|
+Frontmatter Marker
+
+|
+Normal Text
+= Last
+||
+Heading Marker
+ |
+ Heading

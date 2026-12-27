@@ -1,0 +1,26 @@
+= Chapter
+---yaml
+
+= Next
+
+- item
+
+--- toml
+k = 1
+---
+
+- item
+
+---json
+{"k": 1}
+---
+
+| cell |
+---yaml
+
+{.x}
+---yaml
+k: 1
+---
+
+= Last

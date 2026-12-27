@@ -33,6 +33,7 @@
       <context name="Normal" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="AfterBlank">
         <RegExpr attribute="Normal Text" context="AfterBlank" String="[ \t]+$" column="0"/>
         <RegExpr attribute="Normal Text" context="Item" String="(?:[-*](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?:\{[^{}]+\})*(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S)|\.(?=\{)(?:\{[^{}]+\})+(?= (?!\. )[ \t]*\S))" column="0" lookAhead="true"/>
+        <RegExpr attribute="Normal Text" context="IndentedItem" String="(?:[-*](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?:\{[^{}]+\})*(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S)|\.(?=\{)(?:\{[^{}]+\})+(?= (?!\. )[ \t]*\S))" firstNonSpace="true" lookAhead="true"/>
         <IncludeRules context="Blocks"/>
       </context>
       <context name="AfterBlank" attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#pop">
@@ -53,6 +54,12 @@
         <RegExpr attribute="Normal Text" context="#pop" String="^(?!(?:[-*](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?:\{[^{}]+\})*(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S)|\.(?=\{)(?:\{[^{}]+\})+(?= (?!\. )[ \t]*\S)))[^ \t]" lookAhead="true"/>
         <RegExpr attribute="Normal Text" context="ItemAfterBlank" String="[ \t]+$" column="0"/>
         <RegExpr attribute="Normal Text" context="ItemFenceOpen" String="(?&lt;=[ \t])`{3,}(?=[^`]*$)" firstNonSpace="true" lookAhead="true"/>
+        <IncludeRules context="Blocks"/>
+      </context>
+      <context name="IndentedItem" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="ItemAfterBlank">
+        <RegExpr attribute="Normal Text" context="#pop" String="^(?!(?:[-*](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?:\{[^{}]+\})*(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S)|\.(?=\{)(?:\{[^{}]+\})+(?= (?!\. )[ \t]*\S)))[^ \t]" lookAhead="true"/>
+        <RegExpr attribute="Normal Text" context="ItemAfterBlank" String="[ \t]+$" column="0"/>
+        <RegExpr attribute="Normal Text" context="#pop!Item" String="(?:[-*](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?:\{[^{}]+\})*(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S)|\.(?=\{)(?:\{[^{}]+\})+(?= (?!\. )[ \t]*\S))" column="0" lookAhead="true"/>
         <IncludeRules context="Blocks"/>
       </context>
       <context name="ItemFenceOpen" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop">
@@ -1137,7 +1144,7 @@
       </context>
       <context name="ItemAfterFence" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop" fallthroughContext="#pop">
         <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
-        <RegExpr attribute="Normal Text" context="#pop!ItemAfterBlank" String="[ \t]+$" column="0"/>
+        <RegExpr attribute="Normal Text" context="#pop!AfterBlank" String="[ \t]+$" column="0"/>
         <DetectSpaces attribute="Normal Text"/>
         <RegExpr attribute="Caption Marker" context="#pop!Caption" String="(?&lt;=[ \t])\^(?= )" firstNonSpace="true"/>
       </context>

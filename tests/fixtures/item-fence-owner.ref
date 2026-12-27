@@ -112,3 +112,35 @@ Normal Text
 Heading Marker
  |
  Heading
+
+|
+Normal Text
+  - ::: >
+| |||  |
+Normal Text
+  |||  |
+  List Marker
+   ||  |
+   Normal Text
+    |  |
+    Quote Marker
+       |
+       Normal Text
+    # First
+|   ||
+Normal Text
+    ||
+    Heading Marker
+     |
+     Heading
+---
+|
+Normal Text
+
+|
+Normal Text
+# Fourth heading
+||
+Heading Marker
+ |
+ Heading

@@ -277,6 +277,7 @@ def build():
     w('      <context name="Normal" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="AfterBlank">')
     w(rule("RegExpr", attribute="Normal Text", context="AfterBlank", String=r"[ \t]+$", column="0"))
     w(rule("RegExpr", attribute="Normal Text", context="Item", String=LIST_MARKER, column="0", lookAhead="true"))
+    w(rule("RegExpr", attribute="Normal Text", context="IndentedItem", String=LIST_MARKER, firstNonSpace="true", lookAhead="true"))
     w(rule("IncludeRules", context="Blocks"))
     w("      </context>")
     # Metadata opens after a blank line or an attribute line (C2-B-232).
@@ -286,14 +287,19 @@ def build():
         w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
         metadata_openers(w, metadata, go)
         w("      </context>")
-    # An item lasts until a line at column 0 that is no item. A fence inside it ends there too.
-    w('      <context name="Item" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="ItemAfterBlank">')
-    w(rule("RegExpr", attribute="Normal Text", context="#pop", String=rf"^(?!{LIST_MARKER})[^ \t]", lookAhead="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="ItemAfterBlank", String=r"[ \t]+$", column="0"))
-    w(rule("RegExpr", attribute="Normal Text", context="ItemFenceOpen", String=r"(?<=[ \t])`{3,}(?=[^`]*$)",
-           firstNonSpace="true", lookAhead="true"))
-    w(rule("IncludeRules", context="Blocks"))
-    w("      </context>")
+    # An item lasts until a line at column 0 that is no item. A fence inside it ends there too,
+    # but next to an indented marker the fence may be a block of its own.
+    for name in ("Item", "IndentedItem"):
+        w(f'      <context name="{name}" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="ItemAfterBlank">')
+        w(rule("RegExpr", attribute="Normal Text", context="#pop", String=rf"^(?!{LIST_MARKER})[^ \t]", lookAhead="true"))
+        w(rule("RegExpr", attribute="Normal Text", context="ItemAfterBlank", String=r"[ \t]+$", column="0"))
+        if name == "Item":
+            w(rule("RegExpr", attribute="Normal Text", context="ItemFenceOpen", String=r"(?<=[ \t])`{3,}(?=[^`]*$)",
+                   firstNonSpace="true", lookAhead="true"))
+        else:
+            w(rule("RegExpr", attribute="Normal Text", context="#pop!Item", String=LIST_MARKER, column="0", lookAhead="true"))
+        w(rule("IncludeRules", context="Blocks"))
+        w("      </context>")
     w('      <context name="ItemFenceOpen" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop">')
     fence_openers(w, langs, "#pop!Item")
     w("      </context>")
@@ -389,7 +395,7 @@ def build():
     w('      <context name="ItemAfterFence" attribute="Normal Text" lineEndContext="#stay" '
       'lineEmptyContext="#pop" fallthroughContext="#pop">')
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="#pop!ItemAfterBlank", String=r"[ \t]+$", column="0"))
+    w(rule("RegExpr", attribute="Normal Text", context="#pop!AfterBlank", String=r"[ \t]+$", column="0"))
     w(rule("DetectSpaces", attribute="Normal Text"))
     w(rule("RegExpr", attribute="Caption Marker", context="#pop!Caption", String=r"(?<=[ \t])\^(?= )",
            firstNonSpace="true"))

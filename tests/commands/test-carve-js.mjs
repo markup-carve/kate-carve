@@ -267,3 +267,26 @@ test('a metadata block above a list is no open text', () => {
   assert.equal(kate(text, 6, 0).run('carveToggleTask').text, text)
   assert.equal(kate('- a\n- b\n---\n  %%%\n  %%%\n\n  c\nlazy\n  - d', 1, 0).run('carveNest').text, '- a\n  - b\n  ---\n    %%%\n    %%%\n\n    c\n  lazy\n    - d')
 })
+
+test('a metadata opener in a div is text and hides no later metadata block', () => {
+  const fence = '```\n---\n```'
+  for (const above of [`::: note\n\n---yaml\ntext\n\n${fence}\n:::`, `::: a\n\n:::: b\n\n---yaml\ntext\n\n${fence}\n:::`,
+    `::: \\\n- ::: |\n  x\n\n---yaml\ntext\n\n${fence}\n:::`]) {
+    const list = `${above}\n\n---yaml\nt: X\n---\n1. a`
+    assert.equal(kate(`${list}\n2. b`, list.split('\n').length, 0).run('carveNest').text, `${list}\n   1. b`)
+  }
+  for (const above of ['::: note', ':::: note\n:::', '::: note\n- x\n  :::', '::: note\n```\n:::\n```']) {
+    const text = `${above}\n\n---yaml\nt: X\n---\n1. [ ] b`
+    assert.equal(kate(text, text.split('\n').length - 1, 0).run('carveToggleTask').text, text)
+  }
+})
+
+test('the lines above a metadata block do not leave a div open', () => {
+  for (const above of ['Intro\n\n{.red}\n---yaml\nx: |\n  ::: note\n---', '::: | {.poem}\n::: note\n:::', '::: note\nIntro\n1. prose\n   :::',
+    '- a\n\n---yaml\nt: X\n---\n  ::: note\nhi\n:::', '{#a}{.b}\n- ::: note\n  x\n  :::', '{title="}"}\n- ::: note\n  x\n  :::',
+    '{#a}{.b}\n---yaml\nx: |\n  ::: note\n---', '* * *\n- ::: note\n  x\n  :::', '- ::: note\n  cold\n-5 degrees\n  :::',
+    '- ::: note\n  a\n:smile: b\n  :::']) {
+    const text = `${above}\n\n---yaml\nt: X\n---\n1. a\n2. b`
+    assert.equal(kate(text, text.split('\n').length - 1, 0).run('carveNest').text, text.replace(/2\. b$/, '   1. b'))
+  }
+})

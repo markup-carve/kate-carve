@@ -39,7 +39,10 @@ var CARVE_ROMANS = [[1000, "m"], [900, "cm"], [500, "d"], [400, "cd"], [100, "c"
 // Lines that end a paragraph without a blank line above them.
 var CARVE_INTERRUPTER = /^ *(?:`{3,}[^`]*$|:{3,}|%{3,}|\||\*{3,}[ \t]*$)/;
 // Headings, terms, captions, definitions, comments and attribute lines: no open text below them.
-var CARVE_LONE = /^ *(?:(?:={1,6}|#{1,6}|::|\^)[ \t]+\S|\[(?!\^)[^\]]+\]: |%%|\{[^{}]*\}[ \t]*$)/;
+var CARVE_LONE = /^ *(?:(?:={1,6}|#{1,6}|::|\^)[ \t]+\S|\[(?!\^)[^\]]+\]: |%%|(?:\{(?:[^{}"']|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')*\})+[ \t]*$)/;
+var CARVE_ATTR_LINE = /^(?:\{(?:[^{}"']|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')*\})+[ \t]*$/;
+// Empty items in each other, not a break as `***` is.
+var CARVE_BARE_ITEMS = /^ *([-*])(?: +\1)+ *$/;
 var CARVE_CONTAINER = /^(?:[-*.:]|\w{1,9}[.)])/;
 var CARVE_BLOCK = /^(?:`{3,}(?=[^`]*$)|%{3,})/;
 var CARVE_DIV = /^(:{3,})(?=[ \w-]|[ \t]*$)(?:( +\|)(?=[ \t]|$))?/;
@@ -121,8 +124,9 @@ function carveTrack(state, text) {
     var container = note || CARVE_CONTAINER.test(rest);
     if (state.divs) {
         // Below the text of a paragraph outside of any item, a marker is prose.
-        container = container && !(state.prose && !state.open.length && !/^:/.test(rest));
-        state.prose = carveHoldsText(text);
+        container = container && !(state.prose && !state.open.length && !/^:/.test(rest)) && (!!note || /^:::/.test(rest) ||
+            CARVE_BARE_ITEMS.test(rest) || !!carveParseItem(rest) || state.described && /^: /.test(rest));
+        state.prose = carveHoldsText(text) && !CARVE_BARE_ITEMS.test(rest);
     }
     if (state.afterBlank || container || CARVE_BLOCK.test(rest)) {
         while (state.open.length && state.open[state.open.length - 1] >= column) {
@@ -340,7 +344,7 @@ function carveMetadataEnd(lines, line) {
             }
             metadata = i === 0 ? /^---(?: ?[A-Za-z0-9]+)?[ \t]*$/.test(text) :
                 free && /^--- ?[A-Za-z0-9]+[ \t]*$/.test(text) && !carveInDiv(state);
-            free = carveBlank(text) || free && /^\{[^{}]*\}[ \t]*$/.test(text);
+            free = carveBlank(text) || free && CARVE_ATTR_LINE.test(text);
             if (metadata) {
                 // Metadata ends every container above it.
                 state = { open: [], divs: [], described: false, afterBlank: true };

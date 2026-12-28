@@ -42,7 +42,7 @@ var CARVE_INTERRUPTER = /^ *(?:`{3,}[^`]*$|:{3,}|%{3,}|\||\*{3,}[ \t]*$)/;
 var CARVE_LONE = /^ *(?:(?:={1,6}|#{1,6}|::|\^)[ \t]+\S|\[(?!\^)[^\]]+\]: |%%|\{[^{}]*\}[ \t]*$)/;
 var CARVE_CONTAINER = /^(?:[-*.:]|\w{1,9}[.)])/;
 var CARVE_BLOCK = /^(?:`{3,}(?=[^`]*$)|%{3,})/;
-var CARVE_DIV = /^(:{3,})(?=[ \w-]|[ \t]*$)(?:( +\|)[ \t]*$)?/;
+var CARVE_DIV = /^(:{3,})(?=[ \w-]|[ \t]*$)(?:( +\|)(?=[ \t]|$))?/;
 var CARVE_FOOTNOTE = /^\[\^(?:[^\]\\]|\\.)+\]:(?= )/;
 var CARVE_TASK = /^( {1,2}\[)([ xX_\/!\->?])\](?=[ ][ \t]*\S)/;
 
@@ -111,6 +111,7 @@ function carveTrackDiv(state, rest) {
 function carveTrack(state, text) {
     if (carveBlank(text)) {
         state.afterBlank = true;
+        state.prose = false;
         return null;
     }
     text = carveExpand(text);
@@ -118,6 +119,11 @@ function carveTrack(state, text) {
     var rest = text.slice(column);
     var note = column === 0 && state.afterBlank && CARVE_FOOTNOTE.exec(rest);
     var container = note || CARVE_CONTAINER.test(rest);
+    if (state.divs) {
+        // Below the text of a paragraph outside of any item, a marker is prose.
+        container = container && !(state.prose && !state.open.length && !/^:/.test(rest));
+        state.prose = carveHoldsText(text);
+    }
     if (state.afterBlank || container || CARVE_BLOCK.test(rest)) {
         while (state.open.length && state.open[state.open.length - 1] >= column) {
             state.open.pop();
@@ -317,6 +323,8 @@ function carveMetadataEnd(lines, line) {
         var state = { open: [], divs: [], described: false, afterBlank: true };
         var block = null;
         var metadata = false;
+        // Whether a block may start here: below a blank line, or an attribute line that stands below one.
+        var free = true;
         for (var i = 0; i < lines.length; i++) {
             var text = lines[i];
             if (metadata || block && carveInBlock(block, text)) {
@@ -327,10 +335,16 @@ function carveMetadataEnd(lines, line) {
                     metadata = false;
                     block = null;
                 }
+                free = carveBlank(text);
                 continue;
             }
             metadata = i === 0 ? /^---(?: ?[A-Za-z0-9]+)?[ \t]*$/.test(text) :
-                carveBlank(lines[i - 1]) && /^--- ?[A-Za-z0-9]+[ \t]*$/.test(text) && !carveInDiv(state);
+                free && /^--- ?[A-Za-z0-9]+[ \t]*$/.test(text) && !carveInDiv(state);
+            free = carveBlank(text) || free && /^\{[^{}]*\}[ \t]*$/.test(text);
+            if (metadata) {
+                // Metadata ends every container above it.
+                state = { open: [], divs: [], described: false, afterBlank: true };
+            }
             block = metadata ? null : carveTrack(state, text);
         }
     }

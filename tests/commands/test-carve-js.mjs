@@ -280,3 +280,11 @@ test('a metadata opener in a div is text and hides no later metadata block', () 
     assert.equal(kate(text, text.split('\n').length - 1, 0).run('carveToggleTask').text, text)
   }
 })
+
+test('the lines above a metadata block do not leave a div open', () => {
+  for (const above of ['Intro\n\n{.red}\n---yaml\nx: |\n  ::: note\n---', '::: | {.poem}\n::: note\n:::', '::: note\nIntro\n1. prose\n   :::',
+    '- a\n\n---yaml\nt: X\n---\n  ::: note\nhi\n:::']) {
+    const text = `${above}\n\n---yaml\nt: X\n---\n1. a\n2. b`
+    assert.equal(kate(text, text.split('\n').length - 1, 0).run('carveNest').text, text.replace(/2\. b$/, '   1. b'))
+  }
+})

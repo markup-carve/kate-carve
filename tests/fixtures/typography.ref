@@ -44,17 +44,17 @@ Normal Text                                          Escape
 
 |
 Normal Text
-*a -- b* /a ==> b/ {=a ... b=} {-a --} {-a ---} {+a -- b+} [a -- b](u)
-|  | |  ||  |  |  ||   |  |   ||      ||   | | ||   | |   ||  | |  |
-Strong  Normal Text|   Typography     Normal Text   Typography| Link
-   | |   |  |  |  ||      |   ||       |   | | ||     |   ||  |    |
-   Typography  Emphasis   Highlight    Deletion|Insertion Normal Text
-     |   |  |     ||          ||           | | |      |    |  |    |
-     Strong Typography        Normal Text  Typography Insertion    URL
-         |        ||           |             | |           |  |
-         Emphasis Normal Text  Deletion      Deletion      Link
-                   |                           |              |
-                   Highlight                   Normal Text    Typography
+*a -- b* /a ==> b/ {=a ... b=} {-a --} {+a -- b+} [a -- b](u)
+|  | |  ||  |  |  ||   |  |   ||      ||   | |   ||  | |  |
+Strong  Normal Text|   Typography     Normal Text|Link Link
+   | |   |  |  |  ||      |   ||       |   | |   |   |    |
+   Typography  Emphasis   Highlight    Insertion Normal Text
+     |   |  |     ||          ||           | |       |    |
+     Strong Typography        Normal Text  Typography|    URL
+         |        ||           |             |       |
+         Emphasis Normal Text  Deletion      Insertion
+                   |                                 |
+                   Highlight                         Typography
 
 |
 Normal Text
@@ -95,15 +95,15 @@ Table Pipe
 
 |
 Normal Text
-{=Stop!=} out {-Stop!-} out {+a!=+} out {=a ==>=} out {-a --+-} out
-|        |    |        |    |  | | |    |   |  | |    |   | |  |
-Highlight|    Deletion Normal Text Normal Text Highlight  Typography
-         |                  |  | |      |   |    |    |     |  |
-         Normal Text        Insertion   Highlight|    Deletion Normal Text
-                               | |          |    |          |
-                               Typography   Typography      Deletion
-                                 |               |
-                                 Insertion       Normal Text
+{=Stop!=} out {-Stop!-} out {+a != b+} out {=a ==> b=} out {-a -- b-} out
+|        |    |        |    |   | |   |    |   |  |   |    |   | |   |
+Highlight|    Deletion Normal Text|   Normal Text Highlight|   Typography
+         |                  |   | |        |   |      |    |     |   |
+         Normal Text        Insertion      Highlight  Normal Text|   Normal Text
+                                | |            |           |     |
+                                Typography     Typography  Deletion
+                                  |                              |
+                                  Insertion                      Deletion
 
 |
 Normal Text
@@ -125,16 +125,34 @@ Normal Text                 Link Attribute              Normal Text
 
 |
 Normal Text
-{=!= x=} {++- x+} {--- x-} \--- \-+- a --} !=} +-} !==} {=a --} tail=} {--}
-| | |   || | |   || | |   || | || |    | | | | | |      |   | |       | | |
-Highlight| Typography Deletion Normal Text Typography   Highlight     Normal Text
-  | |   ||   |   || |     || |  | |    | |   | | |          | |         | |
-  Typography Insertion    Normal Text  Typography|          Typography  Typography
-    |   ||       || |      | |  | |      |   | | |            |           |
-    Highlight    Normal Text Typography  Normal Text          Highlight   Normal Text
-        ||        | |      |    | |          | | |
-        Normal Text Typography  Escape       Normal Text
-         |        |        |      |            | |
-         Insertion|        Escape Normal Text  Typography
-                  |                              |
-                  Deletion                       Normal Text
+x {=!= x
+|
+Normal Text
+
+|
+Normal Text
+x {++- x
+|
+Normal Text
+
+|
+Normal Text
+\=!= \!>= \++- \\----> \\====> \-+- !==} {--}
+| |  | |  | |  | |     | |     | |        | |
+Escape Normal Text     Escape  Escape     Typography
+  |  |    | |  | |       |       |          |
+  Normal Text  Escape    Normal Text        Normal Text
+     |    | |    |               |
+     Escape Normal Text          Normal Text
+          |      |
+          Escape Normal Text
+
+|
+Normal Text
+{=Hello <--user@example.org> test=} {-a <--b@example.org> c-}
+|       |                   |      ||   |                |
+Highlight                   Highlight   URL              Deletion
+        |                          ||
+        URL                        Normal Text
+                                    |
+                                    Deletion

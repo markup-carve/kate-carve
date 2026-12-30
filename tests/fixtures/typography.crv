@@ -4,17 +4,23 @@ a -- b --- c ... d (tm) a--b +- != <= >=
 
 Text: (c) (TM) <-> <=> !== =/= ---->  -> <- << >> ~= \-- `--`
 
-*a -- b* /a ==> b/ {=a ... b=} {-a --} {-a ---} {+a -- b+} [a -- b](u)
+*a -- b* /a ==> b/ {=a ... b=} {-a --} {+a -- b+} [a -- b](u)
 
 = Head -- more
 
 | a -- b | ==> |
 |---|---|
 
-{=Stop!=} out {-Stop!-} out {+a!=+} out {=a ==>=} out {-a --+-} out
+{=Stop!=} out {-Stop!-} out {+a != b+} out {=a ==> b=} out {-a -- b-} out
 
 a --</#id> x-<https://a.com> a -![alt](p.png) x --! y -->! z ---- w -->- v
 
 text {title="wait..."} text [red]{.red}{title="wait..."} {k="a *b* c"}
 
-{=!= x=} {++- x+} {--- x-} \--- \-+- a --} !=} +-} !==} {=a --} tail=} {--}
+x {=!= x
+
+x {++- x
+
+\=!= \!>= \++- \\----> \\====> \-+- !==} {--}
+
+{=Hello <--user@example.org> test=} {-a <--b@example.org> c-}

@@ -44,22 +44,11 @@ ATTR_PART = (r"""(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?"""
 ATTR_BLOCK = rf"\{{ *{ATTR_PART}(?: +{ATTR_PART})* *\}}"
 ATTR_RUN = f"(?:{ATTR_BLOCK})+"
 
-
-def typography(close=""):
-    """The spec's closed set of typographic spellings. A longer run of `-` or `=` at a `<` or
-    `>` is text; an opener or an escape starts a new run, the span's `close` ends one."""
-    c = re.escape(close)
-    end = rf"(?={c}\}})|" if close else ""
-    dash = r"(?:(?<![-<])|(?<=\{-)|(?<=\\[-<]))"
-    equals = r"(?:(?<![=<])|(?<=\{=)|(?<=\\[=<]))"
-    compare = r"(?:(?<![<>=!])|(?<=\{=)|(?<=\\[<>=!]))"
-    plus = r"(?:(?<![+-])|(?<=\{[+-])|(?<=\\\+))"
-    return (rf"(?:{dash}---?>|{equals}===?>|<(?:---?|===?)>"
-            rf"|<---?(?:{end}(?![->]))|<===?(?:{end}(?![=>]))"
-            rf"|{compare}[!<>]=(?:{end}(?![<>=!]))|{dash}-{{2,}}(?:{end}(?![->]))"
-            rf"|{plus}\+-(?:{end}(?![+-])))" + (rf"(?<!{c}(?=\}}))" if close else r"|\.\.\.|\(tm\)"))
-
-
+# The spec's closed set of typographic spellings. A longer run of `-` or `=` at a `<` or `>` is
+# text. A mark before `}` may close a span, so a spelling that needs it stays plain.
+TYPOGRAPHY = (r"(?:(?<![-<])---?>|(?<![=<])===?>|<(?:---?|===?)>|<---?(?![->])|<===?(?![=>])"
+              r"|(?<![-<>=!])[!<>]=(?![<>=!])|(?<![-<])-{2,}(?![->])|(?<![+-])\+-(?![+-]))(?<![-=+](?=\}))"
+              r"|(?<=\{)--(?=\})|\.\.\.|\(tm\)")
 LINE_COMMENT = r"(?<=\s)%%(?!%).*$"
 CELL_COMMENT = r"(?<=\s)%%(?!%)(?:\\.|" + CODE_SKIP + r"|[^|`\\])*"
 LEAF_LABEL = r"(?<leaf>\[(?:[^\[\]\n\\`]|\\.|" + CODE_SKIP + r"|(?&leaf))*+\])"
@@ -378,7 +367,7 @@ def inline_contexts(w):
     w(rule("RegExpr", attribute="Link", context="LinkText", String=r"!?" + PAIRED + r"\["))
     w(rule("RegExpr", attribute="Editorial", context="AfterMark", String=EDITORIAL))
     w(rule("RegExpr", context="#stay", String=ATTR_RUN + r"|\{(?=--\})"))
-    w(rule("RegExpr", attribute="Typography", context="#stay", String=typography()))
+    w(rule("RegExpr", attribute="Typography", context="#stay", String=TYPOGRAPHY))
     # Use the same balanced prediction in the consuming context. In
     # particular a closer in code or a link title does not open a style.
     reject_unpaired(w)
@@ -407,9 +396,6 @@ def inline_contexts(w):
     for name, _op, close in BRACED:
         w(f'      <context name="Braced_{name}" attribute="{name}" lineEndContext="#pop">')
         w(rule("StringDetect", attribute=name, context="#pop!AfterMark", String=close))
-        if close[0] in "=+-":
-            w(rule("RegExpr", attribute="Typography", context="#stay", String=typography(close[0])))
-            w(rule("RegExpr", attribute=name, context="#stay", String=rf"[-<>=!+](?=[-<>=!+]*{re.escape(close)})"))
         bounded_styles(w, re.escape(close))
         w(rule("IncludeRules", context="Inline"))
         w("      </context>")

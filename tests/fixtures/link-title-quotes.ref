@@ -15,3 +15,11 @@ Normal Text
 Link
    |
    Normal Text
+
+|
+Normal Text
+[a](u 'b\') *c* d') [a](u "b\") *c* d")
+|  |                |  |
+Link                Link
+   |                   |
+   Normal Text         Normal Text

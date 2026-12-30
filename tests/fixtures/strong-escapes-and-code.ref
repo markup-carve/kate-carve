@@ -291,8 +291,8 @@ Strong     URL           Strong
 |
 Normal Text
 /see [text]{title='a}b/c'} now/
-|    |     |         |
-Emphasis   Attribute Emphasis
+|    |     |              |
+Emphasis   Attribute      Emphasis
      |
      Link
 

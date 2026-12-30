@@ -66,14 +66,14 @@ Table Pipe|     Table Pipe
           |
           Normal Text
 | a |{title="a\|b"} < | c |
-||  ||        | |     ||  |
-Table Pipe    Escape  Table Pipe
- |  ||          |      |  |
- Normal Text    Normal Text
-    ||                 |  |
-    Table Pipe         Normal Text
-     |                    |
-     Normal Text          Table Pipe
+||  ||                ||  |
+Table Pipe            Table Pipe
+ |  ||                 |  |
+ Normal Text           Normal Text
+    ||                    |
+    Table Pipe            Table Pipe
+     |
+     Normal Text
 | [a {% `[`] %} |= b | < |
 |||  |         || |  ||  |
 Table Pipe     Link  Table Pipe

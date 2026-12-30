@@ -58,3 +58,29 @@ Normal Text
 Normal Text Normal Text
   |           |
   Extension   Extension
+
+|
+Normal Text
+::_test[label]
+|       |    |
+Extension    Extension
+        |
+        Normal Text
+= Head
+||
+Heading Marker
+ |
+ Heading
+
+|
+Normal Text
+::test[`]`]
+|      |  |
+Extension Extension
+       |
+       Code
+= Head
+||
+Heading Marker
+ |
+ Heading

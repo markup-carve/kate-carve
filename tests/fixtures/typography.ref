@@ -92,3 +92,33 @@ Table Pipe
      Typography
         |
         Table Pipe
+
+|
+Normal Text
+{=Stop!=} out {-Stop!-} out {+a!=+} out {=a ==>=} out {-a --+-} out
+|        |    |        |    |  | | |    |   |  | |    |   | |  |
+Highlight|    Deletion Normal Text Normal Text Highlight  Typography
+         |                  |  | |      |   |    |    |     |  |
+         Normal Text        Insertion   Highlight|    Deletion Normal Text
+                               | |          |    |          |
+                               Typography   Typography      Deletion
+                                 |               |
+                                 Insertion       Normal Text
+
+|
+Normal Text
+a --</#id> x-<https://a.com> a -![alt](p.png) x --! y -->! z ---- w -->- v
+| | |     |  |              |   |     |      |  | |   |  |   |   |  |  |
+Normal Text  URL            Normal Text      Normal Text Normal Text|  Normal Text
+  | |     |                     |     |         | |   |      |   |  |
+  Typography                    Link  URL       Typography   Typography
+    |     |                                       |   |          |  |
+    Cross Reference                               Normal Text    Normal Text
+          |                                           |             |
+          Normal Text                                 Typography    Typography
+
+|
+Normal Text
+text {title="wait..."} text [red]{.red}{title="wait..."} {k="a *b* c"}
+|                           |    |                      |
+Normal Text                 Link Attribute              Normal Text

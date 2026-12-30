@@ -10,3 +10,9 @@ Text: (c) (TM) <-> <=> !== =/= ---->  -> <- << >> ~= \-- `--`
 
 | a -- b | ==> |
 |---|---|
+
+{=Stop!=} out {-Stop!-} out {+a!=+} out {=a ==>=} out {-a --+-} out
+
+a --</#id> x-<https://a.com> a -![alt](p.png) x --! y -->! z ---- w -->- v
+
+text {title="wait..."} text [red]{.red}{title="wait..."} {k="a *b* c"}

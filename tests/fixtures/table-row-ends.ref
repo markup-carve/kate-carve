@@ -126,3 +126,29 @@ Table Pipe|  Table Pipe
          Table Pipe
           |
           Normal Text
+
+|
+Normal Text
+| a |  {.r}
+||  ||
+Table Pipe
+ |  ||
+ Normal Text
+    ||
+    Table Pipe
+     |
+     Normal Text
+
+|
+Normal Text
+| a |   %% c
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Comment

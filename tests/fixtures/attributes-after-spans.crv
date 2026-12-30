@@ -1,0 +1,12 @@
+*a*{.c} /a/{k=v} {=a=}{.c}{.d} {+a+}{.c} {-a-}{.c} */a/{.c} b*
+[^1]{.c} ^[n]{.c} :kbd[x]{.c} :smile:{.c} <https://a.b>{.c} {# n #}{.c}
+
+Text: *a* {.c} \*{.c} </#head>{.c} @user{.c} #tag{.c} *a*{=html} *a*{bad!}
+
+= Head *a*{.c}
+
+| *a*{.c} | :kbd[x]{.c} |
+|---|---|
+| {=a=}{.c} | /a/{k="v"} |
+
+[^1]: note

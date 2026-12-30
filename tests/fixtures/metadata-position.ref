@@ -4,8 +4,10 @@ Heading Marker
  |
  Heading
 ---yaml
-|
-Normal Text
+|  |
+Typography
+   |
+   Normal Text
 
 |
 Normal Text
@@ -81,8 +83,10 @@ Table Pipe
        |
        Table Pipe
 ---yaml
-|
-Normal Text
+|  |
+Typography
+   |
+   Normal Text
 
 |
 Normal Text

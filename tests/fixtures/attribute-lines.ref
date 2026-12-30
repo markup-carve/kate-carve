@@ -1,0 +1,84 @@
+{:en}
+|
+Attribute
+= Head
+||
+Heading Marker
+ |
+ Heading
+
+|
+Normal Text
+{ .c }
+|
+Attribute
+= Head
+||
+Heading Marker
+ |
+ Heading
+
+|
+Normal Text
+{.a}{k="}"}
+|
+Attribute
+> quote
+||
+Quote Marker
+ |
+ Normal Text
+
+|
+Normal Text
+> {:de}
+|||
+Quote Marker
+ ||
+ Normal Text
+  |
+  Attribute
+> = Head
+||||
+Quote Marker
+ |||
+ Normal Text
+  ||
+  Heading Marker
+   |
+   Heading
+
+|
+Normal Text
+- {:de}
+|||
+List Marker
+ ||
+ Normal Text
+  |
+  Attribute
+  = Head
+| ||
+Normal Text
+  ||
+  Heading Marker
+   |
+   Heading
+
+|
+Normal Text
+{bad!}
+|
+Normal Text
+= text
+|
+Normal Text
+
+|
+Normal Text
+{.c} {.d}
+|
+Normal Text
+= text
+|
+Normal Text

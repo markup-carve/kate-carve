@@ -6,7 +6,7 @@ Usage: tools/generate.py [--check]
 import json
 import sys
 from pathlib import Path
-from inline_rules import ATTR_BLOCK, ATTR_PART, cell_contexts, inline_contexts, rule, title_contexts
+from inline_rules import ATTR_PART, ATTR_RUN, LEAF_LABEL, cell_contexts, inline_contexts, rule, title_contexts
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "carve.xml"
@@ -86,6 +86,8 @@ MAX_QUOTE_DEPTH = 6
 SNIPPET_PART = r"(?!(?i:id)[= }])(?:" + ATTR_PART.replace("[.#]", r"\.") + ")"
 SNIPPET = (rf"\{{\$[A-Za-z0-9_][A-Za-z0-9_-]*(?:(?: +{SNIPPET_PART})+ *)?\}}"
            rf"(?:\{{ *{SNIPPET_PART}(?: +{SNIPPET_PART})* *\}})*")
+ROW_COMMENT = r"(?<=[ \t])%%[^|]*$"
+ROW_TAIL = rf"(?: ?{ATTR_RUN})?[ \t]*(?:$|{ROW_COMMENT})"
 # C2-B-014, -019, -200: the lines that end a paragraph without a blank line.
 # A sigil (`|`, `>`, `{`, `"`) needs a space before it to open a div.
 DIV_OPEN = r":{3,}(?=[ A-Za-z0-9_-]|[ \t]*$)"
@@ -113,6 +115,7 @@ STYLES = [
     ("Math", "dsSpecialString", "", False),
     ("Fence", "dsPreprocessor", "", False),
     ("Escape", "dsSpecialChar", "", False),
+    ("Typography", "dsSpecialChar", "", False),
     ("Comment", "dsComment", "", True),
     ("Frontmatter", "dsDocumentation", "", False),
     ("Frontmatter Marker", "dsDocumentation", ' bold="1"', False),
@@ -187,7 +190,10 @@ def block_rules(w, depth, chain=False):
         add("Div", "#stay", r":{3,}[ \t]*$")
         add("Div", "LineBlock", r"(:{3,})(?= +[|\\][ \t]*$)")
     add("Div", "DivLine", DIV_OPEN)
-    add("Attribute", "AfterBlank" if anchored else "#stay", r"(?:\{[#.a-zA-Z%][^{}]*\})+[ \t]*$")
+    add("Attribute", "AfterBlank" if anchored else "#stay", ATTR_RUN + r"[ \t]*$")
+    # The inline extension rule takes the rest of a leaf extension line (C2-B-238).
+    add("Extension", "InlineLine", r":(?=:(?!_\[)[A-Za-z_](?:[A-Za-z0-9_-]*[A-Za-z0-9])?" + LEAF_LABEL
+        + rf"(?:{ATTR_RUN}|\{{ *\}})*[ \t]*$)")
     if anchored:
         add("Footnote", "InlineLine", r"\[\^(?! *\])(?:\\.|[^\[\]\\])+\]:(?= .*\S)")
         add("Abbreviation", "PlainLine", r"\*\[[A-Za-z0-9]+\]:(?= [ \t]*\S)")
@@ -582,7 +588,9 @@ def build():
         q = table_prefix(d)
         w(f'      <context name="{q}TableRow" attribute="Normal Text" lineEndContext="{q}AfterTableRow">')
         # The closing pipe opens no cell, so the row's own line end is the one that runs.
-        w(rule("RegExpr", attribute="Table Pipe", context="#stay", String=r"\|(?=[ \t]*$)"))
+        w(rule("RegExpr", attribute="Table Pipe", context="#stay", String=r"\|(?=" + ROW_TAIL + ")"))
+        w(rule("RegExpr", attribute="Attribute", context="#stay", String=" ?" + ATTR_RUN))
+        w(rule("RegExpr", attribute="Comment", context="#stay", String=ROW_COMMENT))
         w(rule("RegExpr", attribute="Table Pipe", context="TableHeaderCell", String=r"\|=(?=[ \t{<>?~|]|$)"))
         w(rule("DetectChar", attribute="Table Pipe", context="TableCell", char="|"))
         w("      </context>")

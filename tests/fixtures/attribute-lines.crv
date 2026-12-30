@@ -1,0 +1,20 @@
+{:en}
+= Head
+
+{ .c }
+= Head
+
+{.a}{k="}"}
+> quote
+
+> {:de}
+> = Head
+
+- {:de}
+  = Head
+
+{bad!}
+= text
+
+{.c} {.d}
+= text

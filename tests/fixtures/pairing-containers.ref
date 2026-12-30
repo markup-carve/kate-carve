@@ -48,9 +48,9 @@ Div
 Normal Text
 w /a {=b [c](url '=}') 2/3=} t/
 | |  |   |  |         |     |
-Normal Text Normal Text     Emphasis
-  |  |   |            |
-  Emphasis            Highlight
+Normal Text URL       Highlight
+  |  |   |                  |
+  Emphasis                  Emphasis
      |   |
      Highlight
          |

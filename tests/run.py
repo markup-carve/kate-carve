@@ -11,6 +11,7 @@ Usage: tests/run.py [--update]
 - Every node Carve 0.2 parses must start where Kate starts the matching format,
   and Kate's marker formats may appear nowhere else. This needs the Carve CLI:
   CARVE_CLI=<path to @markup-carve/carve's dist/cli.js>.
+- Every text wrapped in « » in tests/markers.txt must have a format.
 - The highlighter must print nothing to stderr (it warns there on bad contexts).
 """
 import json
@@ -189,7 +190,8 @@ NODE_FORMATS = {
     "highlight": "Highlight", "superscript": "Superscript", "subscript": "Subscript",
     "code": "Code", "raw_inline": "Code", "math": "Math", "link": "Link", "image": "Link",
     "span": "Link", "xref": "Cross Reference", "mention": "Mention", "tag": "Tag",
-    "symbol": "Symbol", "inline_extension": "Extension",
+    "symbol": "Symbol", "inline_extension": "Extension", "leaf_extension": "Extension",
+    "smart_punctuation": "Typography",
 }
 # Inline nodes Kate colors only when they close on their first line (docs/highlighting.md, Limits).
 ONE_LINE = {"emphasis", "strong", "underline", "strike", "highlight", "superscript", "subscript",
@@ -198,7 +200,7 @@ ONE_LINE = {"emphasis", "strong", "underline", "strike", "highlight", "superscri
 # (outside embedded languages, whose own format names can collide with these).
 EXCLUSIVE = {"Heading Marker", "List Marker", "Definition Marker", "Thematic Break",
              "Caption Marker", "Mention", "Tag", "Symbol", "Abbreviation",
-             "Snippet", "Cross Reference"}
+             "Snippet", "Cross Reference", "Typography"}
 
 
 def known_formats():
@@ -257,7 +259,9 @@ def carve_nodes(cli, path):
     def walk(node):
         if isinstance(node, dict):
             wraps = node.get("type") in ONE_LINE and node.get("pos", {}).get("endLine") != node.get("pos", {}).get("startLine")
-            if node.get("type") in NODE_FORMATS and "pos" in node and not wraps:
+            # Quotes and apostrophes stay plain on purpose: coloring each one is noise.
+            quote = node.get("type") == "smart_punctuation" and node["kind"].endswith(("_quote", "apostrophe"))
+            if node.get("type") in NODE_FORMATS and "pos" in node and not wraps and not quote:
                 found.append((node["pos"]["startLine"], node["pos"]["startColumn"], node["type"]))
             if node.get("type") in ("code_block", "frontmatter") and "pos" in node:
                 embedded.update(range(node["pos"]["startLine"] + 1, node["pos"]["endLine"]))
@@ -290,11 +294,35 @@ def carve_mismatches(hl, cli, crv, names):
         if got not in (want, "Attribute"):
             found.append((line, col, f"Carve starts {kind}, Kate shows {got} instead of {want}"))
     for (line, col), name in sorted(runs.items()):
-        on_attr_line = line > 1 and re.match(r"^\s*(\{[^{}]*\})+\s*$", source[line - 2]) \
+        on_attr_line = line > 1 and re.match(r"^[\s>-]*(\{[^{}]*\})+\s*$", source[line - 2]) \
             and any(start_line == line - 1 for start_line, _ in starts)
         if name in EXCLUSIVE and (line, col) not in starts and line not in embedded and not on_attr_line:
             found.append((line, col, f"Kate shows {name}, Carve parses no such node"))
     return found
+
+
+def check_markers(hl):
+    names = known_formats()
+    failures = 0
+    text = (ROOT / "tests/markers.txt").read_text(encoding="utf-8")
+    with tempfile.TemporaryDirectory() as tmp:
+        for i, block in enumerate(text.strip("\n").split("\n~~~\n")):
+            doc = Path(tmp) / f"m{i}.crv"
+            source = re.sub("[«»]", "", block).split("\n")
+            doc.write_text("\n".join(source) + "\n", encoding="utf-8")
+            _, tokens = kate_runs(hl.trace(doc), source, names)
+            for n, line in enumerate(block.split("\n"), 1):
+                shift = 0
+                for m in re.finditer("«([^»]*)»", line):
+                    start = m.start() - shift
+                    shift += 2
+                    got = {covering(tokens, n, start + k + 1) for k, ch in enumerate(m[1]) if ch != " "}
+                    if got & {None, "?", "Normal Text"}:
+                        failures += 1
+                        print(f"FAIL marker {m[1]!r} in {source[n - 1]!r} has no format")
+    if not failures:
+        print("ok   every listed marker has a format")
+    return failures
 
 
 def check_against_carve(hl):
@@ -318,6 +346,7 @@ def main():
     failures = check_fixtures(hl, "--update" in sys.argv[1:])
     failures += check_fence_closing(hl)
     failures += check_embeds(hl)
+    failures += check_markers(hl)
     failures += check_against_carve(hl)
     for err in hl.errors:
         print(f"FAIL stderr: {err}")

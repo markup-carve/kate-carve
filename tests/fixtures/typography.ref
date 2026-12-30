@@ -1,0 +1,190 @@
+a -- b --- c ... d (tm) a--b +- != <= >=
+| | |  |  |  |  |  |   | | | | || || ||
+Normal Text  Typography| Typography| Normal Text
+  | |  |  |     |  |   |   | | || ||  |
+  Typography    Normal Text| Typography
+    |  |  |        |   |   |   || ||  |
+    Normal Text    Typography  Normal Text
+       |  |            |   |    | ||  |
+       Typography      Normal Text|Typography
+          |                |    | |   |
+          Normal Text      Normal Text|
+                                | |   |
+                                Typography
+                                  |   |
+                                  Normal Text
+                                      |
+                                      Typography
+
+|
+Normal Text
+--> <-- <--> ---> <--- <---> ==> <== <==> ===> <=== <===>
+|  ||  ||   ||   ||   ||    ||  ||  ||   ||   ||   ||
+Typography  Normal Text|    Normal Text  Normal Text|
+   ||  ||    |   ||   ||     |  ||  ||    |   ||   ||
+   Normal Text   Normal Text Typography   Typography|
+    |  ||    |    |   ||        ||  ||        ||   ||
+    Typography    Typography    Normal Text   Normal Text
+       ||    |        ||         |  ||         |   ||
+       Normal Text    Normal Text|  Normal Text|   Normal Text
+        |    |         |         |   |         |    |
+        Typography     Typography|   Typography|    Typography
+             |                   |             |
+             Typography          Typography    Typography
+
+|
+Normal Text
+Text: (c) (TM) <-> <=> !== =/= ---->  -> <- << >> ~= \-- `--`
+|                                                    | | |
+Normal Text                                          Escape
+                                                       | |
+                                                       Normal Text
+                                                         |
+                                                         Code
+
+|
+Normal Text
+*a -- b* /a ==> b/ {=a ... b=} {-a --} {+a -- b+} [a -- b](u)
+|  | |  ||  |  |  ||   |  |   ||      ||   | |   ||  | |  |
+Strong  Normal Text|   Typography     Normal Text|Link Link
+   | |   |  |  |  ||      |   ||       |   | |   |   |    |
+   Typography  Emphasis   Highlight    Insertion Normal Text
+     |   |  |     ||          ||           | |       |    |
+     Strong Typography        Normal Text  Typography|    URL
+         |        ||           |             |       |
+         Emphasis Normal Text  Deletion      Insertion
+                   |                                 |
+                   Highlight                         Typography
+
+|
+Normal Text
+= Head -- more
+||     | |
+Heading Marker
+ |     | |
+ Heading Heading
+       |
+       Typography
+
+|
+Normal Text
+| a -- b | ==> |
+||  | |  |||  ||
+Table Pipe|Typography
+ |  | |  ||   ||
+ Normal Text  Normal Text
+    | |  ||    |
+    Typography Table Pipe
+      |  ||
+      Normal Text
+         ||
+         Table Pipe
+          |
+          Normal Text
+|---|---|
+||  ||  |
+Table Pipe
+ |  ||  |
+ Typography
+    ||  |
+    Table Pipe
+     |  |
+     Typography
+        |
+        Table Pipe
+
+|
+Normal Text
+{=Stop!=} out {-Stop!-} out {+a != b+} out {=a ==> b=} out {-a -- b-} out
+|        |    |        |    |   | |   |    |   |  |   |    |   | |   |
+Highlight|    Deletion Normal Text|   Normal Text Highlight|   Typography
+         |                  |   | |        |   |      |    |     |   |
+         Normal Text        Insertion      Highlight  Normal Text|   Normal Text
+                                | |            |           |     |
+                                Typography     Typography  Deletion
+                                  |                              |
+                                  Insertion                      Deletion
+
+|
+Normal Text
+a --</#id> x-<https://a.com> a -![alt](p.png) x --! y -->! z ---- w -->- v
+| | |     |  |              |   |     |      |  | |   |  |   |   |  |  |
+Normal Text  URL            Normal Text      Normal Text Normal Text|  Normal Text
+  | |     |                     |     |         | |   |      |   |  |
+  Typography                    Link  URL       Typography   Typography
+    |     |                                       |   |          |  |
+    Cross Reference                               Normal Text    Normal Text
+          |                                           |             |
+          Normal Text                                 Typography    Typography
+
+|
+Normal Text
+text {title="wait..."} text [red]{.red}{title="wait..."} {k="a *b* c"}
+|                           |    |                      |
+Normal Text                 Link Attribute              Normal Text
+
+|
+Normal Text
+x {=!= x
+|
+Normal Text
+
+|
+Normal Text
+x {++- x
+|
+Normal Text
+
+|
+Normal Text
+\=!= \!>= \++- \\----> \\====> \-+- !==} {--}
+| |  | |  | |  | |     | |     | |        | |
+Escape Normal Text     Escape  Escape     Typography
+  |  |    | |  | |       |       |          |
+  Normal Text  Escape    Normal Text        Normal Text
+     |    | |    |               |
+     Escape Normal Text          Normal Text
+          |      |
+          Escape Normal Text
+
+|
+Normal Text
+{=Hello <--user@example.org> test=} {-a <--b@example.org> c-}
+|       |                   |      ||   |                |
+Highlight                   Highlight   URL              Deletion
+        |                          ||
+        URL                        Normal Text
+                                    |
+                                    Deletion
+
+|
+Normal Text
+a --!= b -<= c
+| |   |   | |
+Normal Text Normal Text
+  |   |   |
+  Typography
+      |   |
+      Normal Text
+          |
+          Typography
+
+|
+Normal Text
+{-a \{--} out
+|   | |  |
+Deletion Normal Text
+    | |
+    Escape
+      |
+      Deletion
+
+|
+Normal Text
+a -->= b
+| |  |
+Normal Text
+  |  |
+  Typography
+     |
+     Normal Text

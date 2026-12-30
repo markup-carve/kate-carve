@@ -7,8 +7,10 @@ Heading Marker
  |
  Heading
 --- yaml
-|
-Normal Text
+|  |
+Typography
+   |
+   Normal Text
 ```
 |
 Fence

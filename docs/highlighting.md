@@ -11,14 +11,16 @@
   `[-]`, `[>]`, `[?]`)
 - Description lists (`::` and `:`)
 - Tables with `|=` header cells, alignment prefixes, cell attributes, the span
-  marks `<` and `^`, `+` continuation rows, and captions (`^`)
+  marks `<` and `^`, row attributes, `+` continuation rows, and captions (`^`)
 - Attribute lines; reference, footnote, abbreviation (`*[HTML]:`) and snippet
   (`{$name}:`) definitions
 - Inline: `/emphasis/`, `*strong*`, `{_ _}`, `{~ ~}`, `{= =}`, `{^ ^}`, `{, ,}`,
-  code and math spans with a glued `{=format}` or attribute block, links,
-  images, cross-references (`</#id>`), footnotes, mentions (`@user`), tags
-  (`#tag`), symbols (`:name:`), inline extensions (`:name[...]`), includes
-  (`{{ }}`), escapes
+  code and math spans with a glued `{=format}`, links, images,
+  cross-references (`</#id>`), footnotes, mentions (`@user`), tags (`#tag`),
+  symbols (`:name:`), inline and leaf extensions (`:name[...]`,
+  `::name[...]`), includes (`{{ }}`), escapes, and the attribute block glued to
+  a span
+- Smart typography: dashes, `...`, `(tm)`, `+-`, `!=`, `<=`, `>=` and arrows
 - Comments: `%%` lines, `{% %}` spans and `%%%` blocks
 - Fenced code: the language after the opener is embedded for every entry of
   [carve-grammars' fence table](https://github.com/markup-carve/carve-grammars/tree/main/fence-languages)
@@ -32,6 +34,7 @@ Emphasis and strong pair the way Carve does, so `and/or`, `/usr/bin` and
 
 ## Limits
 
+- Quotes and apostrophes that Carve turns into curly ones are not colored.
 - Lines that continue a heading or caption are not colored as part of it.
 - An inline span (emphasis, a braced form, a code span, a link) is colored only
   when it closes on the line where it opens. A span that wraps stays uncolored, which

@@ -115,6 +115,7 @@ STYLES = [
     ("Math", "dsSpecialString", "", False),
     ("Fence", "dsPreprocessor", "", False),
     ("Escape", "dsSpecialChar", "", False),
+    ("Typography", "dsSpecialChar", "", False),
     ("Comment", "dsComment", "", True),
     ("Frontmatter", "dsDocumentation", "", False),
     ("Frontmatter Marker", "dsDocumentation", ' bold="1"', False),

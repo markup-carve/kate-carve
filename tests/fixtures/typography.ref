@@ -1,0 +1,94 @@
+a -- b --- c ... d (tm) a--b +- != <= >=
+| | |  |  |  |  |  |   | | | | || || ||
+Normal Text  Typography| Typography| Normal Text
+  | |  |  |     |  |   |   | | || ||  |
+  Typography    Normal Text| Typography
+    |  |  |        |   |   |   || ||  |
+    Normal Text    Typography  Normal Text
+       |  |            |   |    | ||  |
+       Typography      Normal Text|Typography
+          |                |    | |   |
+          Normal Text      Normal Text|
+                                | |   |
+                                Typography
+                                  |   |
+                                  Normal Text
+                                      |
+                                      Typography
+
+|
+Normal Text
+--> <-- <--> ---> <--- <---> ==> <== <==> ===> <=== <===>
+|  ||  ||   ||   ||   ||    ||  ||  ||   ||   ||   ||
+Typography  Normal Text|    Normal Text  Normal Text|
+   ||  ||    |   ||   ||     |  ||  ||    |   ||   ||
+   Normal Text   Normal Text Typography   Typography|
+    |  ||    |    |   ||        ||  ||        ||   ||
+    Typography    Typography    Normal Text   Normal Text
+       ||    |        ||         |  ||         |   ||
+       Normal Text    Normal Text|  Normal Text|   Normal Text
+        |    |         |         |   |         |    |
+        Typography     Typography|   Typography|    Typography
+             |                   |             |
+             Typography          Typography    Typography
+
+|
+Normal Text
+Text: (c) (TM) <-> <=> !== =/= ---->  -> <- << >> ~= \-- `--`
+|                                                    | | |
+Normal Text                                          Escape
+                                                       | |
+                                                       Normal Text
+                                                         |
+                                                         Code
+
+|
+Normal Text
+*a -- b* /a ==> b/ {=a ... b=} {-a --} {-a ---} {+a -- b+} [a -- b](u)
+|  | |  ||  |  |  ||   |  |   ||      ||   | | ||   | |   ||  | |  |
+Strong  Normal Text|   Typography     Normal Text   Typography| Link
+   | |   |  |  |  ||      |   ||       |   | | ||     |   ||  |    |
+   Typography  Emphasis   Highlight    Deletion|Insertion Normal Text
+     |   |  |     ||          ||           | | |      |    |  |    |
+     Strong Typography        Normal Text  Typography Insertion    URL
+         |        ||           |             | |           |  |
+         Emphasis Normal Text  Deletion      Deletion      Link
+                   |                           |              |
+                   Highlight                   Normal Text    Typography
+
+|
+Normal Text
+= Head -- more
+||     | |
+Heading Marker
+ |     | |
+ Heading Heading
+       |
+       Typography
+
+|
+Normal Text
+| a -- b | ==> |
+||  | |  |||  ||
+Table Pipe|Typography
+ |  | |  ||   ||
+ Normal Text  Normal Text
+    | |  ||    |
+    Typography Table Pipe
+      |  ||
+      Normal Text
+         ||
+         Table Pipe
+          |
+          Normal Text
+|---|---|
+||  ||  |
+Table Pipe
+ |  ||  |
+ Typography
+    ||  |
+    Table Pipe
+     |  |
+     Typography
+        |
+        Table Pipe

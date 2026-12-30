@@ -43,6 +43,14 @@ ATTR_PART = (r"""(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?"""
 # C2-I-035: even an unattached valid block is an atom.
 ATTR_BLOCK = rf"\{{ *{ATTR_PART}(?: +{ATTR_PART})* *\}}"
 ATTR_RUN = f"(?:{ATTR_BLOCK})+"
+# The spec's closed set of typographic spellings. A longer run of `-<>=!` is text.
+ARROW = r"(?:<--->|<-->|<---|<--|--->|-->|<===>|<==>|<===|<==|===>|==>)"
+TYPOGRAPHY = (rf"(?:(?<![-=<>!])|(?<=\{{[-=])){ARROW}(?![=<>!]|-(?!\}}))"
+              r"|(?:(?<![<>=!])|(?<=\{=))(?:!=|<=|>=)(?![<>=!])"
+              r"|(?<!<)(?<!<-)(?<!<--)(?<!<---)---?(?!-{0,3}>)|\.\.\.|\(tm\)"
+              r"|(?:(?<![+-])|(?<=\{\+))\+-(?:(?![+-])|(?=\+\}))")
+OPERATOR_RUN = (rf"(?<![-<>=!{{])(?=[-<>=!]*[<>=!])(?!{ARROW}(?![-<>=!])|(?:>--|>---)(?![-<>=!]))"
+                r"(?![-<>=!]*?(?<![<>=!])(?:!=|<=|>=)(?![<>=!]))[-<>=!]{2,}")
 LINE_COMMENT = r"(?<=\s)%%(?!%).*$"
 CELL_COMMENT = r"(?<=\s)%%(?!%)(?:\\.|" + CODE_SKIP + r"|[^|`\\])*"
 CELL_PAIRED = r"(?=(?<pair>\[(?:[^\[\]\n\\`]|\\.|" + CODE_SKIP + r"|(?&pair))*\]))"
@@ -359,6 +367,8 @@ def inline_contexts(w):
     w(rule("RegExpr", attribute="Footnote", context="InlineNote", String=r"\^" + PAIRED + r"\["))
     w(rule("RegExpr", attribute="Link", context="LinkText", String=r"!?" + PAIRED + r"\["))
     w(rule("RegExpr", attribute="Editorial", context="AfterMark", String=EDITORIAL))
+    w(rule("RegExpr", context="#stay", String=OPERATOR_RUN + r"|\{(?=--\})"))
+    w(rule("RegExpr", attribute="Typography", context="#stay", String=TYPOGRAPHY))
     # Use the same balanced prediction in the consuming context. In
     # particular a closer in code or a link title does not open a style.
     reject_unpaired(w)
@@ -387,6 +397,10 @@ def inline_contexts(w):
     for name, _op, close in BRACED:
         w(f'      <context name="Braced_{name}" attribute="{name}" lineEndContext="#pop">')
         w(rule("StringDetect", attribute=name, context="#pop!AfterMark", String=close))
+        if name == "Deletion":
+            # The last `-` before `}` closes the span and is no dash.
+            w(rule("RegExpr", attribute=name, context="#stay", String=r"(?<!-)-(?=-\})"))
+            w(rule("RegExpr", attribute="Typography", context="#stay", String=r"(?<!-)--(?=-\})"))
         bounded_styles(w, re.escape(close))
         w(rule("IncludeRules", context="Inline"))
         w("      </context>")

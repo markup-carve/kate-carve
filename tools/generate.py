@@ -192,7 +192,7 @@ def block_rules(w, depth, chain=False):
     add("Div", "DivLine", DIV_OPEN)
     add("Attribute", "AfterBlank" if anchored else "#stay", ATTR_RUN + r"[ \t]*$")
     # The inline extension rule takes the rest of a leaf extension line (C2-B-238).
-    add("Extension", "InlineLine", r":(?=:[A-Za-z_](?:[A-Za-z0-9_-]*[A-Za-z0-9])?" + LEAF_LABEL
+    add("Extension", "InlineLine", r":(?=:(?!_\[)[A-Za-z_](?:[A-Za-z0-9_-]*[A-Za-z0-9])?" + LEAF_LABEL
         + rf"(?:{ATTR_RUN}|\{{ *\}})*[ \t]*$)")
     if anchored:
         add("Footnote", "InlineLine", r"\[\^(?! *\])(?:\\.|[^\[\]\\])+\]:(?= .*\S)")

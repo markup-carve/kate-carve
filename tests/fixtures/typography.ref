@@ -122,3 +122,19 @@ Normal Text
 text {title="wait..."} text [red]{.red}{title="wait..."} {k="a *b* c"}
 |                           |    |                      |
 Normal Text                 Link Attribute              Normal Text
+
+|
+Normal Text
+{=!= x=} {++- x+} {--- x-} \--- \-+- a --} !=} +-} !==} {=a --} tail=} {--}
+| | |   || | |   || | |   || | || |    | | | | | |      |   | |       | | |
+Highlight| Typography Deletion Normal Text Typography   Highlight     Normal Text
+  | |   ||   |   || |     || |  | |    | |   | | |          | |         | |
+  Typography Insertion    Normal Text  Typography|          Typography  Typography
+    |   ||       || |      | |  | |      |   | | |            |           |
+    Highlight    Normal Text Typography  Normal Text          Highlight   Normal Text
+        ||        | |      |    | |          | | |
+        Normal Text Typography  Escape       Normal Text
+         |        |        |      |            | |
+         Insertion|        Escape Normal Text  Typography
+                  |                              |
+                  Deletion                       Normal Text

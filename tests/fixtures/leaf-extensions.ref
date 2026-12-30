@@ -84,3 +84,18 @@ Extension Extension
 Heading Marker
  |
  Heading
+
+|
+Normal Text
+::_[foo]
+||  |  |
+Normal Text
+ |  |  |
+ Extension
+    |  |
+    Normal Text
+       |
+       Extension
+= text
+|
+Normal Text

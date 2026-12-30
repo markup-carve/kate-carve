@@ -7,6 +7,44 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-31
+
+### Added
+
+- Dashes, `...`, `(tm)`, `+-`, `!=`, `<=`, `>=` and arrows have a Typography
+  format, in text and in admonition titles. Quotes and apostrophes stay plain
+  (#42, #45).
+- Every span that takes attributes has a colored attribute block, also in an
+  admonition title and behind a table row. Attribute lines that set only a
+  language or have spaces inside the braces are colored too (#42, #45).
+- A leaf extension line such as `::youtube[id]{width=300}` is colored from its
+  first colon to its attributes, and a link with a single-quoted title keeps
+  the color of its destination (#42).
+- Footnote labels with spaces and snippet definitions with a class are
+  recognized (#38).
+
+### Fixed
+
+- A long line with many openers that never close no longer makes the editor
+  stop responding (#45).
+- An unclosed fence in a list item ends with the item, a comment block closes
+  at a longer run of percent signs, and `---yaml` opens a metadata block only
+  below a blank line or an attribute line. Each of them could color the rest of
+  the document (#37).
+- A fence language after one space is highlighted, `:::|` no longer opens a
+  div, and a caption below a fence in a list item is recognized (#37).
+- Emphasis, comments and links end at the separator of their table cell, and
+  continuation rows show `=`, `<` and `^` as text (#38).
+- The text of an image is plain, and a comment in an admonition title is
+  colored as a comment (#45).
+- **Carve: Nest List Item** and **Carve: Toggle Task** leave renumbered prose,
+  link labels and lines inside code, comments and front matter alone (#35).
+- After **Carve: Un-nest List Item**, the items that followed start a list of
+  their own. Nest continues lists numbered with letters and roman numerals, and
+  Toggle Task works on numbered items (#39).
+- The list commands read a metadata opener inside a div as text (#41).
+- The editing guide names Node.js 20, which the language server needs (#36).
+
 ## [0.2.2] - 2026-12-19
 
 ### Added

@@ -69,10 +69,10 @@ Normal Text|
 |
 Normal Text
 ::: note "*one*{#id} and *two* {# note #}"
-|  |    | |    |         |    ||         |
-Div|    Div Title        Strong|         Div Title
-   |      |    |              ||
-   Div Name    Div Title      Div Title
+|  |    | |    |    |    |    ||         |
+Div|    Div Title   Div Title Div Title  Div Title
+   |      |    |         |     |
+   Div Name    Attribute Strong|
           |                    |
           Strong               Editorial
 body

@@ -50,31 +50,32 @@ ATTR_RUN = f"(?:{ATTR_BLOCK})+"
 # Inside a quoted title no part holds a double quote.
 TITLE_ATTR_RUN = ATTR_RUN.replace(r"""(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|""", r"""(?:'(?:[^"'\\]|\\.)*'|""")
 
-def typography(mark="", escaped=False):
+def typography(mark="", after=""):
     """The spec's closed set of typographic spellings; a longer run at a `<` or `>` is text.
 
     `mark` is the mark of the braced form around the text: the one in `{=` or `=}` is no neighbor
-    and no part of a spelling. With `escaped` the character before the text is an escaped one,
-    which is no neighbor of a dash or an arrow (C2-I-117).
+    and no part of a spelling. `after` names what ends right before the text: an "escape" is no
+    neighbor of a dash or an arrow, a "glyph" is none of any spelling (C2-I-117).
     """
     def m(char):
         return re.escape(char) + (r"(?!\})" if char == mark else "")
 
-    def before(chars):
-        opened = rf"|(?<=\{{{re.escape(mark)})" if mark and mark in chars else ""
+    def before(chars, free=("glyph",)):
+        if after in free:
+            return ""
+        opened = rf"|(?<=(?<!\\)\{{{re.escape(mark)})" if mark and mark in chars else ""
         return f"(?:(?<![{chars}]){opened})"
 
     dash, equals, plus = m("-"), m("="), m("+")
-    hyphen_run = "" if escaped else before("-<")
-    spellings = [rf"{hyphen_run}{dash}{dash}(?:{dash})?>", rf"{hyphen_run}(?:{dash}){{2,}}(?!{dash}|>)"]
-    spellings.append(rf"{'' if escaped else before('=<')}{equals}{equals}(?:{equals})?>")
-    if not escaped:
+    run = ("escape", "glyph")
+    spellings = [rf"{before('-<', run)}{dash}{dash}(?:{dash})?>", rf"{before('-<', run)}(?:{dash}){{2,}}(?!{dash}|>)",
+                 rf"{before('=<', run)}{equals}{equals}(?:{equals})?>"]
+    if after != "escape":
         spellings += [
             rf"<(?:{dash}{dash}(?:{dash})?|{equals}{equals}(?:{equals})?)>",
             rf"<{dash}{dash}(?:{dash})?(?!{dash}|>)", rf"<{equals}{equals}(?:{equals})?(?!{equals}|>)",
-            # Behind an arrow or a dash that became a glyph a sign has no neighbor.
-            rf"(?:{before('<>=!')}|(?<=-->|==>|<==)(?<!\\-->|\\==>|\\<==))[!<>]{equals}(?!{equals}|[<>!])",
-            rf"(?:{before('+-')}|(?<=--)(?<!\\--|{{--)){plus}{dash}(?!{plus}|{dash})",
+            rf"{before('<>=!')}[!<>]{equals}(?!{equals}|[<>!])",
+            rf"{before('+-')}{plus}{dash}(?!{plus}|{dash})",
             r"\.\.\.", r"\(tm\)"]
     return "(?:" + "|".join(spellings) + ")"
 
@@ -100,9 +101,20 @@ LABEL = (r"(?<lbl>\[(?:[^\[\]\n\\`%{]++|\\.|\{%.*?%\}|(?&skipcode)|(?&lbl)|"
 # Both footnote forms end at the bracket, even when parentheses follow.
 BRACKET = (r"(?<bracket>\^(?&lbl)|" + FOOTNOTE + "|!?" + LABEL
            + "(?:" + DESTINATION + r"|\[[^\]\n]*\])?)")
+TITLE_COMMENT = r'\{%(?:[^"\\]|\\.)*?%\}'
+TITLE_ATOM = f"(?>{TITLE_COMMENT}|{TITLE_ATTR_RUN})"
+
+
+def later(close):
+    """The closer of a braced form stands further on. Steps over whole runs, not characters."""
+    mark = re.escape(close[0])
+    return rf"(?:[^{mark}]++|{mark}(?!\}}))*+{mark}"
+
+
+UNCLOSED = r"\{(?:" + "|".join(rf"{re.escape(close[0])}(?!{later(close)})" for _, _, close in BRACED) + ")"
 # Subroutine calls restore the opening mark when a nested braced form ends.
 BRACED_SKIP = (r"(?<bs>\{(?<bo>[_~=^,/*+-])(?!\k<bo>\})(?:[^\\\n`{}\[\]<!%^_~=,/*+-]++|\\.|\{%.*?%\}|(?&skipcode)|(?&bracket)|"
-               + ATTR_BLOCK + "|" + EDITORIAL + "|" + AUTOLINK + r"|\{(?<unclosed>[_~=^,/*+-])(?!.*?\k<unclosed>\})|(?&bs)|" + NO_LINE_COMMENT
+               + ATTR_BLOCK + "|" + EDITORIAL + "|" + AUTOLINK + "|" + UNCLOSED + "|(?&bs)|" + NO_LINE_COMMENT
                + r"(?!\k<bo>\})[^\\\n`{]|\{(?![_~=^,/*%+-]))*+\k<bo>\})")
 
 
@@ -119,8 +131,8 @@ STEP_LIMIT = "(*LIMIT_MATCH=20000)"
 def braced_opener(w, boundary=""):
     """Enter a braced form only when it closes before the enclosing context, else take `{x` as text."""
     definitions = "(?(DEFINE)(?<skipcode>" + CODE_SKIP + ")" + BRACKET + ")"
-    # Cheap first test. `[\s\S]` instead of a dot, so cells keep it as one plain scan.
-    closes = "|".join(re.escape(close[0]) + r"(?=[\s\S]*?" + re.escape(close) + ")" for _, _, close in BRACED)
+    # Cheap first test.
+    closes = "|".join(f"{re.escape(close[0])}(?={later(close)})" for _, _, close in BRACED)
     w(rule("RegExpr", context="BracedOpen", lookAhead="true",
            String=STEP_LIMIT + r"(?=\{(?:" + closes + "))" + definitions + "(?=" + braced_pattern(boundary) + r")\{"))
     # A sign may start with one of the last three marks.
@@ -151,10 +163,10 @@ def title_style(mark, code, link, parent=""):
     # A bare closer wins over a later braced closer (C2-I-059).
     m = re.escape(mark)
     close = rf"(?<=\S){m}(?![\p{{L}}\p{{N}}{m}])"
-    braced = (r"(?<bs>\{(?<bo>[_~=^,/*+-])(?!\k<bo>\})(?:\\.|(?&skipcode)|(?&bracket)|"
-              + TITLE_EDITORIAL + "|" + TITLE_URL + r"|\{(?<unclosed>[_~=^,/*+-])(?!.*?\k<unclosed>\})|(?&bs)|" + NO_LINE_COMMENT + f"(?!{close})"
+    braced = (r"(?<bs>\{(?<bo>[_~=^,/*+-])(?!\k<bo>\})(?:\\.|" + TITLE_ATOM + r"|(?&skipcode)|(?&bracket)|"
+              + TITLE_EDITORIAL + "|" + TITLE_URL + "|" + UNCLOSED + "|(?&bs)|" + NO_LINE_COMMENT + f"(?!{close})"
               + r'(?!\k<bo>\})[^"\\`{])*+\k<bo>\})')
-    step = (r'\\.|(?<skipcode>' + code + ')|' + bracket + '|' + TITLE_EDITORIAL + '|' + TITLE_URL + '|' + braced
+    step = (r'\\.|' + TITLE_ATOM + '|(?<skipcode>' + code + ')|' + bracket + '|' + TITLE_EDITORIAL + '|' + TITLE_URL + '|' + braced
             + '|' + NO_LINE_COMMENT + rf'[^"{re.escape(mark)}`\[\\]')
     if stop and parent in (r"\*", "/"):
         stop = rf"(?!{parent}(?!{parent}))"
@@ -183,21 +195,35 @@ def style_opener(mark, stop=""):
     return STEP_LIMIT + paired_style(mark, step, not_stop)
 
 
-def signs_before_closer(w, mark, autolink=AUTOLINK):
-    w(rule("RegExpr", attribute="Typography", context="#stay", String=f"(?!{autolink})" + typography(mark)))
+def signs_before_closer(w, mark, target, autolink=AUTOLINK):
+    w(rule("RegExpr", attribute="Typography", context=target, String=f"(?!{autolink})" + typography(mark)))
     # Keep the closer out of the spelling the rule for unbraced text would read.
     w(rule("RegExpr", context="#stay", String=f"(?!{autolink})(?=" + typography() + rf"(?<={re.escape(mark)})\}})[-<>=!+]"))
 
 
-def after_escape_contexts(w, prefix, color):
+def after_contexts(w, prefix, color, autolink=AUTOLINK):
+    """What follows an escape or a glyph directly has no neighbor before it."""
     for suffix, mark in (("", ""), *((name, op[1]) for name, op, _close in BRACED if op[1] in SIGN_MARKS)):
-        w(f'      <context name="{prefix}AfterEscape{suffix}" attribute="{color}" lineEndContext="#pop" '
-          'fallthroughContext="#pop">')
-        w(rule("RegExpr", attribute="Typography", context="#pop", String=typography(mark, escaped=True)))
-        w("      </context>")
+        for after, target in (("escape", f"#pop!{prefix}AfterGlyph{suffix}"), ("glyph", "#stay")):
+            w(f'      <context name="{prefix}After{after.capitalize()}{suffix}" attribute="{color}" '
+              'lineEndContext="#pop" fallthroughContext="#pop">')
+            w(rule("RegExpr", attribute="Typography", context=target,
+                   String=f"(?!{autolink})" + typography(mark, after)))
+            w("      </context>")
+
+
+def image_opener(w, suffix=""):
+    # The alternative text of an image with a destination is literal.
+    w(rule("RegExpr", attribute="Link", context="ImageText" + suffix,
+           String="!" + PAIRED.replace(r"\]))", r"\]))".replace("))", ")\\()")) + r"\["))
 
 
 def link_contexts(w, suffix, color):
+    w(f'      <context name="ImageText{suffix}" attribute="Link" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Escape", context="#stay", String=ESCAPE))
+    w(rule("DetectChar", attribute="Link", context="ImageNested", char="["))
+    w(rule("DetectChar", attribute="Link", context="#pop!LinkTail" + suffix, char="]"))
+    w("      </context>")
     w(f'      <context name="LinkText{suffix}" attribute="Link" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Link", context="#pop!LinkTail" + suffix, String=r"\](?=[(\[{])"))
     w(rule("DetectChar", attribute="Link", context="#pop", char="]"))
@@ -242,7 +268,7 @@ def title_contexts(w):
            String=r'\s*"(?=(?:\\.|[^"\\])*")'))
     w(rule("RegExpr", attribute="Attribute", context="#stay", String=r"\s*\{[^}]*\}"))
     w("      </context>")
-    after_escape_contexts(w, "Title", "Div Title")
+    after_contexts(w, "Title", "Div Title", TITLE_URL)
     for name, run in (("TitleAfterSpan", rf"(?:{TITLE_ATTR_RUN}|\{{=[A-Za-z0-9_-]+\}})+"), ("TitleAfterMark", TITLE_ATTR_RUN)):
         w(f'      <context name="{name}" attribute="Div Title" lineEndContext="#pop" fallthroughContext="#pop">')
         w(rule("RegExpr", attribute="Attribute", context="#pop", String=run))
@@ -262,8 +288,9 @@ def title_contexts(w):
            String=r'(?<=\s)%%(?!%)(?:\\.|[^"\\])*'))
     w(rule("RegExpr", attribute="Editorial", context="TitleAfterMark", String=TITLE_EDITORIAL))
     w(rule("RegExpr", attribute="URL", context="TitleAfterMark", String=TITLE_URL))
+    w(rule("RegExpr", attribute="Comment", context="#stay", String=TITLE_COMMENT))
     w(rule("RegExpr", context="#stay", String=TITLE_ATTR_RUN))
-    w(rule("RegExpr", attribute="Typography", context="#stay", String=typography()))
+    w(rule("RegExpr", attribute="Typography", context="TitleAfterGlyph", String=typography()))
     # A title ends at its quote; an inline closer in a following label or
     # attribute cannot pair with an opener here. Test the complete span before
     # opening a style context; nested spans then use these same bounded rules.
@@ -287,8 +314,8 @@ def title_contexts(w):
                String=prefix + r'(`++)(?!`)(?:' + SPAN_CHAR + r'|[^"\\])*?(?<!`)\1(?!`)'))
     w(rule("RegExpr", context="#stay", String=UNMATCHED_RUN))
     for _name, opener, closer in BRACED:
-        plain = r'(?!(?:' + re.escape(closer) + r'|(?<=\s)%%(?!%)))[^"\\`\[]'
-        bounded = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
+        plain = "(?!" + TITLE_ATOM + ")" + r'(?!(?:' + re.escape(closer) + r'|(?<=\s)%%(?!%)))[^"\\`\[]'
+        bounded = r'(?:\\.|' + TITLE_ATOM + '|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
         w(rule("RegExpr", attribute=_name, context=f"TitleBraced_{_name}",
                String=re.escape(opener) + "(?!" + re.escape(closer) + ")(?=" + bounded + re.escape(closer) + ")"))
     def title_styles(parent=""):
@@ -316,9 +343,9 @@ def title_contexts(w):
     w("      </context>")
     def nested_title_rules(parent_close, parent_attribute):
         for child_name, opener, closer in BRACED:
-            plain = (r'(?!(?:' + re.escape(closer) + '|' + parent_close +
+            plain = ("(?!" + TITLE_ATOM + ")" + r'(?!(?:' + re.escape(closer) + '|' + parent_close +
                      r'|(?<=\s)%%(?!%)))[^"\\`\[]')
-            body = r'(?:\\.|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
+            body = r'(?:\\.|' + TITLE_ATOM + '|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
             w(rule("RegExpr", attribute=child_name, context=f"TitleBraced_{child_name}",
                    String=re.escape(opener) + "(?!" + re.escape(closer) + ")(?=" + body + re.escape(closer) + ")"))
         title_styles(parent_close)
@@ -331,7 +358,7 @@ def title_contexts(w):
         w(rule("RegExpr", attribute=name, context=escape, String=r"\\."))
         w(rule("StringDetect", attribute=name, context="#pop!TitleAfterMark", String=closer))
         if signs:
-            signs_before_closer(w, closer[0], TITLE_URL)
+            signs_before_closer(w, closer[0], "TitleAfterGlyph" + name, TITLE_URL)
         nested_title_rules(re.escape(closer), name)
         w(rule("IncludeRules", context="TitleInline"))
         w("      </context>")
@@ -350,12 +377,12 @@ def title_contexts(w):
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
     w('      <context name="TitleImage" attribute="Link" lineEndContext="#pop">')
-    w(rule("RegExpr", attribute="Link", context="TitleAfterEscape", String=r"\\."))
+    w(rule("RegExpr", attribute="Link", context="#stay", String=r"\\."))
     w(rule("DetectChar", attribute="Link", context="TitleImageNested", char="["))
     w(rule("DetectChar", attribute="Link", context="#pop!TitleLinkTail", char="]"))
     w("      </context>")
     w('      <context name="TitleImageNested" attribute="Link" lineEndContext="#pop">')
-    w(rule("RegExpr", attribute="Link", context="TitleAfterEscape", String=r"\\."))
+    w(rule("RegExpr", attribute="Link", context="#stay", String=r"\\."))
     w(rule("DetectChar", attribute="Link", context="TitleImageNested", char="["))
     w(rule("DetectChar", attribute="Link", context="#pop", char="]"))
     w("      </context>")
@@ -428,10 +455,11 @@ def inline_contexts(w):
            String=AUTOLINK))
     w(rule("RegExpr", attribute="Footnote", context="AfterMark", String=FOOTNOTE))
     w(rule("RegExpr", attribute="Footnote", context="InlineNote", String=r"\^" + PAIRED + r"\["))
+    image_opener(w)
     w(rule("RegExpr", attribute="Link", context="LinkText", String=r"!?" + PAIRED + r"\["))
     w(rule("RegExpr", attribute="Editorial", context="AfterMark", String=EDITORIAL))
     w(rule("RegExpr", context="#stay", String=ATTR_RUN))
-    w(rule("RegExpr", attribute="Typography", context="#stay", String=typography()))
+    w(rule("RegExpr", attribute="Typography", context="AfterGlyph", String=typography()))
     # Use the same balanced prediction in the consuming context. In
     # particular a closer in code or a link title does not open a style.
     braced_opener(w)
@@ -440,7 +468,7 @@ def inline_contexts(w):
     w(rule("RegExpr", attribute="Emphasis", context="EmphSpan", String=style_opener("/")))
     w("      </context>")
 
-    after_escape_contexts(w, "", "Normal Text")
+    after_contexts(w, "", "Normal Text")
     w('      <context name="BracedOpen" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop">')
     for name, op, _close in BRACED:
         w(rule("StringDetect", attribute=name, context=f"#pop!Braced_{name}", String=op))
@@ -452,6 +480,11 @@ def inline_contexts(w):
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
 
+    w('      <context name="ImageNested" attribute="Link" lineEndContext="#pop">')
+    w(rule("RegExpr", attribute="Escape", context="#stay", String=ESCAPE))
+    w(rule("DetectChar", attribute="Link", context="ImageNested", char="["))
+    w(rule("DetectChar", attribute="Link", context="#pop", char="]"))
+    w("      </context>")
     for suffix, color in (("", "Normal Text"), ("Strong", "Strong"), ("Emphasis", "Emphasis")):
         link_contexts(w, suffix, color)
 
@@ -460,7 +493,7 @@ def inline_contexts(w):
         w(rule("StringDetect", attribute=name, context="#pop!AfterMark", String=close))
         if close[0] in SIGN_MARKS:
             w(rule("RegExpr", attribute="Escape", context="AfterEscape" + name, String=ESCAPE))
-            signs_before_closer(w, close[0])
+            signs_before_closer(w, close[0], "AfterGlyph" + name)
         bounded_styles(w, re.escape(close))
         w(rule("IncludeRules", context="Inline"))
         w("      </context>")
@@ -536,6 +569,7 @@ def bare_contexts(w):
         # Skip ordinary words in one step even on long lines.
         w(rule("RegExpr", attribute=attr, context="#stay", String=r"[\p{L}\p{N} ]++"))
         w(rule("RegExpr", attribute=attr, context="#stay", String=ATTR_BLOCK))
+        image_opener(w, attr)
         w(rule("RegExpr", attribute="Link", context="LinkText" + attr,
                String=r"!?" + PAIRED + r"\[(?!\^)"))
         w(rule("RegExpr", context="#stay", String=DELIMITER_RUN))

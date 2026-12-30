@@ -48,10 +48,10 @@ class Highlighter:
         self.env = dict(os.environ, XDG_DATA_HOME=self.home)
         self.errors = []
 
-    def html_lines(self, path, syntax):
+    def html_lines(self, path, syntax, timeout=None):
         proc = subprocess.run(
             [self.bin, "-s", syntax, "-f", "html", str(path)],
-            capture_output=True, text=True, encoding="utf-8", env=self.env, check=False,
+            capture_output=True, text=True, encoding="utf-8", env=self.env, check=False, timeout=timeout,
         )
         if proc.returncode != 0 or proc.stderr.strip():
             self.errors.append(f"{path.name} ({syntax}): exit {proc.returncode}: {proc.stderr.strip()}")
@@ -337,8 +337,7 @@ def check_long_lines(hl):
             doc = Path(tmp) / f"long{i}.crv"
             doc.write_text(text * 1600 + "\n", encoding="utf-8")
             try:
-                subprocess.run([hl.bin, "-s", "Carve", "-f", "html", str(doc)], capture_output=True,
-                               env=hl.env, check=False, timeout=20)
+                hl.html_lines(doc, "Carve", timeout=20)
             except subprocess.TimeoutExpired:
                 failures += 1
                 print(f"FAIL 1,600 times {text!r} on one line takes more than 20 seconds")

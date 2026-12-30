@@ -35,7 +35,8 @@ UNMATCHED_RUN = r"`+"
 SPAN_CHAR = r'\\[^`]|\\(?=`)'
 # A style lookahead skips a code span whole and takes an unmatched run as text; atomic, so
 # it never finds its closer inside a span.
-CODE_SKIP = r"(?>(?<skip>`++)(?:(?!(?<!`)\k<skip>(?!`)).)*(?<!`)\k<skip>(?!`)|`++)"
+CODE_SPAN = r"(?<!(?<!\\)`)(`++)(?:[^`]++|(?!\1(?!`))`++)*+\1"
+CODE_SKIP = r"(?>(?<skip>`++)(?:[^`\n]++|(?!\k<skip>(?!`))`++)*+\k<skip>|`++)"
 
 ATTR_PART = (r"""(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?"""
               r"""|[A-Za-z_][-0-9A-Za-z_]*=(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[^\t "'\\|}]+)"""
@@ -81,12 +82,19 @@ def braced_pattern(boundary=""):
     return BRACED_SKIP.replace(NO_LINE_COMMENT, NO_LINE_COMMENT + boundary)
 
 
-def reject_unpaired(w, boundary=""):
-    # Consume the opener as text if the enclosing context closes first.
+# Predictions look for a closer from every opener. The step limit keeps a long line of openers
+# linear; at the limit PCRE reports no match, so such an opener stays plain text.
+STEP_LIMIT = "(*LIMIT_MATCH=3000)"
+
+
+def braced_opener(w, boundary=""):
+    """Enter a braced form only when it closes before the enclosing context, else take `{x` as text."""
     definitions = "(?(DEFINE)(?<skipcode>" + CODE_SKIP + ")" + BRACKET + ")"
-    opener = r"\{[_~=^,/*+-]"
-    w(rule("RegExpr", context="#stay",
-           String="(?=" + opener + ")(?!" + definitions + braced_pattern(boundary) + ")" + opener))
+    # Cheap first test. `[\s\S]` instead of a dot, so cells keep it as one plain scan.
+    closes = "|".join(re.escape(close[0]) + r"(?=[\s\S]*?" + re.escape(close) + ")" for _, _, close in BRACED)
+    w(rule("RegExpr", context="BracedOpen", lookAhead="true",
+           String=STEP_LIMIT + r"(?=\{(?:" + closes + "))" + definitions + "(?=" + braced_pattern(boundary) + r")\{"))
+    w(rule("RegExpr", context="#stay", String=r"\{[_~=^,/*+-]"))
 
 
 def paired_style(mark, step, boundary=""):
@@ -142,7 +150,7 @@ def style_opener(mark, stop=""):
             + rf"|[^{m}\n\\`{special}]++|" + not_stop + NO_LINE_COMMENT + f"[{special}]")
     if stop in (r"\*", "/"):
         step = rf"{stop}{{2,}}+|" + step
-    return paired_style(mark, step, not_stop)
+    return STEP_LIMIT + paired_style(mark, step, not_stop)
 
 
 def link_contexts(w, suffix, color):
@@ -174,7 +182,7 @@ def delimiter_run(stop):
 
 def bounded_styles(w, stop):
     """Style openers inside a context closed by `stop`: a style there closes before it."""
-    reject_unpaired(w, f"(?!{stop})")
+    braced_opener(w, f"(?!{stop})")
     w(rule("RegExpr", context="#stay", String=delimiter_run(stop)))
     w(rule("RegExpr", attribute="Strong", context="StrongSpan", String=style_opener("*", stop=stop)))
     w(rule("RegExpr", attribute="Emphasis", context="EmphSpan", String=style_opener("/", stop=stop)))
@@ -350,8 +358,8 @@ def inline_contexts(w):
     # Curly-quoted paths can contain literal ASCII quotes and backslashes.
     w(rule("RegExpr", attribute="Include", context="#stay",
            String=r'\{\{(?:[^}"\\“]|\\.|"(?:[^"\\]|\\.)*"|“[^”]*”|}(?!}))*\}\}'))
-    w(rule("RegExpr", attribute="Math", context="MathSpan", String=r"\$\$?(`++)(?=.*?(?<!`)\1(?!`))"))
-    w(rule("RegExpr", attribute="Code", context="CodeSpan", String=r"(`++)(?=.*?(?<!`)\1(?!`))"))
+    w(rule("RegExpr", attribute="Math", context="AfterSpan", String=r"\$\$?" + CODE_SPAN))
+    w(rule("RegExpr", attribute="Code", context="AfterSpan", String=CODE_SPAN))
     w(rule("RegExpr", context="#stay", String=UNMATCHED_RUN))
     w(rule("RegExpr", attribute="Cross Reference", context="#stay", String=r"</#[^>\s]+>"))
     w(rule("RegExpr", attribute="Mention", context="#stay", String=SIGIL + "@" + RUN_FREE + NAME))
@@ -370,19 +378,16 @@ def inline_contexts(w):
     w(rule("RegExpr", attribute="Typography", context="#stay", String=TYPOGRAPHY))
     # Use the same balanced prediction in the consuming context. In
     # particular a closer in code or a link title does not open a style.
-    reject_unpaired(w)
-    for name, op, close in BRACED:
-        w(rule("StringDetect", attribute=name, context=f"Braced_{name}", String=op))
+    braced_opener(w)
     w(rule("RegExpr", context="#stay", String=DELIMITER_RUN))
     w(rule("RegExpr", attribute="Strong", context="StrongSpan", String=style_opener("*")))
     w(rule("RegExpr", attribute="Emphasis", context="EmphSpan", String=style_opener("/")))
     w("      </context>")
 
-    for name, attr in (("CodeSpan", "Code"), ("MathSpan", "Math")):
-        w(f'      <context name="{name}" attribute="{attr}" lineEndContext="#pop" dynamic="true">')
-        w(rule("RegExpr", attribute=attr, context="#pop!AfterSpan", String=r"(?<!`)%1(?![`])(?=\{)", dynamic="true"))
-        w(rule("RegExpr", attribute=attr, context="#pop", String=r"(?<!`)%1(?!`)", dynamic="true"))
-        w("      </context>")
+    w('      <context name="BracedOpen" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop">')
+    for name, op, _close in BRACED:
+        w(rule("StringDetect", attribute=name, context=f"#pop!Braced_{name}", String=op))
+    w("      </context>")
 
     w('      <context name="InlineNote" attribute="Footnote" lineEndContext="#pop">')
     w(rule("DetectChar", attribute="Footnote", context="#pop!AfterMark", char="]"))
@@ -428,7 +433,7 @@ def within_cell(pattern):
             closer = re.match(r"[*+]\?([%#])", parts[i + 1])
             code = CODE_SKIP.replace("skip", f"skip{i}")
             if closer:
-                code = code.replace("(?:(?!", rf"(?:(?!{closer[1]}\}}|", 1)
+                code = code.replace(r"[^`\n]++", rf"(?:(?!{closer[1]}\}})[^`\n])++")
             parts[i] = r"(?>\\[\\|`]|" + code + r"|[^|\n])"
         elif parts[i].startswith("[^"):
             inner = parts[i][:-1] + "|]"
@@ -467,7 +472,7 @@ def bare_contexts(w):
                                                 ("EmphSpan", "Emphasis", "/", "*", "Strong")):
         w(f'      <context name="{name}" attribute="{attr}" lineEndContext="#pop">')
         m = re.escape(mark)
-        reject_unpaired(w, rf"(?!(?<=\S){m}(?![\p{{L}}\p{{N}}{m}]))")
+        braced_opener(w, rf"(?!(?<=\S){m}(?![\p{{L}}\p{{N}}{m}]))")
         # Skip ordinary words in one step even on long lines.
         w(rule("RegExpr", attribute=attr, context="#stay", String=r"[\p{L}\p{N} ]++"))
         w(rule("RegExpr", attribute=attr, context="#stay", String=ATTR_BLOCK))

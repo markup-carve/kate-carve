@@ -27,6 +27,8 @@ BRACED = (
     ("Insertion", "{+", "+}"), ("Deletion", "{-", "-}"),
     ("Emphasis", "{/", "/}"), ("Strong", "{*", "*}"),
 )
+# The marks that also stand in a typographic spelling.
+SIGN_MARKS = "=+-"
 # A code span opens only at the start of a whole run: escapes are consumed before the code
 # rule, and a run it cannot open is consumed whole right after it (in the context's color).
 DELIMITER_RUN = r"\*{2,}|/{2,}"
@@ -35,6 +37,7 @@ UNMATCHED_RUN = r"`+"
 SPAN_CHAR = r'\\[^`]|\\(?=`)'
 # A style lookahead skips a code span whole and takes an unmatched run as text; atomic, so
 # it never finds its closer inside a span.
+ESCAPE = r"\\[!-/:-@\[-`{-~]|\\$"
 CODE_SPAN = r"(?<!(?<!\\)`)(`++)(?:[^`]++|(?!\1(?!`))`++)*+\1"
 CODE_SKIP = r"(?>(?<skip>`++)(?:[^`\n]++|(?!\k<skip>(?!`))`++)*+\k<skip>|`++)"
 
@@ -44,12 +47,38 @@ ATTR_PART = (r"""(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?"""
 # C2-I-035: even an unattached valid block is an atom.
 ATTR_BLOCK = rf"\{{ *{ATTR_PART}(?: +{ATTR_PART})* *\}}"
 ATTR_RUN = f"(?:{ATTR_BLOCK})+"
+# Inside a quoted title no part holds a double quote.
+TITLE_ATTR_RUN = ATTR_RUN.replace(r"""(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|""", r"""(?:'(?:[^"'\\]|\\.)*'|""")
 
-# The spec's closed set of typographic spellings. A longer run of `-` or `=` at a `<` or `>` is
-# text. A mark before `}` may close a span, so a spelling that needs it stays plain.
-TYPOGRAPHY = (r"(?:(?<![-<])---?>|(?<![=<])===?>|<(?:---?|===?)>|<---?(?![->])|<===?(?![=>])"
-              r"|(?:(?<![<>=!])[!<]=|(?<![-<>=!])>=)(?![<>=!])|(?<![-<])-{2,}(?![->])|(?<![+-])\+-(?![+-]))(?<![-=+](?=\}))"
-              r"|(?<=(?<!\\)\{)--(?=\})|\.\.\.|\(tm\)")
+def typography(mark="", escaped=False):
+    """The spec's closed set of typographic spellings; a longer run at a `<` or `>` is text.
+
+    `mark` is the mark of the braced form around the text: the one in `{=` or `=}` is no neighbor
+    and no part of a spelling. With `escaped` the character before the text is an escaped one,
+    which is no neighbor of a dash or an arrow (C2-I-117).
+    """
+    def m(char):
+        return re.escape(char) + (r"(?!\})" if char == mark else "")
+
+    def before(chars):
+        opened = rf"|(?<=\{{{re.escape(mark)})" if mark and mark in chars else ""
+        return f"(?:(?<![{chars}]){opened})"
+
+    dash, equals, plus = m("-"), m("="), m("+")
+    hyphen_run = "" if escaped else before("-<")
+    spellings = [rf"{hyphen_run}{dash}{dash}(?:{dash})?>", rf"{hyphen_run}(?:{dash}){{2,}}(?!{dash}|>)"]
+    spellings.append(rf"{'' if escaped else before('=<')}{equals}{equals}(?:{equals})?>")
+    if not escaped:
+        spellings += [
+            rf"<(?:{dash}{dash}(?:{dash})?|{equals}{equals}(?:{equals})?)>",
+            rf"<{dash}{dash}(?:{dash})?(?!{dash}|>)", rf"<{equals}{equals}(?:{equals})?(?!{equals}|>)",
+            # Behind an arrow or a dash that became a glyph a sign has no neighbor.
+            rf"(?:{before('<>=!')}|(?<=-->|==>|<==)(?<!\\-->|\\==>|\\<==))[!<>]{equals}(?!{equals}|[<>!])",
+            rf"(?:{before('+-')}|(?<=--)(?<!\\--|{{--)){plus}{dash}(?!{plus}|{dash})",
+            r"\.\.\.", r"\(tm\)"]
+    return "(?:" + "|".join(spellings) + ")"
+
+
 LINE_COMMENT = r"(?<=\s)%%(?!%).*$"
 CELL_COMMENT = r"(?<=\s)%%(?!%)(?:\\.|" + CODE_SKIP + r"|[^|`\\])*"
 LEAF_LABEL = r"(?<leaf>\[(?:[^\[\]\n\\`]|\\.|" + CODE_SKIP + r"|(?&leaf))*+\])"
@@ -66,13 +95,13 @@ TITLE_URL = AUTOLINK.replace("[^@>", '[^"@>').replace("[^>", '[^">')
 # Quotes start a title only after whitespace. Apostrophes in paths are literal.
 DESTINATION = (r"""\((?<path>(?:\\[()\\]|\\(?![()\\])|[^() \t\n\\]++|\((?&path)\))*+)"""
                r"""(?: (?:"(?:[^"\\]|\\.)*+"|'(?:[^'\\]|\\.)*+') *)?\)""")
-LABEL = (r"(?<lbl>\[(?:\\.|\{%.*?%\}|(?&skipcode)|(?&lbl)|"
+LABEL = (r"(?<lbl>\[(?:[^\[\]\n\\`%{]++|\\.|\{%.*?%\}|(?&skipcode)|(?&lbl)|"
          + NO_LINE_COMMENT + r"[^\[\]\n\\`])*+\])")
 # Both footnote forms end at the bracket, even when parentheses follow.
 BRACKET = (r"(?<bracket>\^(?&lbl)|" + FOOTNOTE + "|!?" + LABEL
            + "(?:" + DESTINATION + r"|\[[^\]\n]*\])?)")
 # Subroutine calls restore the opening mark when a nested braced form ends.
-BRACED_SKIP = (r"(?<bs>\{(?<bo>[_~=^,/*+-])(?!\k<bo>\})(?:\\.|\{%.*?%\}|(?&skipcode)|(?&bracket)|"
+BRACED_SKIP = (r"(?<bs>\{(?<bo>[_~=^,/*+-])(?!\k<bo>\})(?:[^\\\n`{}\[\]<!%^_~=,/*+-]++|\\.|\{%.*?%\}|(?&skipcode)|(?&bracket)|"
                + ATTR_BLOCK + "|" + EDITORIAL + "|" + AUTOLINK + r"|\{(?<unclosed>[_~=^,/*+-])(?!.*?\k<unclosed>\})|(?&bs)|" + NO_LINE_COMMENT
                + r"(?!\k<bo>\})[^\\\n`{]|\{(?![_~=^,/*%+-]))*+\k<bo>\})")
 
@@ -84,7 +113,7 @@ def braced_pattern(boundary=""):
 
 # Predictions look for a closer from every opener. The step limit keeps a long line of openers
 # linear; at the limit PCRE reports no match, so such an opener stays plain text.
-STEP_LIMIT = "(*LIMIT_MATCH=3000)"
+STEP_LIMIT = "(*LIMIT_MATCH=20000)"
 
 
 def braced_opener(w, boundary=""):
@@ -94,7 +123,8 @@ def braced_opener(w, boundary=""):
     closes = "|".join(re.escape(close[0]) + r"(?=[\s\S]*?" + re.escape(close) + ")" for _, _, close in BRACED)
     w(rule("RegExpr", context="BracedOpen", lookAhead="true",
            String=STEP_LIMIT + r"(?=\{(?:" + closes + "))" + definitions + "(?=" + braced_pattern(boundary) + r")\{"))
-    w(rule("RegExpr", context="#stay", String=r"\{[_~=^,/*+-]"))
+    # A sign may start with one of the last three marks.
+    w(rule("RegExpr", context="#stay", String=r"\{(?:[_~^,/*]|(?=[=+-]))"))
 
 
 def paired_style(mark, step, boundary=""):
@@ -153,6 +183,20 @@ def style_opener(mark, stop=""):
     return STEP_LIMIT + paired_style(mark, step, not_stop)
 
 
+def signs_before_closer(w, mark, autolink=AUTOLINK):
+    w(rule("RegExpr", attribute="Typography", context="#stay", String=f"(?!{autolink})" + typography(mark)))
+    # Keep the closer out of the spelling the rule for unbraced text would read.
+    w(rule("RegExpr", context="#stay", String=f"(?!{autolink})(?=" + typography() + rf"(?<={re.escape(mark)})\}})[-<>=!+]"))
+
+
+def after_escape_contexts(w, prefix, color):
+    for suffix, mark in (("", ""), *((name, op[1]) for name, op, _close in BRACED if op[1] in SIGN_MARKS)):
+        w(f'      <context name="{prefix}AfterEscape{suffix}" attribute="{color}" lineEndContext="#pop" '
+          'fallthroughContext="#pop">')
+        w(rule("RegExpr", attribute="Typography", context="#pop", String=typography(mark, escaped=True)))
+        w("      </context>")
+
+
 def link_contexts(w, suffix, color):
     w(f'      <context name="LinkText{suffix}" attribute="Link" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Link", context="#pop!LinkTail" + suffix, String=r"\](?=[(\[{])"))
@@ -193,26 +237,33 @@ def title_contexts(w):
     w('      <context name="DivLine" attribute="Div" lineEndContext="#pop">')
     w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"\s*[|\\]"))
     w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"\s*[A-Za-z][\w-]*"))
-    w(rule("RegExpr", attribute="Div Title", context="#stay", String=r'\s*"[^"\\`/*{\[!$<@#:^%]*"'))
+    w(rule("RegExpr", attribute="Div Title", context="#stay", String=r'\s*"[^"\\`/*{\[!$<>@#:^%=+.(-]*"'))
     w(rule("RegExpr", attribute="Div Title", context="DivTitleStart",
            String=r'\s*"(?=(?:\\.|[^"\\])*")'))
     w(rule("RegExpr", attribute="Attribute", context="#stay", String=r"\s*\{[^}]*\}"))
     w("      </context>")
+    after_escape_contexts(w, "Title", "Div Title")
+    for name, run in (("TitleAfterSpan", rf"(?:{TITLE_ATTR_RUN}|\{{=[A-Za-z0-9_-]+\}})+"), ("TitleAfterMark", TITLE_ATTR_RUN)):
+        w(f'      <context name="{name}" attribute="Div Title" lineEndContext="#pop" fallthroughContext="#pop">')
+        w(rule("RegExpr", attribute="Attribute", context="#pop", String=run))
+        w("      </context>")
     w('      <context name="DivTitleStart" attribute="Div Title" lineEndContext="#pop" '
       'fallthroughContext="#pop!DivTitle">')
     w(rule("RegExpr", attribute="Comment", context="#pop!DivTitle",
            String=r'%%(?!%)(?:\\.|[^"\\])*'))
     w("      </context>")
     w('      <context name="DivTitle" attribute="Div Title" lineEndContext="#pop">')
-    w(rule("RegExpr", attribute="Div Title", context="#stay", String=r"\\."))
+    w(rule("RegExpr", attribute="Div Title", context="TitleAfterEscape", String=r"\\."))
     w(rule("DetectChar", attribute="Div Title", context="#pop", char='"'))
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
     w('      <context name="TitleInline" attribute="Div Title" lineEndContext="#stay">')
     w(rule("RegExpr", attribute="Comment", context="#stay",
            String=r'(?<=\s)%%(?!%)(?:\\.|[^"\\])*'))
-    w(rule("RegExpr", attribute="Editorial", context="#stay", String=TITLE_EDITORIAL))
-    w(rule("RegExpr", attribute="URL", context="#stay", String=TITLE_URL))
+    w(rule("RegExpr", attribute="Editorial", context="TitleAfterMark", String=TITLE_EDITORIAL))
+    w(rule("RegExpr", attribute="URL", context="TitleAfterMark", String=TITLE_URL))
+    w(rule("RegExpr", context="#stay", String=TITLE_ATTR_RUN))
+    w(rule("RegExpr", attribute="Typography", context="#stay", String=typography()))
     # A title ends at its quote; an inline closer in a following label or
     # attribute cannot pair with an opener here. Test the complete span before
     # opening a style context; nested spans then use these same bounded rules.
@@ -232,7 +283,7 @@ def title_contexts(w):
     link_inside_title = (r'(?:!' + title_image_label + r'|' + title_label + r')'
                          r'(?:' + title_destination + r'|\[[^"\]]*\])?')
     for name, prefix in (("Math", r"\$\$?"), ("Code", "")):
-        w(rule("RegExpr", attribute=name, context="#stay",
+        w(rule("RegExpr", attribute=name, context="TitleAfterSpan",
                String=prefix + r'(`++)(?!`)(?:' + SPAN_CHAR + r'|[^"\\])*?(?<!`)\1(?!`)'))
     w(rule("RegExpr", context="#stay", String=UNMATCHED_RUN))
     for _name, opener, closer in BRACED:
@@ -253,10 +304,10 @@ def title_contexts(w):
     w(rule("RegExpr", attribute="Mention", context="#stay", String=SIGIL + "@" + RUN_FREE + NAME))
     w(rule("RegExpr", attribute="Tag", context="#stay",
            String=SIGIL + r"(?:(?<!\{)|(?<=\\\{)|(?![^{}\n]*\}))#" + RUN_FREE + NAME))
-    w(rule("RegExpr", attribute="Symbol", context="#stay",
+    w(rule("RegExpr", attribute="Symbol", context="TitleAfterMark",
            String=SIGIL + r":[A-Za-z0-9+-][A-Za-z0-9_+-]*(?<!-):"))
-    w(rule("RegExpr", attribute="Footnote", context="#stay", String=TITLE_FOOTNOTE))
-    w(rule("RegExpr", attribute="Footnote", context="#stay",
+    w(rule("RegExpr", attribute="Footnote", context="TitleAfterMark", String=TITLE_FOOTNOTE))
+    w(rule("RegExpr", attribute="Footnote", context="TitleAfterMark",
            String=r'\^\[(?:\\.|[^"\]\\])*\]'))
     w(rule("RegExpr", attribute="Link", context="TitleImage", String=title_image_open))
     w(rule("RegExpr", attribute="Link", context="TitleLink",
@@ -271,60 +322,65 @@ def title_contexts(w):
             w(rule("RegExpr", attribute=child_name, context=f"TitleBraced_{child_name}",
                    String=re.escape(opener) + "(?!" + re.escape(closer) + ")(?=" + body + re.escape(closer) + ")"))
         title_styles(parent_close)
-        w(rule("RegExpr", attribute=parent_attribute, context="#stay", String=r'[*/]|\{[_~=^,/*]'))
+        w(rule("RegExpr", attribute=parent_attribute, context="#stay", String=r'[*/]|\{(?:[_~^,/*]|(?==))'))
 
     for name, _opener, closer in BRACED:
+        signs = closer[0] in SIGN_MARKS
+        escape = "TitleAfterEscape" + (name if signs else "")
         w(f'      <context name="TitleBraced_{name}" attribute="{name}" lineEndContext="#pop">')
-        w(rule("RegExpr", attribute=name, context="#stay", String=r"\\."))
-        w(rule("StringDetect", attribute=name, context="#pop", String=closer))
+        w(rule("RegExpr", attribute=name, context=escape, String=r"\\."))
+        w(rule("StringDetect", attribute=name, context="#pop!TitleAfterMark", String=closer))
+        if signs:
+            signs_before_closer(w, closer[0], TITLE_URL)
         nested_title_rules(re.escape(closer), name)
         w(rule("IncludeRules", context="TitleInline"))
         w("      </context>")
     w('      <context name="TitleLink" attribute="Link" lineEndContext="#pop">')
-    w(rule("RegExpr", attribute="Link", context="#stay", String=r"\\."))
+    w(rule("RegExpr", attribute="Link", context="TitleAfterEscape", String=r"\\."))
     w(rule("DetectChar", attribute="Link", context="TitleLinkNested", char="["))
     w(rule("DetectChar", attribute="Link", context="#pop!TitleLinkTail", char="]"))
     nested_title_rules(r'\]', "Link")
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
     w('      <context name="TitleLinkNested" attribute="Link" lineEndContext="#pop">')
-    w(rule("RegExpr", attribute="Link", context="#stay", String=r"\\."))
+    w(rule("RegExpr", attribute="Link", context="TitleAfterEscape", String=r"\\."))
     w(rule("DetectChar", attribute="Link", context="TitleLinkNested", char="["))
     w(rule("DetectChar", attribute="Link", context="#pop", char="]"))
     nested_title_rules(r'\]', "Link")
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
     w('      <context name="TitleImage" attribute="Link" lineEndContext="#pop">')
-    w(rule("RegExpr", attribute="Link", context="#stay", String=r"\\."))
+    w(rule("RegExpr", attribute="Link", context="TitleAfterEscape", String=r"\\."))
     w(rule("DetectChar", attribute="Link", context="TitleImageNested", char="["))
     w(rule("DetectChar", attribute="Link", context="#pop!TitleLinkTail", char="]"))
     w("      </context>")
     w('      <context name="TitleImageNested" attribute="Link" lineEndContext="#pop">')
-    w(rule("RegExpr", attribute="Link", context="#stay", String=r"\\."))
+    w(rule("RegExpr", attribute="Link", context="TitleAfterEscape", String=r"\\."))
     w(rule("DetectChar", attribute="Link", context="TitleImageNested", char="["))
     w(rule("DetectChar", attribute="Link", context="#pop", char="]"))
     w("      </context>")
     w('      <context name="TitleLinkTail" attribute="Div Title" lineEndContext="#pop" '
       'fallthroughContext="#pop">')
-    w(rule("RegExpr", attribute="URL", context="#pop", String=title_destination))
-    w(rule("RegExpr", attribute="Reference", context="#pop", String=r'\[[^"\]]*\]'))
+    w(rule("RegExpr", attribute="URL", context="#pop!TitleAfterMark", String=title_destination))
+    w(rule("RegExpr", attribute="Reference", context="#pop!TitleAfterMark", String=r'\[[^"\]]*\]'))
+    w(rule("RegExpr", attribute="Attribute", context="#pop", String=TITLE_ATTR_RUN))
     w("      </context>")
     w('      <context name="TitleExtension" attribute="Extension" lineEndContext="#pop">')
-    w(rule("RegExpr", attribute="Extension", context="#stay", String=r"\\."))
-    w(rule("RegExpr", attribute="Footnote", context="#stay", String=TITLE_FOOTNOTE))
-    w(rule("RegExpr", attribute="Footnote", context="#stay",
+    w(rule("RegExpr", attribute="Extension", context="TitleAfterEscape", String=r"\\."))
+    w(rule("RegExpr", attribute="Footnote", context="TitleAfterMark", String=TITLE_FOOTNOTE))
+    w(rule("RegExpr", attribute="Footnote", context="TitleAfterMark",
            String=r'\^\[(?:\\.|[^"\]\\])*\]'))
     w(rule("RegExpr", attribute="Link", context="TitleImage", String=title_image_open))
     w(rule("RegExpr", attribute="Link", context="TitleLink", String=title_link_open))
     w(rule("DetectChar", attribute="Extension", context="TitleExtensionNested", char="["))
-    w(rule("DetectChar", attribute="Extension", context="#pop", char="]"))
+    w(rule("DetectChar", attribute="Extension", context="#pop!TitleAfterMark", char="]"))
     nested_title_rules(r'\]', "Extension")
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
     w('      <context name="TitleExtensionNested" attribute="Extension" lineEndContext="#pop">')
-    w(rule("RegExpr", attribute="Extension", context="#stay", String=r"\\."))
-    w(rule("RegExpr", attribute="Footnote", context="#stay", String=TITLE_FOOTNOTE))
-    w(rule("RegExpr", attribute="Footnote", context="#stay",
+    w(rule("RegExpr", attribute="Extension", context="TitleAfterEscape", String=r"\\."))
+    w(rule("RegExpr", attribute="Footnote", context="TitleAfterMark", String=TITLE_FOOTNOTE))
+    w(rule("RegExpr", attribute="Footnote", context="TitleAfterMark",
            String=r'\^\[(?:\\.|[^"\]\\])*\]'))
     w(rule("RegExpr", attribute="Link", context="TitleImage", String=title_image_open))
     w(rule("RegExpr", attribute="Link", context="TitleLink", String=title_link_open))
@@ -334,15 +390,15 @@ def title_contexts(w):
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
     w('      <context name="TitleStrong" attribute="Strong" lineEndContext="#pop">')
-    w(rule("RegExpr", attribute="Strong", context="#stay", String=r"\\."))
-    w(rule("RegExpr", attribute="Strong", context="#pop",
+    w(rule("RegExpr", attribute="Strong", context="TitleAfterEscape", String=r"\\."))
+    w(rule("RegExpr", attribute="Strong", context="#pop!TitleAfterMark",
            String=r'(?<=\S)\*(?![\p{L}\p{N}*])'))
     nested_title_rules(r'\*', "Strong")
     w(rule("IncludeRules", context="TitleInline"))
     w("      </context>")
     w('      <context name="TitleEmph" attribute="Emphasis" lineEndContext="#pop">')
-    w(rule("RegExpr", attribute="Emphasis", context="#stay", String=r"\\."))
-    w(rule("RegExpr", attribute="Emphasis", context="#pop",
+    w(rule("RegExpr", attribute="Emphasis", context="TitleAfterEscape", String=r"\\."))
+    w(rule("RegExpr", attribute="Emphasis", context="#pop!TitleAfterMark",
            String=r'(?<=\S)/(?![\p{L}\p{N}/])'))
     nested_title_rules(r'/', "Emphasis")
     w(rule("IncludeRules", context="TitleInline"))
@@ -351,7 +407,7 @@ def title_contexts(w):
 
 def inline_contexts(w):
     w('      <context name="Inline" attribute="Normal Text" lineEndContext="#stay">')
-    w(rule("RegExpr", attribute="Escape", context="#stay", String=r"\\[!-/:-@\[-`{-~]|\\$"))
+    w(rule("RegExpr", attribute="Escape", context="AfterEscape", String=ESCAPE))
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"\{%.*?%\}"))
     w(rule("RegExpr", attribute="Comment", context="#stay", String=LINE_COMMENT))
     # A quoted path or option value may contain `}}`; only an outside pair closes.
@@ -374,8 +430,8 @@ def inline_contexts(w):
     w(rule("RegExpr", attribute="Footnote", context="InlineNote", String=r"\^" + PAIRED + r"\["))
     w(rule("RegExpr", attribute="Link", context="LinkText", String=r"!?" + PAIRED + r"\["))
     w(rule("RegExpr", attribute="Editorial", context="AfterMark", String=EDITORIAL))
-    w(rule("RegExpr", context="#stay", String=ATTR_RUN + r"|\{(?=--\})"))
-    w(rule("RegExpr", attribute="Typography", context="#stay", String=TYPOGRAPHY))
+    w(rule("RegExpr", context="#stay", String=ATTR_RUN))
+    w(rule("RegExpr", attribute="Typography", context="#stay", String=typography()))
     # Use the same balanced prediction in the consuming context. In
     # particular a closer in code or a link title does not open a style.
     braced_opener(w)
@@ -384,6 +440,7 @@ def inline_contexts(w):
     w(rule("RegExpr", attribute="Emphasis", context="EmphSpan", String=style_opener("/")))
     w("      </context>")
 
+    after_escape_contexts(w, "", "Normal Text")
     w('      <context name="BracedOpen" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop">')
     for name, op, _close in BRACED:
         w(rule("StringDetect", attribute=name, context=f"#pop!Braced_{name}", String=op))
@@ -401,6 +458,9 @@ def inline_contexts(w):
     for name, _op, close in BRACED:
         w(f'      <context name="Braced_{name}" attribute="{name}" lineEndContext="#pop">')
         w(rule("StringDetect", attribute=name, context="#pop!AfterMark", String=close))
+        if close[0] in SIGN_MARKS:
+            w(rule("RegExpr", attribute="Escape", context="AfterEscape" + name, String=ESCAPE))
+            signs_before_closer(w, close[0])
         bounded_styles(w, re.escape(close))
         w(rule("IncludeRules", context="Inline"))
         w("      </context>")

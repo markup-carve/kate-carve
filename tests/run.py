@@ -12,6 +12,7 @@ Usage: tests/run.py [--update]
   and Kate's marker formats may appear nowhere else. This needs the Carve CLI:
   CARVE_CLI=<path to @markup-carve/carve's dist/cli.js>.
 - Every text wrapped in « » in tests/markers.txt must have a format.
+- A long line of openers that never close must highlight in seconds.
 - The highlighter must print nothing to stderr (it warns there on bad contexts).
 """
 import json
@@ -325,6 +326,27 @@ def check_markers(hl):
     return failures
 
 
+# Each took more than 20 seconds when every opener searched the rest of the line anew.
+LONG_LINES = ("*a*{", "{-a -- ", "{=a [b ", "*a `b ``c ", "| {*a ")
+
+
+def check_long_lines(hl):
+    failures = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for i, text in enumerate(LONG_LINES):
+            doc = Path(tmp) / f"long{i}.crv"
+            doc.write_text(text * 1600 + "\n", encoding="utf-8")
+            try:
+                subprocess.run([hl.bin, "-s", "Carve", "-f", "html", str(doc)], capture_output=True,
+                               env=hl.env, check=False, timeout=20)
+            except subprocess.TimeoutExpired:
+                failures += 1
+                print(f"FAIL 1,600 times {text!r} on one line takes more than 20 seconds")
+    if not failures:
+        print("ok   long lines of unclosed openers highlight in time")
+    return failures
+
+
 def check_against_carve(hl):
     cli = os.environ.get("CARVE_CLI")
     if not cli:
@@ -347,6 +369,7 @@ def main():
     failures += check_fence_closing(hl)
     failures += check_embeds(hl)
     failures += check_markers(hl)
+    failures += check_long_lines(hl)
     failures += check_against_carve(hl)
     for err in hl.errors:
         print(f"FAIL stderr: {err}")

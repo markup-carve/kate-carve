@@ -1,0 +1,37 @@
+::: note "before -- after"
+text
+:::
+
+::: note "a *b*{.c}"
+text
+:::
+
+::: note "`a`{.c} [x](u){.c} [y]{.c} :k:{.c} {-d ---}{.c} :kbd[a]{k='v'} \--- x <https://a.b>{.c} ^[n]{.c} /e/{.c} {.zz}"
+text
+:::
+
+a --+- b
+
+{=!= x=}
+
+{-a ---}
+
+a --} b
+
+\---
+
+a ->= b
+
+\=!=
+
+x {=!= x
+
+x \\---->
+
+{-a \--- b-} {=a <==} {+a --+} {-- a-} {=>= a=}
+
+a --!= b -->>= c \<-- d
+
+| a --+- b | {-a ---} |
+
+{-a <--user@example.org> b-}

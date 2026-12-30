@@ -20,7 +20,8 @@
   symbols (`:name:`), inline and leaf extensions (`:name[...]`,
   `::name[...]`), includes (`{{ }}`), escapes, and the attribute block glued to
   a span
-- Smart typography: dashes, `...`, `(tm)`, `+-`, `!=`, `<=`, `>=` and arrows
+- Smart typography, in text and in admonition titles: dashes, `...`, `(tm)`,
+  `+-`, `!=`, `<=`, `>=` and arrows
 - Comments: `%%` lines, `{% %}` spans and `%%%` blocks
 - Fenced code: the language after the opener is embedded for every entry of
   [carve-grammars' fence table](https://github.com/markup-carve/carve-grammars/tree/main/fence-languages)
@@ -39,6 +40,9 @@ Emphasis and strong pair the way Carve does, so `and/or`, `/usr/bin` and
 - An inline span (emphasis, a braced form, a code span, a link) is colored only
   when it closes on the line where it opens. A span that wraps stays uncolored, which
   keeps a missing closer from coloring the rest of the file.
+- On a single line of more than about 20,000 characters, spans behind an opener
+  that never closes can stay uncolored. The search for a closer stops after a
+  fixed number of steps, so that such a line does not block the editor.
 - Inside a quote, lines are colored one at a time: a block opener on a lazy
   line of a quoted paragraph (`> text` then `> - x`) shows as a block, a
   description line (`: text` below `:: term`) is not marked, and quotes deeper

@@ -1,0 +1,181 @@
+::: note "before -- after"
+|  |    |        | |
+Div|    Div Title| Div Title
+   |             |
+   Div Name      Typography
+text
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "a *b*{.c}"
+|  |    |   |  |   |
+Div|    Div Title  Div Title
+   |        |  |
+   Div Name Strong
+               |
+               Attribute
+text
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: note "`a`{.c} [x](u){.c} [y]{.c} :k:{.c} {-d ---}{.c} :kbd[a]{k='v'} \--- x <https://a.b>{.c} ^[n]{.c} /e/{.c} {.zz}"
+|  |    | |  |   ||  |  |   ||  |   ||  |   ||   | | |   ||      |      |  | |  |            |   ||   |   ||  |   |
+Div|    Div Title|Link  Attribute   Div Title|   Typography      Attribute Typography        Attribute|   Div Title
+   |      |  |   |   |      ||  |    |  |   ||     | |   ||             |    |  |                ||   |    |  |   |
+   Div Name  Attribute      Div Title|  Attribute  Deletion             Div Title                Div Title Emphasis
+          |      |   |       |  |    |      ||       |   ||                  |  |                 |   |       |   |
+          Code   Div Title   Link    Symbol Div Title|   Div Title           Div Title            Footnote    Attribute
+                     |          |            |       |    |                     |                     |           |
+                     URL        Attribute    Deletion|    Extension             URL                   Attribute   Div Title
+                                                     |
+                                                     Attribute
+text
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+a --+- b
+| |   |
+Normal Text
+  |   |
+  Typography
+      |
+      Normal Text
+
+|
+Normal Text
+{=!= x=}
+| | |
+Highlight
+  | |
+  Typography
+    |
+    Highlight
+
+|
+Normal Text
+{-a ---}
+|   | |
+Deletion
+    | |
+    Typography
+      |
+      Deletion
+
+|
+Normal Text
+a --} b
+| | |
+Normal Text
+  | |
+  Typography
+    |
+    Normal Text
+
+|
+Normal Text
+\---
+| |
+Escape
+  |
+  Typography
+
+|
+Normal Text
+a ->= b
+|  | |
+Normal Text
+   | |
+   Typography
+     |
+     Normal Text
+
+|
+Normal Text
+\=!=
+| |
+Escape
+  |
+  Normal Text
+
+|
+Normal Text
+x {=!= x
+|
+Normal Text
+
+|
+Normal Text
+x \\---->
+| | |
+Normal Text
+  | |
+  Escape
+    |
+    Normal Text
+
+|
+Normal Text
+{-a \--- b-} {=a <==} {+a --+} {-- a-} {=>= a=}
+|   | | |   ||   | | ||   | | ||      || | |
+Deletion|   Normal Text   Typography  Normal Text
+    | | |    |   | | ||     | ||       | | |
+    Escape   Highlight|     Insertion  Highlight
+      | |        | | ||       ||         | |
+      Typography Typography   Normal Text| Highlight
+        |          | ||        |         |
+        Deletion   Highlight   Deletion  Typography
+                     ||
+                     Normal Text
+                      |
+                      Insertion
+
+|
+Normal Text
+a --!= b -->>= c \<-- d
+| |   |  |    |  | | |
+Normal Text   Normal Text
+  |   |  |       | | |
+  Typography     Escape
+      |  |         | |
+      Normal Text  Typography
+         |           |
+         Typography  Normal Text
+
+|
+Normal Text
+| a --+- b | {-a ---} |
+||  |   |  |||   | | ||
+Table Pipe Table Pipe|Table Pipe
+ |  |   |   ||   | | |
+ Normal Text|Deletion|
+    |   |   |    | | |
+    Typography   Typography
+        |   |      | |
+        Normal Text| Normal Text
+            |      |
+            Normal Text
+                   |
+                   Deletion
+
+|
+Normal Text
+{-a <--user@example.org> b-}
+|   |                   |
+Deletion                Deletion
+    |
+    URL

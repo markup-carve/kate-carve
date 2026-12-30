@@ -47,8 +47,8 @@ ATTR_RUN = f"(?:{ATTR_BLOCK})+"
 # The spec's closed set of typographic spellings. A longer run of `-` or `=` at a `<` or `>` is
 # text. A mark before `}` may close a span, so a spelling that needs it stays plain.
 TYPOGRAPHY = (r"(?:(?<![-<])---?>|(?<![=<])===?>|<(?:---?|===?)>|<---?(?![->])|<===?(?![=>])"
-              r"|(?<![-<>=!])[!<>]=(?![<>=!])|(?<![-<])-{2,}(?![->])|(?<![+-])\+-(?![+-]))(?<![-=+](?=\}))"
-              r"|(?<=\{)--(?=\})|\.\.\.|\(tm\)")
+              r"|(?:(?<![<>=!])[!<]=|(?<![-<>=!])>=)(?![<>=!])|(?<![-<])-{2,}(?![->])|(?<![+-])\+-(?![+-]))(?<![-=+](?=\}))"
+              r"|(?<=(?<!\\)\{)--(?=\})|\.\.\.|\(tm\)")
 LINE_COMMENT = r"(?<=\s)%%(?!%).*$"
 CELL_COMMENT = r"(?<=\s)%%(?!%)(?:\\.|" + CODE_SKIP + r"|[^|`\\])*"
 LEAF_LABEL = r"(?<leaf>\[(?:[^\[\]\n\\`]|\\.|" + CODE_SKIP + r"|(?&leaf))*+\])"

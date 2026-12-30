@@ -156,3 +156,35 @@ Highlight                   Highlight   URL              Deletion
         URL                        Normal Text
                                     |
                                     Deletion
+
+|
+Normal Text
+a --!= b -<= c
+| |   |   | |
+Normal Text Normal Text
+  |   |   |
+  Typography
+      |   |
+      Normal Text
+          |
+          Typography
+
+|
+Normal Text
+{-a \{--} out
+|   | |  |
+Deletion Normal Text
+    | |
+    Escape
+      |
+      Deletion
+
+|
+Normal Text
+a -->= b
+| |  |
+Normal Text
+  |  |
+  Typography
+     |
+     Normal Text

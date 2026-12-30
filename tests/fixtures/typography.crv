@@ -24,3 +24,9 @@ x {++- x
 \=!= \!>= \++- \\----> \\====> \-+- !==} {--}
 
 {=Hello <--user@example.org> test=} {-a <--b@example.org> c-}
+
+a --!= b -<= c
+
+{-a \{--} out
+
+a -->= b

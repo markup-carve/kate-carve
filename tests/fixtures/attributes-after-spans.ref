@@ -1,0 +1,90 @@
+*a*{.c} /a/{k=v} {=a=}{.c}{.d} {+a+}{.c} {-a-}{.c} */a/{.c} b*
+|  |   ||  |    ||    |       ||    |   ||    |   |||  |   |
+Strong Normal Text    Attribute|    Attribute Attribute|   Strong
+   |    |  |    ||            ||        ||        |||  |
+   Attribute    Normal Text   Normal Text|        Normal Text
+        |  |     |             |        ||         ||  |
+        Emphasis Highlight     Insertion|Deletion  Strong
+           |                            |           |  |
+           Attribute                    Normal Text Emphasis
+                                                       |
+                                                       Attribute
+[^1]{.c} ^[n]{.c} :kbd[x]{.c} :smile:{.c} <https://a.b>{.c} {# n #}{.c}
+|   |   ||   |   ||    |||   ||      |   ||            |   ||      |
+Footnote|Footnote|Extension  Normal Text Normal Text   Attribute   Attribute
+    |   |    |   |     |||    |      |    |                ||
+    Attribute|   Normal Text  Symbol Attribute             Normal Text
+        |    |         |||                |                 |
+        Normal Text    Normal Text        URL               Editorial
+             |          ||
+             Attribute  Extension
+                         |
+                         Attribute
+
+|
+Normal Text
+Text: *a* {.c} \*{.c} </#head>{.c} @user{.c} #tag{.c} *a*{=html} *a*{bad!}
+|     |  |     | |    |       |    |    |    |   |    |  |       |  |
+Normal Text    Escape Cross Reference   Normal Text   Strong     Strong
+      |  |       |            |    |         |   |       |          |
+      Strong     Normal Text  Normal Text    Tag Normal Text        Normal Text
+         |                         |                     |
+         Normal Text               Mention               Normal Text
+
+|
+Normal Text
+= Head *a*{.c}
+||     |  |
+Heading Marker
+ |     |  |
+ Heading  Attribute
+       |
+       Strong
+
+|
+Normal Text
+| *a*{.c} | :kbd[x]{.c} |
+|||  |   ||||    |||   ||
+Table Pipe|Normal Text Normal Text
+ ||  |   || |    |||    |
+ Normal Text|    Normal Text
+  |  |   || |     ||    |
+  Strong Normal Text    Table Pipe
+     |    | |     ||
+     Attribute    Extension
+          | |      |
+          Table Pipe
+            |      |
+            Extension
+                   |
+                   Attribute
+|---|---|
+||  ||  |
+Table Pipe
+ |  ||  |
+ Typography
+    ||  |
+    Table Pipe
+     |  |
+     Typography
+        |
+        Table Pipe
+| {=a=}{.c} | /a/{k="v"} |
+|||    |   ||||  |      ||
+Table Pipe Normal Text  Normal Text
+ ||    |    |||  |       |
+ Normal Text|Normal Text Table Pipe
+  |    |    | |  |
+  Highlight Table Pipe
+       |      |  |
+       Attribute Attribute
+              |
+              Emphasis
+
+|
+Normal Text
+[^1]: note
+|    |
+Footnote
+     |
+     Normal Text

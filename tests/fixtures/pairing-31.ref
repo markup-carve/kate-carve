@@ -7,18 +7,18 @@ Emphasis URL           Emphasis
 |
 Normal Text
 /see [x](https://example.com/ 'home') here/
-|    |  |
-Emphasis|
+|    |  |                            |
+Emphasis|                            Emphasis
      |  |
      Link
         |
-        Emphasis
+        URL
 
 |
 Normal Text
 /see *guide*{title="https://site/"} here/
-|    |      |
-Emphasis    Emphasis
+|    |      |                      |
+Emphasis    Attribute              Emphasis
      |
      Strong
 

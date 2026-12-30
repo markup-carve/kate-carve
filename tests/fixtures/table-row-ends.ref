@@ -1,0 +1,128 @@
+| a | b | {.r}
+||  ||  ||
+Table Pipe
+ |  ||  ||
+ Normal Text
+    ||  ||
+    Table Pipe
+     |  ||
+     Normal Text
+        ||
+        Table Pipe
+         |
+         Attribute
+| a | b |{.r}{k="v"} %% c
+||  ||  ||          ||
+Table Pipe          Normal Text
+ |  ||  ||           |
+ Normal Text         Comment
+    ||  ||
+    Table Pipe
+     |  ||
+     Normal Text
+        ||
+        Table Pipe
+         |
+         Attribute
++ a | b |
+||  ||  |
+Table Pipe
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
+| a | b | %% c
+||  ||  |||
+Table Pipe|
+ |  ||  |||
+ Normal Text
+    ||  |||
+    Table Pipe
+     |  |||
+     Normal Text
+        |||
+        Table Pipe
+         ||
+         Normal Text
+          |
+          Comment
+
+|
+Normal Text
+> | a | b | {.r}
+||||  ||  ||
+Quote Marker
+ |||  ||  ||
+ Normal Text
+  ||  ||  ||
+  Table Pipe
+   |  ||  ||
+   Normal Text
+      ||  ||
+      Table Pipe
+       |  ||
+       Normal Text
+          ||
+          Table Pipe
+           |
+           Attribute
+> + a | b |
+||||  ||  |
+Quote Marker
+ |||  ||  |
+ Normal Text
+  ||  ||  |
+  Table Pipe
+   |  ||  |
+   Normal Text
+      ||  |
+      Table Pipe
+       |  |
+       Normal Text
+          |
+          Table Pipe
+
+|
+Normal Text
+- | a | b | {.r}
+||||  ||  ||
+List Marker|
+ |||  ||  ||
+ Normal Text
+  ||  ||  ||
+  Table Pipe
+   |  ||  ||
+   Normal Text
+      ||  ||
+      Table Pipe
+       |  ||
+       Normal Text
+          ||
+          Table Pipe
+           |
+           Attribute
+
+|
+Normal Text
+| a | {.r} |
+||  ||     |
+Table Pipe Table Pipe
+ |  ||
+ Normal Text
+    ||
+    Table Pipe
+     |
+     Normal Text
+| {.r} a | b |
+||       ||  |
+Table Pipe|  Table Pipe
+ |       ||
+ Normal Text
+         ||
+         Table Pipe
+          |
+          Normal Text

@@ -42,6 +42,7 @@ ATTR_PART = (r"""(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?"""
               r"""|[A-Za-z][-0-9A-Za-z_]*)""")
 # C2-I-035: even an unattached valid block is an atom.
 ATTR_BLOCK = rf"\{{ *{ATTR_PART}(?: +{ATTR_PART})* *\}}"
+ATTR_RUN = f"(?:{ATTR_BLOCK})+"
 LINE_COMMENT = r"(?<=\s)%%(?!%).*$"
 CELL_COMMENT = r"(?<=\s)%%(?!%)(?:\\.|" + CODE_SKIP + r"|[^|`\\])*"
 CELL_PAIRED = r"(?=(?<pair>\[(?:[^\[\]\n\\`]|\\.|" + CODE_SKIP + r"|(?&pair))*\]))"
@@ -147,7 +148,7 @@ def link_contexts(w, suffix, color):
     w(f'      <context name="LinkTail{suffix}" attribute="{color}" lineEndContext="#pop" '
       'fallthroughContext="#pop">')
     w(rule("RegExpr", attribute="URL", context="#pop!AfterSpan",
-           String=r'\((?:[^()\s]|\([^()\s]*\))*(?:\s+"[^"]*")?\)'))
+           String=r'\((?:[^()\s]|\([^()\s]*\))*(?: (?:"[^"]*"|\'[^\']*\') *)?\)'))
     # Complex destinations keep the surrounding color but consume the entire
     # tail, so punctuation in a title cannot close an enclosing style.
     w(rule("RegExpr", attribute=color, context="#pop!AfterSpan", String=DESTINATION))
@@ -350,14 +351,14 @@ def inline_contexts(w):
     w(rule("RegExpr", attribute="Tag", context="#stay", String=SIGIL + r"(?:(?<!\{)|(?<=\\\{)|(?![^{}\n]*\}))#" + RUN_FREE + NAME))
     w(rule("RegExpr", attribute="Extension", context="ExtensionBody",
            String=SIGIL + r":[A-Za-z_](?:[A-Za-z0-9_-]*[A-Za-z0-9])?" + PAIRED + r"\["))
-    w(rule("RegExpr", attribute="Symbol", context="#stay",
+    w(rule("RegExpr", attribute="Symbol", context="AfterMark",
            String=SIGIL + r":[A-Za-z0-9+-][A-Za-z0-9_+-]*(?<!-):"))
-    w(rule("RegExpr", attribute="URL", context="#stay",
+    w(rule("RegExpr", attribute="URL", context="AfterMark",
            String=AUTOLINK))
-    w(rule("RegExpr", attribute="Footnote", context="#stay", String=FOOTNOTE))
+    w(rule("RegExpr", attribute="Footnote", context="AfterMark", String=FOOTNOTE))
     w(rule("RegExpr", attribute="Footnote", context="InlineNote", String=r"\^" + PAIRED + r"\["))
     w(rule("RegExpr", attribute="Link", context="LinkText", String=r"!?" + PAIRED + r"\["))
-    w(rule("RegExpr", attribute="Editorial", context="#stay", String=EDITORIAL))
+    w(rule("RegExpr", attribute="Editorial", context="AfterMark", String=EDITORIAL))
     # Use the same balanced prediction in the consuming context. In
     # particular a closer in code or a link title does not open a style.
     reject_unpaired(w)
@@ -375,7 +376,7 @@ def inline_contexts(w):
         w("      </context>")
 
     w('      <context name="InlineNote" attribute="Footnote" lineEndContext="#pop">')
-    w(rule("DetectChar", attribute="Footnote", context="#pop", char="]"))
+    w(rule("DetectChar", attribute="Footnote", context="#pop!AfterMark", char="]"))
     bounded_styles(w, r"\]")
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
@@ -385,13 +386,13 @@ def inline_contexts(w):
 
     for name, _op, close in BRACED:
         w(f'      <context name="Braced_{name}" attribute="{name}" lineEndContext="#pop">')
-        w(rule("StringDetect", attribute=name, context="#pop", String=close))
+        w(rule("StringDetect", attribute=name, context="#pop!AfterMark", String=close))
         bounded_styles(w, re.escape(close))
         w(rule("IncludeRules", context="Inline"))
         w("      </context>")
 
     w('      <context name="ExtensionBody" attribute="Normal Text" lineEndContext="#pop">')
-    w(rule("DetectChar", attribute="Extension", context="#pop", char="]"))
+    w(rule("DetectChar", attribute="Extension", context="#pop!AfterMark", char="]"))
     bounded_styles(w, r"\]")
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
@@ -399,6 +400,11 @@ def inline_contexts(w):
     w('      <context name="AfterSpan" attribute="Normal Text" lineEndContext="#pop" '
       'fallthroughContext="#pop">')
     w(rule("RegExpr", attribute="Attribute", context="#pop", String=rf"(?:{ATTR_BLOCK}|\{{=[A-Za-z0-9_-]+\}})+"))
+    w("      </context>")
+    # Every other span takes attributes too, but no `{=format}`.
+    w('      <context name="AfterMark" attribute="Normal Text" lineEndContext="#pop" '
+      'fallthroughContext="#pop">')
+    w(rule("RegExpr", attribute="Attribute", context="#pop", String=ATTR_RUN))
     w("      </context>")
     bare_contexts(w)
 
@@ -459,7 +465,7 @@ def bare_contexts(w):
         w(rule("RegExpr", attribute="Link", context="LinkText" + attr,
                String=r"!?" + PAIRED + r"\[(?!\^)"))
         w(rule("RegExpr", context="#stay", String=DELIMITER_RUN))
-        w(rule("RegExpr", attribute=attr, context="#pop",
+        w(rule("RegExpr", attribute=attr, context="#pop!AfterMark",
                String=r"(?<=\S)" + re.escape(mark) + rf"(?![\p{{L}}\p{{N}}{re.escape(mark)}])"))
         w(rule("RegExpr", attribute=other_attr, context="StrongSpan" if other == "*" else "EmphSpan",
                String=style_opener(other, stop=re.escape(mark))))

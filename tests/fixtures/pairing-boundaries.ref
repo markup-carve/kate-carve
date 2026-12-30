@@ -33,14 +33,18 @@ Normal Text    Strong
 |
 Normal Text
 w {--} and {++}
-|
+|  | |
 Normal Text
+   | |
+   Typography
+     |
+     Normal Text
 
 |
 Normal Text
 w /look [link](docs/a 'this' ) done/
-| |     |     |
-Normal Text   Emphasis
+| |     |     |               |
+Normal Text   URL             Emphasis
   |     |
   Emphasis
         |
@@ -52,7 +56,7 @@ w [link](path 'title'){*strong*} after
 | |     |             |         |
 Normal Text           Strong    Normal Text
   |     |
-  Link  Normal Text
+  Link  URL
 
 |
 Normal Text

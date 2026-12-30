@@ -1,0 +1,12 @@
+::youtube[id]{width=3}
+
+::you-tube[a [b] *c*]
+
+::youtube[id]
+= Head
+
+> ::youtube[id]{.c}
+
+- ::youtube[id]{.c}
+
+  ::youtube[id]

@@ -1,0 +1,60 @@
+::youtube[id]{width=3}
+|         | ||
+Extension Normal Text
+            ||
+            Extension
+             |
+             Attribute
+
+|
+Normal Text
+::you-tube[a [b] *c*]
+|          | |  ||  |
+Extension  Normal Text
+             |  ||  |
+             Link|  Extension
+                ||
+                Normal Text
+                 |
+                 Strong
+
+|
+Normal Text
+::youtube[id]
+|         | |
+Extension Normal Text
+            |
+            Extension
+= Head
+||
+Heading Marker
+ |
+ Heading
+
+|
+Normal Text
+> ::youtube[id]{.c}
+|||         | ||
+Quote Marker| Extension
+ ||         |  |
+ Normal Text|  Attribute
+  |         |
+  Extension Normal Text
+
+|
+Normal Text
+- ::youtube[id]{.c}
+|||         | ||
+List Marker Normal Text
+ ||           ||
+ Normal Text  Extension
+  |            |
+  Extension    Attribute
+
+|
+Normal Text
+  ::youtube[id]
+| |         | |
+Normal Text Normal Text
+  |           |
+  Extension   Extension

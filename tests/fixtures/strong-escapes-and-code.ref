@@ -259,8 +259,8 @@ Normal Text Normal Text
 |
 Normal Text
 /see *guide*{title="docs/path"} here/
-|    |      |
-Emphasis    Emphasis
+|    |      |                  |
+Emphasis    Attribute          Emphasis
      |
      Strong
 
@@ -323,8 +323,8 @@ Emphasis Cross Reference
 |
 Normal Text
 /see [home](docs/a 'hello') here/
-|    |     |
-Emphasis   Emphasis
+|    |     |               |
+Emphasis   URL             Emphasis
      |
      Link
 
@@ -347,8 +347,8 @@ Normal Text
 |
 Normal Text
 /see :star:{href="docs/file"} here/
-|    |     |
-Emphasis   Emphasis
+|    |     |                 |
+Emphasis   Attribute         Emphasis
      |
      Symbol
 

@@ -327,7 +327,8 @@ def check_markers(hl):
 
 
 # Each took more than 20 seconds when every opener searched the rest of the line anew.
-LONG_LINES = ("*a*{", "{-a -- ", "{=a [b ", "*a `b ``c ", "| {*a ")
+LONG_LINES = ("*a*{" * 1600, "{-a -- " * 1600, "{=a [b " * 1600, "*a `b ``c " * 1600, "| " + "{*a " * 1600,
+              '::: note "' + "{=a {% x " * 800 + '"')
 
 
 def check_long_lines(hl):
@@ -335,12 +336,12 @@ def check_long_lines(hl):
     with tempfile.TemporaryDirectory() as tmp:
         for i, text in enumerate(LONG_LINES):
             doc = Path(tmp) / f"long{i}.crv"
-            doc.write_text(text * 1600 + "\n", encoding="utf-8")
+            doc.write_text(text + "\n", encoding="utf-8")
             try:
                 hl.html_lines(doc, "Carve", timeout=20)
             except subprocess.TimeoutExpired:
                 failures += 1
-                print(f"FAIL 1,600 times {text!r} on one line takes more than 20 seconds")
+                print(f"FAIL a line of {len(text)} characters, {text[:24]!r}..., takes more than 20 seconds")
     if not failures:
         print("ok   long lines of unclosed openers highlight in time")
     return failures

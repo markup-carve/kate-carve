@@ -63,7 +63,7 @@ def typography(mark="", after=""):
     def before(chars, free=("glyph",)):
         if after in free:
             return ""
-        opened = rf"|(?<=(?<!\\)\{{{re.escape(mark)})" if mark and mark in chars else ""
+        opened = rf"|(?<=(?:(?<!\\)|(?<=\\\\))\{{{re.escape(mark)})" if mark and mark in chars else ""
         return f"(?:(?<![{chars}]){opened})"
 
     dash, equals, plus = m("-"), m("="), m("+")
@@ -101,7 +101,7 @@ LABEL = (r"(?<lbl>\[(?:[^\[\]\n\\`%{]++|\\.|\{%.*?%\}|(?&skipcode)|(?&lbl)|"
 # Both footnote forms end at the bracket, even when parentheses follow.
 BRACKET = (r"(?<bracket>\^(?&lbl)|" + FOOTNOTE + "|!?" + LABEL
            + "(?:" + DESTINATION + r"|\[[^\]\n]*\])?)")
-TITLE_COMMENT = r'\{%(?:[^"\\]|\\.)*?%\}'
+TITLE_COMMENT = r'\{%(?:[^"\\%]++|\\.|%(?!\}))*+%\}'
 TITLE_ATOM = f"(?>{TITLE_COMMENT}|{TITLE_ATTR_RUN})"
 
 
@@ -171,7 +171,7 @@ def title_style(mark, code, link, parent=""):
     if stop and parent in (r"\*", "/"):
         stop = rf"(?!{parent}(?!{parent}))"
         step = rf"{parent}{{2,}}+|" + step
-    return paired_style(mark, step, stop)
+    return STEP_LIMIT + paired_style(mark, step, stop)
 
 
 def style_opener(mark, stop=""):
@@ -214,14 +214,21 @@ def after_contexts(w, prefix, color, autolink=AUTOLINK):
 
 def image_opener(w, suffix=""):
     # The alternative text of an image with a destination is literal.
-    w(rule("RegExpr", attribute="Link", context="ImageText" + suffix,
-           String="!" + PAIRED.replace(r"\]))", r"\]))".replace("))", ")\\()")) + r"\["))
+    w(rule("RegExpr", attribute="Link", context="ImageText" + suffix, String=STEP_LIMIT
+           + "(?(DEFINE)(?<skipcode>" + CODE_SKIP + "))!(?=" + LABEL + DESTINATION + r")\["))
+
+
+def image_text(w):
+    w(rule("RegExpr", attribute="Escape", context="#stay", String=ESCAPE))
+    w(rule("RegExpr", attribute="Comment", context="#stay", String=r"\{%.*?%\}"))
+    w(rule("RegExpr", attribute="Code", context="#stay", String=CODE_SPAN))
+    w(rule("RegExpr", context="#stay", String=UNMATCHED_RUN))
+    w(rule("DetectChar", attribute="Link", context="ImageNested", char="["))
 
 
 def link_contexts(w, suffix, color):
     w(f'      <context name="ImageText{suffix}" attribute="Link" lineEndContext="#pop">')
-    w(rule("RegExpr", attribute="Escape", context="#stay", String=ESCAPE))
-    w(rule("DetectChar", attribute="Link", context="ImageNested", char="["))
+    image_text(w)
     w(rule("DetectChar", attribute="Link", context="#pop!LinkTail" + suffix, char="]"))
     w("      </context>")
     w(f'      <context name="LinkText{suffix}" attribute="Link" lineEndContext="#pop">')
@@ -317,7 +324,7 @@ def title_contexts(w):
         plain = "(?!" + TITLE_ATOM + ")" + r'(?!(?:' + re.escape(closer) + r'|(?<=\s)%%(?!%)))[^"\\`\[]'
         bounded = r'(?:\\.|' + TITLE_ATOM + '|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
         w(rule("RegExpr", attribute=_name, context=f"TitleBraced_{_name}",
-               String=re.escape(opener) + "(?!" + re.escape(closer) + ")(?=" + bounded + re.escape(closer) + ")"))
+               String=STEP_LIMIT + re.escape(opener) + "(?!" + re.escape(closer) + ")(?=" + bounded + re.escape(closer) + ")"))
     def title_styles(parent=""):
         w(rule("RegExpr", context="#stay", String=delimiter_run(parent)))
         for mark, attr, target in (("*", "Strong", "TitleStrong"), ("/", "Emphasis", "TitleEmph")):
@@ -347,7 +354,7 @@ def title_contexts(w):
                      r'|(?<=\s)%%(?!%)))[^"\\`\[]')
             body = r'(?:\\.|' + TITLE_ATOM + '|' + code_inside_title + '|' + link_inside_title + '|' + plain + r')*?'
             w(rule("RegExpr", attribute=child_name, context=f"TitleBraced_{child_name}",
-                   String=re.escape(opener) + "(?!" + re.escape(closer) + ")(?=" + body + re.escape(closer) + ")"))
+                   String=STEP_LIMIT + re.escape(opener) + "(?!" + re.escape(closer) + ")(?=" + body + re.escape(closer) + ")"))
         title_styles(parent_close)
         w(rule("RegExpr", attribute=parent_attribute, context="#stay", String=r'[*/]|\{(?:[_~^,/*]|(?==))'))
 
@@ -481,8 +488,7 @@ def inline_contexts(w):
     w("      </context>")
 
     w('      <context name="ImageNested" attribute="Link" lineEndContext="#pop">')
-    w(rule("RegExpr", attribute="Escape", context="#stay", String=ESCAPE))
-    w(rule("DetectChar", attribute="Link", context="ImageNested", char="["))
+    image_text(w)
     w(rule("DetectChar", attribute="Link", context="#pop", char="]"))
     w("      </context>")
     for suffix, color in (("", "Normal Text"), ("Strong", "Strong"), ("Emphasis", "Emphasis")):

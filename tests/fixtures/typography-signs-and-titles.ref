@@ -277,3 +277,43 @@ Table Pipe URL|Table Pipe URL|Typography
                  Link| Link        Table Pipe
                      |
                      Escape
+
+|
+Normal Text
+![a *b* `c`](see the docs) z
+|   |  ||  ||
+Link|  Link|Normal Text
+    |   |  |
+    Strong Link
+        |
+        Code
+
+|
+Normal Text
+*x ![a `](u) y* c` b](v) y* z
+|  |   |          |  |  |  |
+Strong Code       Link  Strong
+   |                 |     |
+   Link              URL   Normal Text
+
+|
+Normal Text
+![a {% ](u) %} *b*] z
+|   |         ||  ||
+Link|         Link|Normal Text
+    |          |  |
+    Comment    Strong
+                  |
+                  Link
+
+|
+Normal Text
+\\{=!= x=} z
+| | | |   |
+Escape|   Normal Text
+  | | |
+  Highlight
+    | |
+    Typography
+      |
+      Highlight

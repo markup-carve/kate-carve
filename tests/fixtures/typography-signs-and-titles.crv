@@ -57,3 +57,11 @@ x
 ![a -- b [c] *b* \--- d](u){.c} *s ![a -- b](u) t*
 
 | ![a -- b](u) | ![a \| b](u) -- x |
+
+![a *b* `c`](see the docs) z
+
+*x ![a `](u) y* c` b](v) y* z
+
+![a {% ](u) %} *b*] z
+
+\\{=!= x=} z

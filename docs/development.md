@@ -11,7 +11,8 @@ python3 tests/run.py
 The tests need `ksyntaxhighlighter6` (Arch: `syntax-highlighting`). They check
 the fixtures under `tests/fixtures` against their `.ref` traces, that every
 embedded fence closes again, that embedded code highlights as it does in a file
-of its language, and that the highlighter reports no errors.
+of its language, that long lines highlight in time, and that the highlighter
+reports no errors.
 
 With `CARVE_CLI` set to the `dist/cli.js` of `@markup-carve/carve`, they also
 compare every fixture with Carve's own parse: each node must start where Kate

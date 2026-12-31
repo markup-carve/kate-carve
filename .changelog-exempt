@@ -6,3 +6,4 @@ tools/release-check.py
 8: release workflow only.
 9: release check only.
 10: changelog upkeep only.
+34: CI schema download only.

@@ -23,6 +23,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Footnote labels with spaces and snippet definitions with a class are
   recognized (#38).
 
+### Changed
+
+- The highlighting is tested against Carve 0.2.4 and the fence languages of
+  carve-grammars 0.2.10 (#46).
+
 ### Fixed
 
 - A long line with many openers that never close no longer makes the editor
@@ -43,7 +48,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   their own. Nest continues lists numbered with letters and roman numerals, and
   Toggle Task works on numbered items (#39).
 - The list commands read a metadata opener inside a div as text (#41).
-- The editing guide names Node.js 20, which the language server needs (#36).
+- The editing guide names Node.js 20.19, which Carve 0.2.4 needs (#36, #46).
 
 ## [0.2.2] - 2026-12-19
 

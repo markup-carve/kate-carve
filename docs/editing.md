@@ -17,7 +17,7 @@ reads its files from `~/.var/app/org.kde.kate/` instead: replace
 
 ## Language server
 
-Install the server (Node.js 20 or later):
+Install the server (Node.js 20.19 or later):
 
 ```bash
 npm install -g @markup-carve/carve-lsp

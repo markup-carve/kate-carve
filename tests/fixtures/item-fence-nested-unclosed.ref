@@ -1,0 +1,194 @@
+- a
+||
+List Marker
+ |
+ Normal Text
+  - b
+| ||
+Normal Text
+  ||
+  List Marker
+   |
+   Normal Text
+    ```
+|   |
+Normal Text
+    |
+    Fence
+    - code
+|
+Code
+  - c /still a list/
+| ||  |
+Code  Emphasis
+  ||
+  List Marker
+   |
+   Normal Text
+
+|
+Normal Text
+= Topic
+||
+Heading Marker
+ |
+ Heading
+
+|
+Normal Text
+1. a
+| |
+List Marker
+  |
+  Normal Text
+   - b
+|  ||
+Normal Text
+   ||
+   List Marker
+    |
+    Normal Text
+
+|
+Normal Text
+     ```text
+|    |
+Normal Text
+     |
+     Fence
+     /code/
+|
+Code
+
+|
+Code
+   *back in the first item*
+|  |
+Code
+   |
+   Strong
+
+|
+Normal Text
+- a
+||
+List Marker
+ |
+ Normal Text
+  - ```
+| |||
+Normal Text
+  |||
+  List Marker
+   ||
+   Normal Text
+    |
+    Fence
+    /code/
+|
+Code
+- c
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+  - d
+| ||
+Normal Text
+  ||
+  List Marker
+   |
+   Normal Text
+    ```
+|   |
+Normal Text
+    |
+    Fence
+    /code/
+|
+Code
+    ```
+|
+Fence
+  - e
+| ||
+Normal Text
+  ||
+  List Marker
+   |
+   Normal Text
+
+|
+Normal Text
+- a
+||
+List Marker
+ |
+ Normal Text
+  ```
+| |
+Normal Text
+  |
+  Fence
+  /code/
+|
+Code
+```
+|
+Fence
+/code without an item/
+|
+Code
+```
+|
+Fence
+
+|
+Normal Text
+text /after/
+|    |
+Normal Text
+     |
+     Emphasis
+
+|
+Normal Text
+  - a
+| ||
+Normal Text
+  ||
+  List Marker
+   |
+   Normal Text
+    - b
+|   ||
+Normal Text
+    ||
+    List Marker
+     |
+     Normal Text
+      - ```
+|     |||
+Normal Text
+      |||
+      List Marker
+       ||
+       Normal Text
+        |
+        Fence
+        /code/
+|
+Code
+      - c
+|     ||
+Code  List Marker
+       |
+       Normal Text
+    /in a/
+|   |
+Normal Text
+    |
+    Emphasis

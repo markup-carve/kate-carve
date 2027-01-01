@@ -52,8 +52,10 @@ Emphasis and strong pair the way Carve does, so `and/or`, `/usr/bin` and
 - An embedded language that ends in an open construct (an unclosed string, for
   example) can hide the closing fence, as it does in Kate's Markdown mode. An
   indented fence, as in a list item, is more exposed to this.
-- An unclosed fence in a list item ends at the first line without an indent, not
-  at a less indented item of an outer list.
+- An unclosed fence in a list item ends at the first line that is not indented
+  past the item's marker, when it opens 2, 3, 4 or 6 columns right of that
+  marker. At another distance, below a tab, or in an item indented more than 12
+  columns, it ends at the first line without an indent.
 - A metadata block after a blank line inside a `:::` div is colored, although
   Carve reads it as text there.
 - Blocks nested in footnotes and descriptions, comments and references that
@@ -61,7 +63,8 @@ Emphasis and strong pair the way Carve does, so `and/or`, `/usr/bin` and
   recognized only after a quoted text line.
 - An indented paragraph is read as part of a list item, so a list marker right
   below it shows as an item even outside a list.
-- In a `php` fence that opens after a list marker, `?>` does not switch to HTML.
+- In a `php` fence in a list item, HTML after `?>` ends an unclosed fence only at
+  the first line without an indent.
 - A line in a code block that repeats the opener's backticks and words and ends
   in an attribute block shows that block as attributes. An attribute block
   behind a title or label that holds a `%` is not colored.

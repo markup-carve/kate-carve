@@ -3,6 +3,7 @@
 
 Usage: tools/generate.py [--check]
 """
+import itertools
 import json
 import sys
 from pathlib import Path
@@ -109,6 +110,12 @@ ROW_TAIL = rf"(?: ?{ATTR_RUN})?[ \t]*(?:$|{ROW_COMMENT})"
 # C2-B-014, -019, -200: the lines that end a paragraph without a blank line.
 # A sigil (`|`, `>`, `{`, `"`) needs a space before it to open a div.
 DIV_OPEN = r":{3,}(?=[ A-Za-z0-9_-]|[ \t]*$)"
+ATTR_TAIL = r"[ \t]*(?:\{[^{}]+\}[ \t]*)*$"
+QUOTE_DIV = " +>" + ATTR_TAIL
+FIGURE_DIV = " *figure" + ATTR_TAIL
+VERSE_DIV = r" +[|\\][ \t]*$"
+# Any other div; a context of its own follows it at the top level.
+PLAIN_DIV = rf"(?!{QUOTE_DIV}|{FIGURE_DIV}|{VERSE_DIV})(?:(?=[ A-Za-z0-9_-]+[^ \t])|[ \t]*$)"
 FENCE_LINE = r"`{3,}(?=[^`]*$)"
 INTERRUPTER = FENCE_LINE + "|" + DIV_OPEN + r"|%{3,}|\||\*{3,}[ \t]*$"
 # C2-B-197, -198: a paragraph of one image or display math line takes a caption.
@@ -203,11 +210,11 @@ def block_rules(w, depth, chain=False):
     # Of the divs only a figure group and a quote (`::: >`) take a caption (C2-B-147).
     quote_context = f"QuotedFigureGroup{depth}" if in_quote else "ItemFigureGroup" if chain else "FigureGroup"
     add("Quote Marker", quote_context,
-        r"(:{3,})(?= +>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)")
+        rf"(:{{3,}})(?={QUOTE_DIV})")
     if anchored:
-        add("Div", "FigureGroup", r"(:{3,})(?= *figure[ \t]*(?:\{[^{}]+\}[ \t]*)*$)")
+        add("Div", "FigureGroup", rf"(:{{3,}})(?={FIGURE_DIV})")
         add("Div", "#stay", r":{3,}[ \t]*$")
-        add("Div", "LineBlock", r"(:{3,})(?= +[|\\][ \t]*$)")
+        add("Div", "LineBlock", rf"(:{{3,}})(?={VERSE_DIV})")
     add("Div", "DivLine", DIV_OPEN)
     add("Attribute", "AfterBlank" if anchored else "#stay", ATTR_RUN + r"[ \t]*$")
     # The inline extension rule takes the rest of a leaf extension line (C2-B-238).
@@ -266,6 +273,17 @@ def fence_head_attrs(w, item=""):
     w(rule("RegExpr", attribute="Attribute", context="#stay", String=rf"(?<={ticks}{head})(?=\{{){none}{FENCE_ATTRS}", dynamic="true"))
 
 
+def item_openers(w, div=""):
+    w(rule("RegExpr", attribute="Normal Text", context=f"{div}Item", String=marker_indent("") + LIST_MARKER, firstNonSpace="true", lookAhead="true"))
+    w(rule("RegExpr", attribute="Normal Text", context=f"{div}IndentedItem", String=LIST_MARKER, firstNonSpace="true", lookAhead="true"))
+
+
+def no_metadata(w):
+    """The Blocks rules that lead to metadata, for a container where its opener is text."""
+    w(rule("RegExpr", attribute="Attribute", context="#stay", String=ATTR_RUN + r"[ \t]*$", firstNonSpace="true"))
+    w(rule("RegExpr", attribute="Definition Marker", context="DivDefList", String=r"::(?= )", firstNonSpace="true", lookAhead="true"))
+
+
 def build():
     langs = fence_languages()
     contexts = kate_contexts()
@@ -303,11 +321,24 @@ def build():
             w(rule("IncludeRules", context=ctx, includeAttrib="true"))
         w("      </context>")
 
-    # Only the top level has items and metadata; other contexts include Blocks.
+    # Only the top level and a div there have items; other contexts include Blocks. In a div a
+    # metadata opener is text (C2-B-232), so no blank or attribute line leads to AfterBlank.
     w('      <context name="Normal" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="AfterBlank">')
     w(rule("RegExpr", attribute="Normal Text", context="AfterBlank", String=r"[ \t]+$", column="0"))
-    w(rule("RegExpr", attribute="Normal Text", context="Item", String=marker_indent("") + LIST_MARKER, firstNonSpace="true", lookAhead="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="IndentedItem", String=LIST_MARKER, firstNonSpace="true", lookAhead="true"))
+    item_openers(w)
+    w(rule("RegExpr", attribute="Div", context="Div", String=r"(?=(:{3,}))(:{3,})" + PLAIN_DIV, firstNonSpace="true"))
+    w(rule("IncludeRules", context="Blocks"))
+    w("      </context>")
+    # %1 is the div's own colon run, %2 the shortest one of it and the divs around it: a bare run
+    # closes the innermost div it is long enough for (C2-B-125).
+    w('      <context name="Div" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')
+    w(rule("RegExpr", attribute="Div", context="DivLine", String="(?<=:::)[ A-Za-z0-9_-]", lookAhead="true"))
+    w(rule("RegExpr", attribute="Div", context="#pop", String=r"%1:*[ \t]*$", firstNonSpace="true", dynamic="true"))
+    w(rule("RegExpr", attribute="Div", context="#pop", String=r"%2:*[ \t]*$", firstNonSpace="true", lookAhead="true", dynamic="true"))
+    no_metadata(w)
+    item_openers(w, "Div")
+    w(rule("RegExpr", attribute="Div", context="Div", String=r"(:{3,})(?<=(%2))" + PLAIN_DIV, firstNonSpace="true", dynamic="true"))
+    w(rule("RegExpr", attribute="Div", context="Div", String=r"(?=(:{3,}))(:{3,})" + PLAIN_DIV, firstNonSpace="true"))
     w(rule("IncludeRules", context="Blocks"))
     w("      </context>")
     # Metadata opens after a blank line or an attribute line (C2-B-232).
@@ -320,13 +351,17 @@ def build():
     # An item lasts until a line that is not indented past its marker; a deeper marker opens an item
     # on top of it. Behind a tab the column is unknown: such an item, and a fence in it, last until
     # a line at column 0, but next to its marker the fence may be a block of its own.
-    for name in ("Item", "IndentedItem"):
-        w(f'      <context name="{name}" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="ItemAfterBlank">')
-        w(rule("RegExpr", attribute="Normal Text", context="ItemAfterBlank", String=r"[ \t]+$", column="0"))
+    for div, name in itertools.product(("", "Div"), ("Item", "IndentedItem")):
+        blank = "#stay" if div else "ItemAfterBlank"
+        w(f'      <context name="{div}{name}" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="{blank}">')
+        if div:
+            no_metadata(w)
+        else:
+            w(rule("RegExpr", attribute="Normal Text", context="ItemAfterBlank", String=r"[ \t]+$", column="0"))
         if name == "Item":
             w(rule("RegExpr", attribute="Normal Text", context="#pop", String=rf"(?<!%1)(?<!\t)[^ \t]|(?<=^%1)(?!{LIST_MARKER})[^ \t]",
                    firstNonSpace="true", lookAhead="true", dynamic="true"))
-            w(rule("RegExpr", attribute="Normal Text", context="Item", String=marker_indent("%1", 1) + LIST_MARKER,
+            w(rule("RegExpr", attribute="Normal Text", context=f"{div}Item", String=marker_indent("%1", 1) + LIST_MARKER,
                    firstNonSpace="true", lookAhead="true", dynamic="true"))
             for gap in FENCE_GAPS:
                 w(rule("RegExpr", attribute="Normal Text", context=f"ItemFenceOpen{gap}", String=rf"(?<=^%1 {{{gap}}}){FENCE_LINE}",
@@ -335,7 +370,7 @@ def build():
                    firstNonSpace="true", lookAhead="true"))
         else:
             w(rule("RegExpr", attribute="Normal Text", context="#pop", String=rf"^(?!{LIST_MARKER})[^ \t]", lookAhead="true"))
-            w(rule("RegExpr", attribute="Normal Text", context="#pop!Item", String=marker_indent("") + LIST_MARKER, firstNonSpace="true", lookAhead="true"))
+            w(rule("RegExpr", attribute="Normal Text", context=f"#pop!{div}Item", String=marker_indent("") + LIST_MARKER, firstNonSpace="true", lookAhead="true"))
         w(rule("IncludeRules", context="Blocks"))
         w("      </context>")
     for gap in ("", *FENCE_GAPS):
@@ -377,7 +412,7 @@ def build():
     # Below a quote's text line: a caption (C2-B-018), or anything else goes on.
     w('      <context name="AfterQuoteLine" attribute="Normal Text" lineEndContext="#stay" '
       'lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">')
-    w(rule("RegExpr", attribute="Normal Text", context="#pop#pop!AfterBlank", String=r"[ \t]+$", column="0"))
+    w(rule("RegExpr", attribute="Normal Text", context="#pop#pop", String=r"[ \t]+$", column="0", lookAhead="true"))
     w(rule("RegExpr", attribute="Caption Marker", context="#pop#pop!Caption", String=r"\^(?= )", firstNonSpace="true"))
     w("      </context>")
     w('      <context name="PlainLine" attribute="Normal Text" lineEndContext="#pop"/>')
@@ -425,16 +460,16 @@ def build():
     w('      <context name="AfterFence" attribute="Normal Text" lineEndContext="#stay" '
       'lineEmptyContext="#pop" fallthroughContext="#pop">')
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="#pop!AfterBlank", String=r"[ \t]+$", column="0"))
+    w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r"[ \t]+$", column="0", lookAhead="true"))
     w(rule("DetectSpaces", attribute="Normal Text"))
     w(rule("RegExpr", attribute="Caption Marker", context="#pop!Caption", String=r"\^(?= )", firstNonSpace="true"))
     w("      </context>")
     # A figure group can also sit in embedded Carve, where no item is below it.
-    for name, blank in (("ItemAfterFence", "ItemAfterBlank"), ("ItemAfterGroup", "AfterBlank")):
+    for name in ("ItemAfterFence", "ItemAfterGroup"):
         w(f'      <context name="{name}" attribute="Normal Text" lineEndContext="#stay" '
           'lineEmptyContext="#pop" fallthroughContext="#pop">')
         w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
-        w(rule("RegExpr", attribute="Normal Text", context=f"#pop!{blank}", String=r"[ \t]+$", column="0"))
+        w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r"[ \t]+$", column="0", lookAhead="true"))
         w(rule("DetectSpaces", attribute="Normal Text"))
         w(rule("RegExpr", attribute="Caption Marker", context="#pop!Caption", String=r"(?<=[ \t])\^(?= )",
                firstNonSpace="true"))
@@ -476,6 +511,7 @@ def build():
     w(rule("RegExpr", attribute="Quote Marker", context="NestedDiv",
            String=r"(:{3,})(?= +>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)", firstNonSpace="true"))
     w(rule("RegExpr", attribute="Div", context="NestedDiv", String="(" + DIV_OPEN + r")(?=[ \t]*\S)", firstNonSpace="true"))
+    no_metadata(w)
     w(rule("IncludeRules", context="Blocks"))
     w("      </context>")
     w('      <context name="ItemFigureGroup" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')
@@ -501,6 +537,7 @@ def build():
     w(rule("RegExpr", attribute="Quote Marker", context="NestedDiv",
            String=r"(:{3,})(?= +>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)", firstNonSpace="true"))
     w(rule("RegExpr", attribute="Div", context="NestedDiv", String="(" + DIV_OPEN + r")(?=[ \t]*\S)", firstNonSpace="true"))
+    no_metadata(w)
     w(rule("IncludeRules", context="Blocks"))
     w("      </context>")
     w('      <context name="LineBlock" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')
@@ -523,52 +560,53 @@ def build():
 
     # A description list lasts across blank lines while `::` or `:` lines follow;
     # a marker-less line right below a description is its lazy continuation.
-    w('      <context name="DefList" attribute="Normal Text" lineEndContext="#stay" '
-      'lineEmptyContext="DefListGap">')
-    w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="DefListGap", String=r"[ \t]+$", column="0"))
-    w(rule("RegExpr", attribute="Definition Marker", context="Term", String=r"::(?= )", firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Definition Marker", context="#stay", String=r":(?= )", firstNonSpace="true"))
-    # Interrupters (C2-B-014, -019, -200) hand the line back to Normal. A list
-    # marker is no interrupter here (C2-B-022): it stays a lazy line.
-    w(rule("RegExpr", attribute="Normal Text", context="#pop", firstNonSpace="true", lookAhead="true",
-           String=INTERRUPTER))
-    w(rule("IncludeRules", context="Inline"))
-    w("      </context>")
-    w('      <context name="DefListGap" attribute="Normal Text" lineEndContext="#stay" '
-      'lineEmptyContext="#stay" fallthroughContext="#pop#pop!AfterBlank">')
-    w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="#stay", String=r"[ \t]+$", column="0"))
-    w(rule("DetectSpaces", attribute="Normal Text"))
-    w(rule("RegExpr", attribute="Definition Marker", context="#pop", String=r"::?(?= )",
-           firstNonSpace="true", lookAhead="true"))
-    w("      </context>")
+    for div, after in (("", "!AfterBlank"), ("Div", "")):
+        w(f'      <context name="{div}DefList" attribute="Normal Text" lineEndContext="#stay" '
+          f'lineEmptyContext="{div}DefListGap">')
+        w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
+        w(rule("RegExpr", attribute="Normal Text", context=f"{div}DefListGap", String=r"[ \t]+$", column="0"))
+        w(rule("RegExpr", attribute="Definition Marker", context=f"{div}Term", String=r"::(?= )", firstNonSpace="true"))
+        w(rule("RegExpr", attribute="Definition Marker", context="#stay", String=r":(?= )", firstNonSpace="true"))
+        # Interrupters (C2-B-014, -019, -200) hand the line back to Normal. A list
+        # marker is no interrupter here (C2-B-022): it stays a lazy line.
+        w(rule("RegExpr", attribute="Normal Text", context="#pop", firstNonSpace="true", lookAhead="true",
+               String=INTERRUPTER))
+        w(rule("IncludeRules", context="Inline"))
+        w("      </context>")
+        w(f'      <context name="{div}DefListGap" attribute="Normal Text" lineEndContext="#stay" '
+          f'lineEmptyContext="#stay" fallthroughContext="#pop#pop{after}">')
+        w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
+        w(rule("RegExpr", attribute="Normal Text", context="#stay", String=r"[ \t]+$", column="0"))
+        w(rule("DetectSpaces", attribute="Normal Text"))
+        w(rule("RegExpr", attribute="Definition Marker", context="#pop", String=r"::?(?= )",
+               firstNonSpace="true", lookAhead="true"))
+        w("      </context>")
+
+        w(f'      <context name="{div}Term" attribute="Term" lineEndContext="{div}AfterTerm">')
+        w(rule("IncludeRules", context="Inline"))
+        w("      </context>")
+        # Below Term and DefList: a marker goes back to DefList, a gap to DefListGap,
+        # anything else ends the list.
+        w(f'      <context name="{div}AfterTerm" attribute="Normal Text" lineEndContext="#stay" '
+          f'lineEmptyContext="#pop#pop!{div}DefListGap" fallthroughContext="#pop#pop#pop">')
+        w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
+        w(rule("RegExpr", attribute="Normal Text", context=f"#pop#pop!{div}DefListGap", String=r"[ \t]+$", column="0"))
+        w(rule("DetectSpaces", attribute="Normal Text"))
+        w(rule("RegExpr", attribute="Definition Marker", context="#pop#pop", String=r"::?(?= )",
+               firstNonSpace="true", lookAhead="true"))
+        w(rule("RegExpr", attribute="Term", context="#pop", String=r"(?<=[ \t])\S", firstNonSpace="true",
+               lookAhead="true"))
+        w("      </context>")
 
     w('      <context name="QuotedTerm" attribute="Term" lineEndContext="#pop">')
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
-    w('      <context name="Term" attribute="Term" lineEndContext="AfterTerm">')
-    w(rule("IncludeRules", context="Inline"))
-    w("      </context>")
-    # Below Term and DefList: a marker goes back to DefList, a gap to DefListGap,
-    # anything else ends the list.
-    w('      <context name="AfterTerm" attribute="Normal Text" lineEndContext="#stay" '
-      'lineEmptyContext="#pop#pop!DefListGap" fallthroughContext="#pop#pop#pop">')
-    w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="#pop#pop!DefListGap", String=r"[ \t]+$", column="0"))
-    w(rule("DetectSpaces", attribute="Normal Text"))
-    w(rule("RegExpr", attribute="Definition Marker", context="#pop#pop", String=r"::?(?= )",
-           firstNonSpace="true", lookAhead="true"))
-    w(rule("RegExpr", attribute="Term", context="#pop", String=r"(?<=[ \t])\S", firstNonSpace="true",
-           lookAhead="true"))
-    w("      </context>")
-
     # Every line of an open paragraph that is no interrupter is a lazy line of it
     # (C2-B-012), so `text` then `- x` or `= H` is one paragraph.
     w('      <context name="Paragraph" attribute="Normal Text" lineEndContext="#stay" '
       'lineEmptyContext="#pop">')
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="#pop!AfterBlank", String=r"[ \t]+$", column="0"))
+    w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r"[ \t]+$", column="0", lookAhead="true"))
     w(rule("RegExpr", attribute="Normal Text", context="#pop", String=INTERRUPTER,
            firstNonSpace="true", lookAhead="true"))
     w(rule("IncludeRules", context="Inline"))
@@ -582,14 +620,14 @@ def build():
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
     w(rule("RegExpr", attribute="Caption Marker", context="#pop#pop!Caption", String=r"\^(?= )",
            firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="#pop#pop!AfterBlank", String=r"[ \t]+$", column="0"))
+    w(rule("RegExpr", attribute="Normal Text", context="#pop#pop", String=r"[ \t]+$", column="0", lookAhead="true"))
     w(rule("DetectSpaces", attribute="Normal Text"))
     w("      </context>")
     # An item's paragraph: a list marker continues the list (C2-B-015).
     w('      <context name="ListParagraph" attribute="Normal Text" lineEndContext="#stay" '
       'lineEmptyContext="#pop">')
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="#pop!AfterBlank", String=r"[ \t]+$", column="0"))
+    w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r"[ \t]+$", column="0", lookAhead="true"))
     w(rule("RegExpr", attribute="Normal Text", context="#pop", String=INTERRUPTER + "|" + LIST_MARKER,
            firstNonSpace="true", lookAhead="true"))
     w(rule("IncludeRules", context="Inline"))
@@ -630,7 +668,7 @@ def build():
         w(f'      <context name="{q}AfterTableRow" attribute="Normal Text" lineEndContext="#stay" '
           'lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">')
         w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
-        w(rule("RegExpr", attribute="Normal Text", context="#pop#pop!AfterBlank", String=r"[ \t]+$", column="0"))
+        w(rule("RegExpr", attribute="Normal Text", context="#pop#pop", String=r"[ \t]+$", column="0", lookAhead="true"))
         w(rule("DetectSpaces", attribute="Normal Text"))
         if d:
             w(rule("RegExpr", attribute="Quote Marker", context=f"#pop#pop!{q}Continuation",

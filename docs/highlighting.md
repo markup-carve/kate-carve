@@ -56,8 +56,9 @@ Emphasis and strong pair the way Carve does, so `and/or`, `/usr/bin` and
   past the item's marker, when it opens 2, 3, 4 or 6 columns right of that
   marker. At another distance, below a tab, or in an item indented more than 12
   columns, it ends at the first line without an indent.
-- A metadata block after a blank line inside a `:::` div is colored, although
-  Carve reads it as text there.
+- In an embedded `carve` fence, a metadata block inside a `:::` div is colored,
+  although Carve reads it as text there.
+- A metadata block right behind an unclosed fence in a list item is not colored.
 - Blocks nested in footnotes and descriptions, comments and references that
   wrap, and captions of includes are not followed. A caption below a quote is
   recognized only after a quoted text line.

@@ -140,6 +140,9 @@ LINK_DEFINITION = r"^\[(?!\^| *\])(?:\\.|[^\[\]\\])+\]:(?=\s)"
 PLAIN_DIV = rf"(?!{QUOTE_DIV}|{FIGURE_DIV}|{VERSE_DIV})(?:(?=[A-Za-z0-9_-]| +[^ \t])|[ \t]*$)"
 FENCE_LINE = r"`{3,}(?=[^`]*$)"
 INTERRUPTER = FENCE_LINE + "|" + DIV_OPEN + r"|%{3,}|\||\*{3,}[ \t]*$"
+# Other text at the marker's column is a lazy line of the block above.
+LEAVE_ITEM_TEXT = (r"(?<!%1[ \t])" + "".join(rf"(?<!\t {{{n}}})" for n in range(4))
+                   + rf"(?={LIST_MARKER}|{HEADING}|{INTERRUPTER}|> )[^ \t]")
 # C2-B-197, -198: a paragraph of one image or display math line takes a caption.
 CAPTIONED_LINE = (r"(?:!(?<alt>\[(?:[^\[\]\\]|\\.|(?&alt))*\])"
                   r"(?:(?<dst>\((?:[^()\\]|\\.|(?&dst))*\))|\[[^\]]+\]|(?<=[^\s\[]\])\[\])"
@@ -625,7 +628,7 @@ def build():
     w("      </context>")
     w('      <context name="ItemLineBlock" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')
     w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r"^[^ \t]", lookAhead="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="#pop", String=LEAVE_ITEM, firstNonSpace="true", lookAhead="true", dynamic="true"))
+    w(rule("RegExpr", attribute="Normal Text", context="#pop", String=LEAVE_ITEM_TEXT, firstNonSpace="true", lookAhead="true", dynamic="true"))
     comment_rules(w)
     w(rule("RegExpr", attribute="Div", context="#pop", String=r"^\s*%2:*[ \t]*$", dynamic="true"))
     w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"[ \t]*[|\\][ \t]*$"))

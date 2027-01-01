@@ -16,3 +16,33 @@
   > :::!
   > ***
   > = Title
+
+- outer
+  - ::: |
+    first
+  second
+    ***
+    :::
+
+- outer
+  - ::: |
+    first
+	 ***
+    :::
+
+- outer
+  - ::: |
+    first
+  > quote
+
+- outer
+  - ::: |
+    first
+  ***
+
+- outer
+  - ::: |
+    first
+  ```
+  code
+  ```

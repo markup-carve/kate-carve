@@ -2205,7 +2205,7 @@
       </context>
       <context name="ItemLineBlock" attribute="Normal Text" lineEndContext="#stay" dynamic="true">
         <RegExpr attribute="Normal Text" context="#pop" String="^[^ \t]" lookAhead="true"/>
-        <RegExpr attribute="Normal Text" context="#pop" String="(?&lt;!%1[ \t])(?&lt;!\t)[^ \t]" firstNonSpace="true" lookAhead="true" dynamic="true"/>
+        <RegExpr attribute="Normal Text" context="#pop" String="(?&lt;!%1[ \t])(?&lt;!\t {0})(?&lt;!\t {1})(?&lt;!\t {2})(?&lt;!\t {3})(?=(?:[-*](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?:\{[^{}]+\})*(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S)|\.(?=\{)(?:\{[^{}]+\})+(?= (?!\. )[ \t]*\S))|(?:#{1,6}|={1,6})(?= [ \t]*\S)|`{3,}(?=[^`]*$)|:{3,}(?=[ A-Za-z0-9_-]|[ \t]*$)|%{3,}|\||\*{3,}[ \t]*$|&gt; )[^ \t]" firstNonSpace="true" lookAhead="true" dynamic="true"/>
         <RegExpr attribute="Comment" context="CommentBlock" String="(%{3,}).*$" firstNonSpace="true" beginRegion="comment"/>
         <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
         <RegExpr attribute="Div" context="#pop" String="^\s*%2:*[ \t]*$" dynamic="true"/>

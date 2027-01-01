@@ -380,7 +380,7 @@ def build():
         w("      </context>")
     for gap in ("", *FENCE_GAPS):
         w(f'      <context name="ItemFenceOpen{gap}" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop">')
-        fence_openers(w, langs, "#pop!Item", marker_indent("", behind=f".{{{gap}}}") if gap else "()")
+        fence_openers(w, langs, "#pop!Item", f"(?|{marker_indent('', behind=f'.{{{gap}}}')}|())" if gap else "()")
         w("      </context>")
 
     w('      <context name="Blocks" attribute="Normal Text" lineEndContext="#stay">')

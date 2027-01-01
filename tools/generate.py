@@ -431,9 +431,9 @@ def build():
     w(rule("RegExpr", attribute="Quote Marker", context="#pop!QuotedFenceClose", String=r"%1%2[ \t]*%3(?= %4%5[ \t]*%6`*[ \t]*$)",
            column="0", dynamic="true", endRegion="fence"))
     w(rule("RegExpr", attribute="Quote Marker", context="#stay", String=r"%1%2[ \t]*%3(?= %4%5|[ \t]*$)", column="0", dynamic="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r".", column="0", lookAhead="true"))
+    w(rule("RegExpr", attribute="Normal Text", context="AfterQuoteLine", String=r".", column="0", lookAhead="true"))
     w("      </context>")
-    w('      <context name="QuotedFenceClose" attribute="Fence" lineEndContext="#pop">')
+    w('      <context name="QuotedFenceClose" attribute="Fence" lineEndContext="AfterQuoteLine">')
     w(rule("DetectSpaces", attribute="Normal Text"))
     w("      </context>")
     w('      <context name="QuoteInline" attribute="Normal Text" lineEndContext="AfterQuoteLine">')

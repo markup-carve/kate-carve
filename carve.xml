@@ -700,9 +700,9 @@
       <context name="QuotedFence" attribute="Code" lineEndContext="#stay" lineEmptyContext="#pop" dynamic="true">
         <RegExpr attribute="Quote Marker" context="#pop!QuotedFenceClose" String="%1%2[ \t]*%3(?= %4%5[ \t]*%6`*[ \t]*$)" column="0" dynamic="true" endRegion="fence"/>
         <RegExpr attribute="Quote Marker" context="#stay" String="%1%2[ \t]*%3(?= %4%5|[ \t]*$)" column="0" dynamic="true"/>
-        <RegExpr attribute="Normal Text" context="#pop" String="." column="0" lookAhead="true"/>
+        <RegExpr attribute="Normal Text" context="AfterQuoteLine" String="." column="0" lookAhead="true"/>
       </context>
-      <context name="QuotedFenceClose" attribute="Fence" lineEndContext="#pop">
+      <context name="QuotedFenceClose" attribute="Fence" lineEndContext="AfterQuoteLine">
         <DetectSpaces attribute="Normal Text"/>
       </context>
       <context name="QuoteInline" attribute="Normal Text" lineEndContext="AfterQuoteLine">

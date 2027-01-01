@@ -118,7 +118,7 @@ QUOTE_DIV = " +>" + ATTR_TAIL
 FIGURE_DIV = " *figure" + ATTR_TAIL
 VERSE_DIV = r" +[|\\][ \t]*$"
 # Any other div; a context of its own follows it at the top level.
-PLAIN_DIV = rf"(?!{QUOTE_DIV}|{FIGURE_DIV}|{VERSE_DIV})(?:(?=[ A-Za-z0-9_-]+[^ \t])|[ \t]*$)"
+PLAIN_DIV = rf"(?!{QUOTE_DIV}|{FIGURE_DIV}|{VERSE_DIV})(?:(?=[A-Za-z0-9_-]| +[^ \t])|[ \t]*$)"
 FENCE_LINE = r"`{3,}(?=[^`]*$)"
 INTERRUPTER = FENCE_LINE + "|" + DIV_OPEN + r"|%{3,}|\||\*{3,}[ \t]*$"
 # C2-B-197, -198: a paragraph of one image or display math line takes a caption.

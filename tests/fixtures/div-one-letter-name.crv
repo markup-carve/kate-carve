@@ -1,0 +1,17 @@
+:::x
+/a/
+:::
+
+---yaml
+title: Metadata below the div
+---
+
+::: y
+---yaml
+text: in the div
+---
+:::
+
+---toml
+title = "Metadata below the div"
+---

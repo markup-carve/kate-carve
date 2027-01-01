@@ -1,0 +1,28 @@
+> - item
+||||
+Quote Marker
+ |||
+ Normal Text
+  ||
+  List Marker
+   |
+   Normal Text
+>
+|
+Quote Marker
+>   | a |
+||  ||  |
+Quote Marker
+ |  ||  |
+ Normal Text
+    ||  |
+    Table Pipe
+     |  |
+     Normal Text
+        |
+        Table Pipe
+> ^ A paragraph
+||
+Quote Marker
+ |
+ Normal Text

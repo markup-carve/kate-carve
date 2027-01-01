@@ -603,7 +603,7 @@
         <RegExpr attribute="Quote Marker" context="#pop!QuoteMarks2" String="&gt;(?= |$)"/>
       </context>
       <context name="QuoteBody1" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteText1">
-        <RegExpr attribute="Normal Text" context="#pop!QuotedFenceOpen" String="`{3,}(?=[^`]*$)" lookAhead="true"/>
+        <RegExpr attribute="Normal Text" context="#pop!QuotedFenceOpen" String="`{3,}(?=[^`]*$)|:{3,}(?= +\|[ \t]*$)" lookAhead="true"/>
         <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
         <RegExpr attribute="Thematic Break" context="#pop!QuoteInline" String="\*{3,}[ \t]*$"/>
         <RegExpr attribute="Quote Marker" context="#pop!QuotedFigureGroup1" String="(:{3,})(?= +&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
@@ -628,7 +628,7 @@
         <RegExpr attribute="Quote Marker" context="#pop!QuoteMarks3" String="&gt;(?= |$)"/>
       </context>
       <context name="QuoteBody2" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteText2">
-        <RegExpr attribute="Normal Text" context="#pop!QuotedFenceOpen" String="`{3,}(?=[^`]*$)" lookAhead="true"/>
+        <RegExpr attribute="Normal Text" context="#pop!QuotedFenceOpen" String="`{3,}(?=[^`]*$)|:{3,}(?= +\|[ \t]*$)" lookAhead="true"/>
         <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
         <RegExpr attribute="Thematic Break" context="#pop!QuoteInline" String="\*{3,}[ \t]*$"/>
         <RegExpr attribute="Quote Marker" context="#pop!QuotedFigureGroup2" String="(:{3,})(?= +&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
@@ -653,7 +653,7 @@
         <RegExpr attribute="Quote Marker" context="#pop!QuoteMarks4" String="&gt;(?= |$)"/>
       </context>
       <context name="QuoteBody3" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteText3">
-        <RegExpr attribute="Normal Text" context="#pop!QuotedFenceOpen" String="`{3,}(?=[^`]*$)" lookAhead="true"/>
+        <RegExpr attribute="Normal Text" context="#pop!QuotedFenceOpen" String="`{3,}(?=[^`]*$)|:{3,}(?= +\|[ \t]*$)" lookAhead="true"/>
         <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
         <RegExpr attribute="Thematic Break" context="#pop!QuoteInline" String="\*{3,}[ \t]*$"/>
         <RegExpr attribute="Quote Marker" context="#pop!QuotedFigureGroup3" String="(:{3,})(?= +&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
@@ -678,7 +678,7 @@
         <RegExpr attribute="Quote Marker" context="#pop!QuoteMarks5" String="&gt;(?= |$)"/>
       </context>
       <context name="QuoteBody4" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteText4">
-        <RegExpr attribute="Normal Text" context="#pop!QuotedFenceOpen" String="`{3,}(?=[^`]*$)" lookAhead="true"/>
+        <RegExpr attribute="Normal Text" context="#pop!QuotedFenceOpen" String="`{3,}(?=[^`]*$)|:{3,}(?= +\|[ \t]*$)" lookAhead="true"/>
         <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
         <RegExpr attribute="Thematic Break" context="#pop!QuoteInline" String="\*{3,}[ \t]*$"/>
         <RegExpr attribute="Quote Marker" context="#pop!QuotedFigureGroup4" String="(:{3,})(?= +&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
@@ -703,7 +703,7 @@
         <RegExpr attribute="Quote Marker" context="#pop!QuoteMarks6" String="&gt;(?= |$)"/>
       </context>
       <context name="QuoteBody5" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteText5">
-        <RegExpr attribute="Normal Text" context="#pop!QuotedFenceOpen" String="`{3,}(?=[^`]*$)" lookAhead="true"/>
+        <RegExpr attribute="Normal Text" context="#pop!QuotedFenceOpen" String="`{3,}(?=[^`]*$)|:{3,}(?= +\|[ \t]*$)" lookAhead="true"/>
         <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
         <RegExpr attribute="Thematic Break" context="#pop!QuoteInline" String="\*{3,}[ \t]*$"/>
         <RegExpr attribute="Quote Marker" context="#pop!QuotedFigureGroup5" String="(:{3,})(?= +&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
@@ -728,7 +728,7 @@
         <RegExpr attribute="Quote Marker" context="#pop!QuoteMarks6" String="&gt;(?= |$)"/>
       </context>
       <context name="QuoteBody6" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteText6">
-        <RegExpr attribute="Normal Text" context="#pop!QuotedFenceOpen" String="`{3,}(?=[^`]*$)" lookAhead="true"/>
+        <RegExpr attribute="Normal Text" context="#pop!QuotedFenceOpen" String="`{3,}(?=[^`]*$)|:{3,}(?= +\|[ \t]*$)" lookAhead="true"/>
         <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
         <RegExpr attribute="Thematic Break" context="#pop!QuoteInline" String="\*{3,}[ \t]*$"/>
         <RegExpr attribute="Quote Marker" context="#pop!QuotedFigureGroup6" String="(:{3,})(?= +&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
@@ -749,14 +749,25 @@
         <IncludeRules context="AfterQuoteLine"/>
       </context>
       <context name="QuotedFenceOpen" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteInline">
-        <RegExpr attribute="Fence" context="#pop!QuotedFence" String="(?|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`)()|[^ \t`][^`]*([ \t])(?=`))).{2})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`)()|[^ \t`][^`]*([ \t])(?=`))).{3})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`)()|[^ \t`][^`]*([ \t])(?=`))).{4})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`)()|[^ \t`][^`]*([ \t])(?=`))).{5})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`)()|[^ \t`][^`]*([ \t])(?=`))).{6})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`)()|[^ \t`][^`]*([ \t])(?=`))).{7})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`)()|[^ \t`][^`]*([ \t])(?=`))).{8})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`)()|[^ \t`][^`]*([ \t])(?=`))).{9})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`)()|[^ \t`][^`]*([ \t])(?=`))).{10})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`)()|[^ \t`][^`]*([ \t])(?=`))).{11})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`)()|[^ \t`][^`]*([ \t])(?=`))).{12})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`)()|[^ \t`][^`]*([ \t])(?=`))).{13})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`)()|[^ \t`][^`]*([ \t])(?=`))).{14})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`)()|[^ \t`][^`]*([ \t])(?=`))).{15})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`)()|[^ \t`][^`]*([ \t])(?=`))).{16})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`)()|[^ \t`][^`]*([ \t])(?=`))).{17})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`)()|[^ \t`][^`]*([ \t])(?=`))).{18}))(`{3,})(?=[^`]*$).*$" beginRegion="fence"/>
+        <RegExpr attribute="Fence" context="#pop!QuotedFence" String="(?|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{2})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{3})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{4})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{5})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{6})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{7})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{8})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{9})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{10})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{11})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{12})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{13})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{14})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{15})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{16})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{17})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{18}))(`{3,})(?=[^`]*$).*$" beginRegion="fence"/>
+        <RegExpr attribute="Div" context="#pop!QuotedLineBlock" String="(?|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{2})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{3})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{4})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{5})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{6})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{7})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{8})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{9})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{10})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{11})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{12})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{13})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{14})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{15})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{16})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{17})|(?&lt;=^(?=([ \t]*)(?|(?=&gt;)()|[^ \t&gt;][^&gt;]*([ \t])(?=&gt;))(&gt;(?: +&gt;)*) ([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))).{18}))(:{3,})"/>
       </context>
       <context name="QuotedFence" attribute="Code" lineEndContext="#stay" lineEmptyContext="#pop" dynamic="true">
         <RegExpr attribute="Quote Marker" context="#pop!QuotedFenceClose" String="%1%2[ \t]*%3(?= %4%5[ \t]*%6`*[ \t]*$)" column="0" dynamic="true" endRegion="fence"/>
         <RegExpr attribute="Quote Marker" context="#stay" String="%1%2[ \t]*%3(?= %4%5|[ \t]*$)" column="0" dynamic="true"/>
         <RegExpr attribute="Normal Text" context="AfterQuoteLine" String="." column="0" lookAhead="true"/>
       </context>
+      <context name="QuotedLineBlock" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop" dynamic="true">
+        <RegExpr attribute="Quote Marker" context="#pop!QuotedLineBlockClose" String="%1%2[ \t]*%3(?= %4%5[ \t]*%6:*[ \t]*$)" column="0" dynamic="true"/>
+        <RegExpr attribute="Quote Marker" context="#stay" String="%1%2[ \t]*%3(?= %4%5|[ \t]*$)" column="0" dynamic="true"/>
+        <RegExpr attribute="Normal Text" context="AfterQuoteLine" String="." column="0" lookAhead="true"/>
+        <RegExpr attribute="Div Name" context="#stay" String="(?&lt;=:) +\|[ \t]*$"/>
+        <IncludeRules context="Inline"/>
+      </context>
       <context name="QuotedFenceClose" attribute="Fence" lineEndContext="AfterQuoteLine">
+        <DetectSpaces attribute="Normal Text"/>
+      </context>
+      <context name="QuotedLineBlockClose" attribute="Div" lineEndContext="AfterQuoteLine">
         <DetectSpaces attribute="Normal Text"/>
       </context>
       <context name="QuoteInline" attribute="Normal Text" lineEndContext="AfterQuoteLine">
@@ -2168,7 +2179,7 @@
         <RegExpr attribute="Div Name" context="#stay" String="[ \t]*figure(?=[ \t]*(?:\{|$))"/>
         <RegExpr attribute="Attribute" context="#stay" String="[ \t]*\{[^{}]+\}"/>
         <RegExpr attribute="Quote Marker" context="NestedDiv" String="(:{3,})(?= +&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)" firstNonSpace="true"/>
-        <RegExpr attribute="Div" context="NestedDiv" String="(:{3,}(?=[ A-Za-z0-9_-]|[ \t]*$))(?=[ \t]*\S)" firstNonSpace="true"/>
+        <RegExpr attribute="Div" context="NestedDiv" String="(:{3,}(?=[ A-Za-z0-9_-]|[ \t]*$))(?! +\|[ \t]*$)(?=[ \t]*\S)" firstNonSpace="true"/>
         <RegExpr attribute="Attribute" context="#stay" String="(?:\{ *(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*)(?: +(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*))* *\})+[ \t]*$" firstNonSpace="true"/>
         <RegExpr attribute="Definition Marker" context="DivDefList" String="::(?= )" firstNonSpace="true" lookAhead="true"/>
         <IncludeRules context="Blocks"/>
@@ -2209,7 +2220,7 @@
       <context name="NestedDiv" attribute="Normal Text" lineEndContext="#stay" dynamic="true">
         <RegExpr attribute="Div" context="#pop" String="^\s*%1:*[ \t]*$" dynamic="true"/>
         <RegExpr attribute="Quote Marker" context="NestedDiv" String="(:{3,})(?= +&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)" firstNonSpace="true"/>
-        <RegExpr attribute="Div" context="NestedDiv" String="(:{3,}(?=[ A-Za-z0-9_-]|[ \t]*$))(?=[ \t]*\S)" firstNonSpace="true"/>
+        <RegExpr attribute="Div" context="NestedDiv" String="(:{3,}(?=[ A-Za-z0-9_-]|[ \t]*$))(?! +\|[ \t]*$)(?=[ \t]*\S)" firstNonSpace="true"/>
         <RegExpr attribute="Attribute" context="#stay" String="(?:\{ *(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*)(?: +(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*))* *\})+[ \t]*$" firstNonSpace="true"/>
         <RegExpr attribute="Definition Marker" context="DivDefList" String="::(?= )" firstNonSpace="true" lookAhead="true"/>
         <IncludeRules context="Blocks"/>

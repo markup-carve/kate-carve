@@ -115,7 +115,7 @@ ROW_TAIL = rf"(?: ?{ATTR_RUN})?[ \t]*(?:$|{ROW_COMMENT})"
 # %3 its marks and %4%5 the indent behind them; %2 and %5 are the space after a list marker, which
 # a line of that item has to be indented past. The lookahead reads the line from its start.
 QUOTED_FENCE_OWNER = (r"^(?=([ \t]*)(?|(?=>)()|[^ \t>][^>]*([ \t])(?=>))(>(?: +>)*) "
-                      r"([ \t]*)(?|(?=`)()|[^ \t`][^`]*([ \t])(?=`)))")
+                      r"([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`)))")
 MAX_QUOTED_FENCE_COLUMN = 18
 QUOTED_FENCE_INDENT = "(?|" + "|".join(rf"(?<={QUOTED_FENCE_OWNER}.{{{n}}})" for n in range(2, MAX_QUOTED_FENCE_COLUMN + 1)) + ")"
 DIV_OPEN = r":{3,}(?=[ A-Za-z0-9_-]|[ \t]*$)"
@@ -123,6 +123,7 @@ ATTR_TAIL = r"[ \t]*(?:\{[^{}]+\}[ \t]*)*$"
 QUOTE_DIV = " +>" + ATTR_TAIL
 FIGURE_DIV = " *figure" + ATTR_TAIL
 VERSE_DIV = r" +[|\\][ \t]*$"
+LINE_BLOCK_DIV = r" +\|[ \t]*$"
 HEADING = r"(?:#{1,6}|={1,6})(?= [ \t]*\S)"
 # A quote mark indented past a heading's marker goes on in the heading (C2-B-234); these are the columns below `- ` and `1. `.
 ITEM_HEADING_COLUMNS = (2, 3)
@@ -218,7 +219,7 @@ def block_rules(w, depth, chain=False):
         w(rule("RegExpr", attribute=attribute, context=go(context), String=string, **where, **extra))
 
     if in_quote:
-        w(rule("RegExpr", attribute="Normal Text", context=go("QuotedFenceOpen"), String=FENCE_LINE, lookAhead="true"))
+        w(rule("RegExpr", attribute="Normal Text", context=go("QuotedFenceOpen"), String=rf"{FENCE_LINE}|:{{3,}}(?={LINE_BLOCK_DIV})", lookAhead="true"))
     if chain:
         for column in ITEM_HEADING_COLUMNS:
             add("Heading Marker", f"ItemHeading{column}", rf"(?<=^.{{{column}}})" + HEADING)
@@ -439,19 +440,26 @@ def build():
         w(rule("IncludeRules", context="AfterQuoteLine"))
         w("      </context>")
     # A fence in a quote is plain code: an embedded language would read the marks. It ends with the
-    # quote and with the item that the quote, or the fence in it, stands in.
+    # quote and with the item that the quote, or the fence in it, stands in. In a line block it is text.
     w('      <context name="QuotedFenceOpen" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteInline">')
     w(rule("RegExpr", attribute="Fence", context="#pop!QuotedFence", String=QUOTED_FENCE_INDENT + r"(`{3,})(?=[^`]*$).*$", beginRegion="fence"))
+    w(rule("RegExpr", attribute="Div", context="#pop!QuotedLineBlock", String=QUOTED_FENCE_INDENT + "(:{3,})"))
     w("      </context>")
-    w('      <context name="QuotedFence" attribute="Code" lineEndContext="#stay" lineEmptyContext="#pop" dynamic="true">')
-    w(rule("RegExpr", attribute="Quote Marker", context="#pop!QuotedFenceClose", String=r"%1%2[ \t]*%3(?= %4%5[ \t]*%6`*[ \t]*$)",
-           column="0", dynamic="true", endRegion="fence"))
-    w(rule("RegExpr", attribute="Quote Marker", context="#stay", String=r"%1%2[ \t]*%3(?= %4%5|[ \t]*$)", column="0", dynamic="true"))
-    w(rule("RegExpr", attribute="Normal Text", context="AfterQuoteLine", String=r".", column="0", lookAhead="true"))
-    w("      </context>")
-    w('      <context name="QuotedFenceClose" attribute="Fence" lineEndContext="AfterQuoteLine">')
-    w(rule("DetectSpaces", attribute="Normal Text"))
-    w("      </context>")
+    for name, sign, attribute in (("QuotedFence", "`", "Code"), ("QuotedLineBlock", ":", "Normal Text")):
+        region = {"endRegion": "fence"} if name == "QuotedFence" else {}
+        w(f'      <context name="{name}" attribute="{attribute}" lineEndContext="#stay" lineEmptyContext="#pop" dynamic="true">')
+        w(rule("RegExpr", attribute="Quote Marker", context=f"#pop!{name}Close",
+               String=rf"%1%2[ \t]*%3(?= %4%5[ \t]*%6{sign}*[ \t]*$)", column="0", dynamic="true", **region))
+        w(rule("RegExpr", attribute="Quote Marker", context="#stay", String=r"%1%2[ \t]*%3(?= %4%5|[ \t]*$)", column="0", dynamic="true"))
+        w(rule("RegExpr", attribute="Normal Text", context="AfterQuoteLine", String=r".", column="0", lookAhead="true"))
+        if name == "QuotedLineBlock":
+            w(rule("RegExpr", attribute="Div Name", context="#stay", String="(?<=:)" + LINE_BLOCK_DIV))
+            w(rule("IncludeRules", context="Inline"))
+        w("      </context>")
+    for name, attribute in (("QuotedFenceClose", "Fence"), ("QuotedLineBlockClose", "Div")):
+        w(f'      <context name="{name}" attribute="{attribute}" lineEndContext="AfterQuoteLine">')
+        w(rule("DetectSpaces", attribute="Normal Text"))
+        w("      </context>")
     w('      <context name="QuoteInline" attribute="Normal Text" lineEndContext="AfterQuoteLine">')
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
@@ -565,7 +573,7 @@ def build():
     w(rule("RegExpr", attribute="Attribute", context="#stay", String=r"[ \t]*\{[^{}]+\}"))
     w(rule("RegExpr", attribute="Quote Marker", context="NestedDiv",
            String=r"(:{3,})(?= +>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)", firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Div", context="NestedDiv", String="(" + DIV_OPEN + r")(?=[ \t]*\S)", firstNonSpace="true"))
+    w(rule("RegExpr", attribute="Div", context="NestedDiv", String=rf"({DIV_OPEN})(?!{LINE_BLOCK_DIV})(?=[ \t]*\S)", firstNonSpace="true"))
     no_metadata(w)
     w(rule("IncludeRules", context="Blocks"))
     w("      </context>")
@@ -591,7 +599,7 @@ def build():
     w(rule("RegExpr", attribute="Div", context="#pop", String=r"^\s*%1:*[ \t]*$", dynamic="true"))
     w(rule("RegExpr", attribute="Quote Marker", context="NestedDiv",
            String=r"(:{3,})(?= +>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)", firstNonSpace="true"))
-    w(rule("RegExpr", attribute="Div", context="NestedDiv", String="(" + DIV_OPEN + r")(?=[ \t]*\S)", firstNonSpace="true"))
+    w(rule("RegExpr", attribute="Div", context="NestedDiv", String=rf"({DIV_OPEN})(?!{LINE_BLOCK_DIV})(?=[ \t]*\S)", firstNonSpace="true"))
     no_metadata(w)
     w(rule("IncludeRules", context="Blocks"))
     w("      </context>")

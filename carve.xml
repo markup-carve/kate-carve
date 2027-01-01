@@ -52,19 +52,11 @@
       <context name="AfterBlank" attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#pop">
         <RegExpr attribute="Normal Text" context="#stay" String="[ \t]+(?=$|%%(?!%))" column="0"/>
         <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
-        <RegExpr attribute="Frontmatter Marker" context="#pop!Meta_yaml" String="--- ?yaml[ \t]*$" column="0" beginRegion="frontmatter"/>
-        <RegExpr attribute="Frontmatter Marker" context="#pop!Meta_toml" String="--- ?toml[ \t]*$" column="0" beginRegion="frontmatter"/>
-        <RegExpr attribute="Frontmatter Marker" context="#pop!Meta_json" String="--- ?json[ \t]*$" column="0" beginRegion="frontmatter"/>
+        <RegExpr attribute="Frontmatter Marker" context="#pop" String="-(?=-- ?(?:yaml|toml|json)[ \t]*$)" column="0"/>
       </context>
-      <context name="ItemAfterBlank" attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#pop">
-        <RegExpr attribute="Normal Text" context="#stay" String="[ \t]+(?=$|%%(?!%))" column="0"/>
-        <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
-        <RegExpr attribute="Frontmatter Marker" context="#pop#pop!Meta_yaml" String="--- ?yaml[ \t]*$" column="0" beginRegion="frontmatter"/>
-        <RegExpr attribute="Frontmatter Marker" context="#pop#pop!Meta_toml" String="--- ?toml[ \t]*$" column="0" beginRegion="frontmatter"/>
-        <RegExpr attribute="Frontmatter Marker" context="#pop#pop!Meta_json" String="--- ?json[ \t]*$" column="0" beginRegion="frontmatter"/>
-      </context>
-      <context name="Item" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="ItemAfterBlank">
-        <RegExpr attribute="Normal Text" context="ItemAfterBlank" String="[ \t]+$" column="0"/>
+      <context name="Item" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="AfterBlank">
+        <RegExpr attribute="Normal Text" context="AfterBlank" String="[ \t]+$" column="0"/>
+        <RegExpr attribute="Normal Text" context="#pop" String="(?&lt;=^-)--" lookAhead="true"/>
         <RegExpr attribute="Normal Text" context="#pop" String="(?&lt;!%1)(?&lt;!\t)[^ \t]|(?&lt;=^%1)(?!(?:[-*](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?:\{[^{}]+\})*(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S)|\.(?=\{)(?:\{[^{}]+\})+(?= (?!\. )[ \t]*\S)))[^ \t]" firstNonSpace="true" lookAhead="true" dynamic="true"/>
         <RegExpr attribute="Normal Text" context="Item" String="(?|(?&lt;=^(%1 {1}))|(?&lt;=^(%1 {2}))|(?&lt;=^(%1 {3}))|(?&lt;=^(%1 {4}))|(?&lt;=^(%1 {5}))|(?&lt;=^(%1 {6}))|(?&lt;=^(%1 {7}))|(?&lt;=^(%1 {8}))|(?&lt;=^(%1 {9}))|(?&lt;=^(%1 {10}))|(?&lt;=^(%1 {11}))|(?&lt;=^(%1 {12})))(?:[-*](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?:\{[^{}]+\})*(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S)|\.(?=\{)(?:\{[^{}]+\})+(?= (?!\. )[ \t]*\S))" firstNonSpace="true" lookAhead="true" dynamic="true"/>
         <RegExpr attribute="Normal Text" context="ItemFenceOpen2" String="(?&lt;=^%1 {2})`{3,}(?=[^`]*$)" firstNonSpace="true" lookAhead="true" dynamic="true"/>
@@ -74,8 +66,9 @@
         <RegExpr attribute="Normal Text" context="ItemFenceOpen" String="(?&lt;=[ \t])`{3,}(?=[^`]*$)" firstNonSpace="true" lookAhead="true"/>
         <IncludeRules context="Blocks"/>
       </context>
-      <context name="IndentedItem" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="ItemAfterBlank">
-        <RegExpr attribute="Normal Text" context="ItemAfterBlank" String="[ \t]+$" column="0"/>
+      <context name="IndentedItem" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="AfterBlank">
+        <RegExpr attribute="Normal Text" context="AfterBlank" String="[ \t]+$" column="0"/>
+        <RegExpr attribute="Normal Text" context="#pop" String="(?&lt;=^-)--" lookAhead="true"/>
         <RegExpr attribute="Normal Text" context="#pop" String="^(?!(?:[-*](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?:\{[^{}]+\})*(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S)|\.(?=\{)(?:\{[^{}]+\})+(?= (?!\. )[ \t]*\S)))[^ \t]" lookAhead="true"/>
         <RegExpr attribute="Normal Text" context="#pop!Item" String="(?|(?&lt;=^( {0}))|(?&lt;=^( {1}))|(?&lt;=^( {2}))|(?&lt;=^( {3}))|(?&lt;=^( {4}))|(?&lt;=^( {5}))|(?&lt;=^( {6}))|(?&lt;=^( {7}))|(?&lt;=^( {8}))|(?&lt;=^( {9}))|(?&lt;=^( {10}))|(?&lt;=^( {11}))|(?&lt;=^( {12})))(?:[-*](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?:\{[^{}]+\})*(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S)|\.(?=\{)(?:\{[^{}]+\})+(?= (?!\. )[ \t]*\S))" firstNonSpace="true" lookAhead="true"/>
         <IncludeRules context="Blocks"/>
@@ -502,6 +495,9 @@
       <context name="Blocks" attribute="Normal Text" lineEndContext="#stay">
         <RegExpr attribute="Comment" context="CommentBlock" String="(%{3,}).*$" firstNonSpace="true" beginRegion="comment"/>
         <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
+        <RegExpr attribute="Frontmatter Marker" context="Meta_yaml" String="(?&lt;=^-)-- ?yaml[ \t]*$" beginRegion="frontmatter"/>
+        <RegExpr attribute="Frontmatter Marker" context="Meta_toml" String="(?&lt;=^-)-- ?toml[ \t]*$" beginRegion="frontmatter"/>
+        <RegExpr attribute="Frontmatter Marker" context="Meta_json" String="(?&lt;=^-)-- ?json[ \t]*$" beginRegion="frontmatter"/>
         <RegExpr attribute="Fence" context="RawFence" String="(`{3,}) ?=[A-Za-z]\w*\s*$" beginRegion="fence" firstNonSpace="true"/>
         <RegExpr attribute="Fence" context="FencePhp3" String="(`{3}(?!`))(?=[^`]*$)( ?(?:php)(?=$|[\s&quot;\[{])(?:(?: +&quot;(?:[^&quot;\\%]|\\[^%])*&quot;)?(?: +\[[^\]%]*\])? *(?=(?:\{ *(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*)(?: +(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*))* *\})+[ \t]*$)|(?&lt;=(.)).*$)())" beginRegion="fence" firstNonSpace="true"/>
         <RegExpr attribute="Fence" context="FencePhp4" String="(`{4}(?!`))(?=[^`]*$)( ?(?:php)(?=$|[\s&quot;\[{])(?:(?: +&quot;(?:[^&quot;\\%]|\\[^%])*&quot;)?(?: +\[[^\]%]*\])? *(?=(?:\{ *(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*)(?: +(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*))* *\})+[ \t]*$)|(?&lt;=(.)).*$)())" beginRegion="fence" firstNonSpace="true"/>
@@ -766,9 +762,9 @@
       <context name="Fence_carve" attribute="Code" lineEndContext="#stay" dynamic="true">
         <RegExpr attribute="Fence" context="#pop!AfterFence" String="(?:^\s*|(?&lt;=[ \t]))%1`*\s*$" firstNonSpace="true" dynamic="true" endRegion="fence"/>
         <RegExpr attribute="Attribute" context="#stay" String="(?&lt;=%1%2)(?=\{)%3(?:\{ *(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*)(?: +(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*))* *\})+[ \t]*$" dynamic="true"/>
-        <RegExpr attribute="Frontmatter Marker" context="Meta_yaml" String="---yaml[ \t]*$" column="0" beginRegion="frontmatter"/>
-        <RegExpr attribute="Frontmatter Marker" context="Meta_toml" String="---toml[ \t]*$" column="0" beginRegion="frontmatter"/>
-        <RegExpr attribute="Frontmatter Marker" context="Meta_json" String="---json[ \t]*$" column="0" beginRegion="frontmatter"/>
+        <RegExpr attribute="Frontmatter Marker" context="Meta_yaml" String="^---yaml[ \t]*$" beginRegion="frontmatter"/>
+        <RegExpr attribute="Frontmatter Marker" context="Meta_toml" String="^---toml[ \t]*$" beginRegion="frontmatter"/>
+        <RegExpr attribute="Frontmatter Marker" context="Meta_json" String="^---json[ \t]*$" beginRegion="frontmatter"/>
         <IncludeRules context="Blocks"/>
       </context>
       <context name="Fence_javascript" attribute="Code" lineEndContext="#stay" dynamic="true">
@@ -1125,9 +1121,9 @@
         <RegExpr attribute="Normal Text" context="#pop" String="(?&lt;!%1[ \t])(?&lt;!\t)[^ \t]" firstNonSpace="true" lookAhead="true" dynamic="true"/>
         <RegExpr attribute="Fence" context="#pop!ItemAfterFence" String="(?:^(?:%1[ \t]| *\t)\s*|(?&lt;=[ \t]))%2`*\s*$" firstNonSpace="true" dynamic="true" endRegion="fence"/>
         <RegExpr attribute="Attribute" context="#stay" String="(?&lt;=%2%3)(?=\{)%4(?:\{ *(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*)(?: +(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*))* *\})+[ \t]*$" dynamic="true"/>
-        <RegExpr attribute="Frontmatter Marker" context="Meta_yaml" String="---yaml[ \t]*$" column="0" beginRegion="frontmatter"/>
-        <RegExpr attribute="Frontmatter Marker" context="Meta_toml" String="---toml[ \t]*$" column="0" beginRegion="frontmatter"/>
-        <RegExpr attribute="Frontmatter Marker" context="Meta_json" String="---json[ \t]*$" column="0" beginRegion="frontmatter"/>
+        <RegExpr attribute="Frontmatter Marker" context="Meta_yaml" String="^---yaml[ \t]*$" beginRegion="frontmatter"/>
+        <RegExpr attribute="Frontmatter Marker" context="Meta_toml" String="^---toml[ \t]*$" beginRegion="frontmatter"/>
+        <RegExpr attribute="Frontmatter Marker" context="Meta_json" String="^---json[ \t]*$" beginRegion="frontmatter"/>
         <IncludeRules context="Blocks"/>
       </context>
       <context name="ItemFence_javascript" attribute="Code" lineEndContext="#stay" dynamic="true">

@@ -267,10 +267,10 @@ def fence_openers(w, langs, into="", own=""):
            String=own + rf"(`{{3,}})(?=[^`]*$)({FENCE_HEAD_ANY})", beginRegion="fence", **where))
 
 
-def metadata_openers(w, metadata, go="", gap=" ?"):
+def metadata_openers(w, metadata, opener):
     for fmt, _ctx in metadata:
-        w(rule("RegExpr", attribute="Frontmatter Marker", context=f"{go}Meta_{fmt}",
-               String=rf"---{gap}{fmt}[ \t]*$", column="0", beginRegion="frontmatter"))
+        w(rule("RegExpr", attribute="Frontmatter Marker", context=f"Meta_{fmt}",
+               String=rf"{opener}{fmt}[ \t]*$", beginRegion="frontmatter"))
 
 
 def fence_head_attrs(w, item=""):
@@ -346,23 +346,26 @@ def build():
     w(rule("RegExpr", attribute="Div", context="Div", String=r"(?=(:{3,}))(:{3,})" + PLAIN_DIV, firstNonSpace="true"))
     w(rule("IncludeRules", context="Blocks"))
     w("      </context>")
-    # Metadata opens after a blank line or an attribute line (C2-B-232).
-    for name, go in (("AfterBlank", "#pop!"), ("ItemAfterBlank", "#pop#pop!")):
-        w(f'      <context name="{name}" attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#pop">')
-        w(rule("RegExpr", attribute="Normal Text", context="#stay", String=r"[ \t]+(?=$|%%(?!%))", column="0"))
-        w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
-        metadata_openers(w, metadata, go)
-        w("      </context>")
+    # Metadata opens after a blank line or an attribute line (C2-B-232), and ends every item it stands
+    # below. This context reads the first `-`, which no other one reads alone, so that the items can
+    # pop one by one before Blocks reads the rest.
+    w('      <context name="AfterBlank" attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#pop">')
+    w(rule("RegExpr", attribute="Normal Text", context="#stay", String=r"[ \t]+(?=$|%%(?!%))", column="0"))
+    w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
+    w(rule("RegExpr", attribute="Frontmatter Marker", context="#pop",
+           String=rf"-(?=-- ?(?:{'|'.join(fmt for fmt, _ctx in metadata)})[ \t]*$)", column="0"))
+    w("      </context>")
     # An item lasts until a line that is not indented past its marker; a deeper marker opens an item
     # on top of it. Behind a tab the column is unknown: such an item, and a fence in it, last until
     # a line at column 0, but next to its marker the fence may be a block of its own.
     for div, name in itertools.product(("", "Div"), ("Item", "IndentedItem")):
-        blank = "#stay" if div else "ItemAfterBlank"
+        blank = "#stay" if div else "AfterBlank"
         w(f'      <context name="{div}{name}" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="{blank}">')
         if div:
             no_metadata(w)
         else:
-            w(rule("RegExpr", attribute="Normal Text", context="ItemAfterBlank", String=r"[ \t]+$", column="0"))
+            w(rule("RegExpr", attribute="Normal Text", context="AfterBlank", String=r"[ \t]+$", column="0"))
+            w(rule("RegExpr", attribute="Normal Text", context="#pop", String="(?<=^-)--", lookAhead="true"))
         if name == "Item":
             w(rule("RegExpr", attribute="Normal Text", context="#pop", String=rf"(?<!%1)(?<!\t)[^ \t]|(?<=^%1)(?!{LIST_MARKER})[^ \t]",
                    firstNonSpace="true", lookAhead="true", dynamic="true"))
@@ -387,6 +390,7 @@ def build():
     w(rule("RegExpr", attribute="Comment", context="CommentBlock",
            String=r"(%{3,}).*$", firstNonSpace="true", beginRegion="comment"))
     w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
+    metadata_openers(w, metadata, "(?<=^-)-- ?")
     fence_openers(w, langs)
     block_rules(w, 0)
     w(rule("RegExpr", attribute="Normal Text", context="ImageLine", String=CAPTIONED_LINE,
@@ -468,7 +472,7 @@ def build():
             for kind, attrs in FENCE_EXTRA.get(lang, []):
                 w(rule(kind, **{"context": "#stay", **attrs}))
             if spec["context"] == "self":
-                metadata_openers(w, metadata, gap="")
+                metadata_openers(w, metadata, "^---")
                 w(rule("IncludeRules", context="Blocks"))
             else:
                 w(rule("IncludeRules", context=spec["context"], includeAttrib="true"))

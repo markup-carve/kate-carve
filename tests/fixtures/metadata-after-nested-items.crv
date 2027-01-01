@@ -1,0 +1,26 @@
+- outer
+  - inner
+
+---yaml
+title: Metadata ends both items
+---
+
+  ```
+code
+  ```
+
+= Heading
+
+1. outer
+   - middle
+     - inner
+
+---toml
+title = "Metadata ends all three"
+---
+
+   ```
+code
+   ```
+
+= Heading

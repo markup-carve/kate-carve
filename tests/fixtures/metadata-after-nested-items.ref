@@ -1,0 +1,112 @@
+- outer
+||
+List Marker
+ |
+ Normal Text
+  - inner
+| ||
+Normal Text
+  ||
+  List Marker
+   |
+   Normal Text
+
+|
+Normal Text
+---yaml
+|
+Frontmatter Marker
+title: Metadata ends both items
+|    |||
+Key  Key Points Operator
+      ||
+      Normal Text
+       |
+       Attribute
+---
+|
+Frontmatter Marker
+
+|
+Normal Text
+  ```
+| |
+Normal Text
+  |
+  Fence
+code
+|
+Code
+  ```
+|
+Fence
+
+|
+Normal Text
+= Heading
+||
+Heading Marker
+ |
+ Heading
+
+|
+Normal Text
+1. outer
+| |
+List Marker
+  |
+  Normal Text
+   - middle
+|  ||
+Normal Text
+   ||
+   List Marker
+    |
+    Normal Text
+     - inner
+|    ||
+Normal Text
+     ||
+     List Marker
+      |
+      Normal Text
+
+|
+Normal Text
+---toml
+|
+Frontmatter Marker
+title = "Metadata ends all three"
+|    ||||
+Key  Whitespace
+      |||
+      Assignment
+       ||
+       Whitespace
+        |
+        String
+---
+|
+Frontmatter Marker
+
+|
+Normal Text
+   ```
+|  |
+Normal Text
+   |
+   Fence
+code
+|
+Code
+   ```
+|
+Fence
+
+|
+Normal Text
+= Heading
+||
+Heading Marker
+ |
+ Heading

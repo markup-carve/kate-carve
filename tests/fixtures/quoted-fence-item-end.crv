@@ -1,0 +1,28 @@
+- item
+
+  > ```
+  > code
+> = Heading in a new quote
+
+- outer
+  - inner
+
+    > > ```
+    > > code
+  > = Heading in a quote of the outer item
+
+- > ```
+  > code
+> = Heading in a new quote
+
+> - ```
+>   code
+> = Heading below the list
+
+> - item
+>
+>   ```
+>   code
+> = Heading below the list
+>
+> 1. item

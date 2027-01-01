@@ -1,0 +1,182 @@
+- item
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+  > ```
+| |||
+Normal Text
+  |||
+  Quote Marker
+   ||
+   Normal Text
+    |
+    Fence
+  > code
+|  |
+Quote Marker
+   |
+   Code
+> = Heading in a new quote
+||||
+Quote Marker
+ |||
+ Normal Text
+  ||
+  Heading Marker
+   |
+   Heading
+
+|
+Normal Text
+- outer
+||
+List Marker
+ |
+ Normal Text
+  - inner
+| ||
+Normal Text
+  ||
+  List Marker
+   |
+   Normal Text
+
+|
+Normal Text
+    > > ```
+|   |||||
+Normal Text
+    |||||
+    Quote Marker
+     ||||
+     Normal Text
+      |||
+      Quote Marker
+       ||
+       Normal Text
+        |
+        Fence
+    > > code
+|      |
+Quote Marker
+       |
+       Code
+  > = Heading in a quote of the outer item
+| ||||
+Normal Text
+  ||||
+  Quote Marker
+   |||
+   Normal Text
+    ||
+    Heading Marker
+     |
+     Heading
+
+|
+Normal Text
+- > ```
+|||||
+List Marker
+ ||||
+ Normal Text
+  |||
+  Quote Marker
+   ||
+   Normal Text
+    |
+    Fence
+  > code
+|  |
+Quote Marker
+   |
+   Code
+> = Heading in a new quote
+||||
+Quote Marker
+ |||
+ Normal Text
+  ||
+  Heading Marker
+   |
+   Heading
+
+|
+Normal Text
+> - ```
+|||||
+Quote Marker
+ ||||
+ Normal Text
+  |||
+  List Marker
+   ||
+   Normal Text
+    |
+    Fence
+>   code
+||
+Quote Marker
+ |
+ Code
+> = Heading below the list
+||||
+Quote Marker
+ |||
+ Normal Text
+  ||
+  Heading Marker
+   |
+   Heading
+
+|
+Normal Text
+> - item
+||||
+Quote Marker
+ |||
+ Normal Text
+  ||
+  List Marker
+   |
+   Normal Text
+>
+|
+Quote Marker
+>   ```
+||  |
+Quote Marker
+ |  |
+ Normal Text
+    |
+    Fence
+>   code
+||
+Quote Marker
+ |
+ Code
+> = Heading below the list
+||||
+Quote Marker
+ |||
+ Normal Text
+  ||
+  Heading Marker
+   |
+   Heading
+>
+|
+Quote Marker
+> 1. item
+||| |
+Quote Marker
+ || |
+ Normal Text
+  | |
+  List Marker
+    |
+    Normal Text

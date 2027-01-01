@@ -76,7 +76,9 @@ LIST_MARKER = (
     rf"|\.(?=\{{)(?:\{{[^{{}}]+\}})+(?= (?!\. )[ \t]*\S)"
     r")"
 )
-FENCE_CLOSE = r"^\s*%1`*\s*$"
+# An embedded language may have read a closer's indent before it gave the line back.
+INDENT = r"(?:^\s*|(?<=[ \t]))"
+FENCE_CLOSE = INDENT + r"%1`*\s*$"
 # An item's context holds the spaces before its marker in %1, so that a line can tell whether the
 # item owns it. An embedded language may have read the indent already: these rules look back from
 # the line's first non-space. A marker further right belongs to the item around it.
@@ -93,7 +95,7 @@ def marker_indent(above, least=0, behind=""):
 
 # A line that is not indented past the marker leaves the item and its open fence (C2-B-025, -026, -111).
 LEAVE_ITEM = r"(?<!%1[ \t])(?<!\t)[^ \t]"
-OWNED = r"^(?:%1[ \t]| *\t)\s*"
+OWNED = r"(?:^(?:%1[ \t]| *\t)\s*|(?<=[ \t]))"
 ITEM_FENCE_CLOSE = OWNED + r"%2`*\s*$"
 # A php fence switches to HTML after `?>`. That context cannot inherit the opener's
 # length (Kate passes captures only to the context a rule enters), so php fences
@@ -438,7 +440,7 @@ def build():
             w(f'      <context name="{item}{name}" attribute="Code" lineEndContext="#stay" dynamic="true">')
             lines.extend(leave)
             w(rule("RegExpr", attribute="Fence", context=after, String=close,
-                   dynamic="true", endRegion="fence"))
+                   firstNonSpace="true", dynamic="true", endRegion="fence"))
             if name == "FenceGeneric":
                 fence_head_attrs(w, item)
             w("      </context>")
@@ -446,7 +448,7 @@ def build():
             w(f'      <context name="{item}Fence_{lang}" attribute="Code" lineEndContext="#stay" dynamic="true">')
             lines.extend(leave)
             w(rule("RegExpr", attribute="Fence", context=f"#pop!{item}AfterFence", String=close,
-                   dynamic="true", endRegion="fence"))
+                   firstNonSpace="true", dynamic="true", endRegion="fence"))
             fence_head_attrs(w, item)
             for kind, attrs in FENCE_EXTRA.get(lang, []):
                 w(rule(kind, **{"context": "#stay", **attrs}))
@@ -478,11 +480,11 @@ def build():
     for item in ("", "Item") if "php" in langs else ():
         leave = [rule("RegExpr", attribute="Normal Text", context="#pop", String=LEAVE_ITEM, firstNonSpace="true", lookAhead="true", dynamic="true")] if item else []
         for n in PHP_FENCE_LENGTHS:
-            close = rf"^\s*`{{{n},}}\s*$"
+            ticks = rf"`{{{n},}}\s*$"
             w(f'      <context name="{item}FencePhp{n}" attribute="Code" lineEndContext="#stay" dynamic="true">')
             lines.extend(leave)
-            w(rule("RegExpr", attribute="Fence", context=f"#pop!{item}AfterFence", String=close.replace("^\\s*", OWNED) if item else close,
-                   endRegion="fence", **({"dynamic": "true"} if item else {})))
+            w(rule("RegExpr", attribute="Fence", context=f"#pop!{item}AfterFence", String=(OWNED if item else INDENT) + ticks,
+                   firstNonSpace="true", endRegion="fence", **({"dynamic": "true"} if item else {})))
             fence_head_attrs(w, item)
             w(rule("RegExpr", attribute="Embedded Keyword", context="#stay", String=r"<\?(?:php\b|=)?"))
             w(rule("StringDetect", attribute="Embedded Keyword", context=f"{item}FencePhpHtml{n}", String="?>"))
@@ -492,7 +494,7 @@ def build():
             if item:
                 # `?>` cannot pass the item's indent on, so only a line at column 0 ends the fence here.
                 w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r"^[^ \t]", lookAhead="true"))
-            w(rule("RegExpr", attribute="Fence", context="#pop", String=close, lookAhead="true"))
+            w(rule("RegExpr", attribute="Fence", context="#pop", String=INDENT + ticks, firstNonSpace="true", lookAhead="true"))
             w(rule("RegExpr", attribute="Embedded Keyword", context="#pop", String=r"<\?(?:php\b|=)?"))
             w(rule("IncludeRules", context="##HTML", includeAttrib="true"))
             w("      </context>")

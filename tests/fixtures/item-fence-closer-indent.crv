@@ -1,0 +1,29 @@
+- a
+
+  ```js
+  let x
+  ```
+- b
+
+1. c
+   ```carve
+   = Title
+   - item
+   ```
+2. d
+   ```carve
+   *strong*
+   ```
+3. ```json
+   {"a": 1,
+    "b": [1, 2]}
+   ```
+4. /e/
+
+text
+
+  ```carve
+  *strong*
+  ```
+
+/after/

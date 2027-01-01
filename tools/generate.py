@@ -693,6 +693,8 @@ def build():
         if d:
             w(rule("RegExpr", attribute="Quote Marker", context=f"#pop#pop!{q}Continuation",
                    String=rf">(?=(?: +>){{{d - 1}}} +\+.*\|[ \t]*$)", firstNonSpace="true"))
+            w(rule("RegExpr", attribute="Quote Marker", context="#pop#pop!QuotedCaption",
+                   String=rf">(?=(?: +>){{{d - 1}}} +\^ )", firstNonSpace="true"))
         else:
             w(rule("RegExpr", attribute="Table Pipe", context="#pop#pop!TableContinuation",
                    String=r"\+(?=.*\|[ \t]*$)", firstNonSpace="true"))
@@ -723,6 +725,11 @@ def build():
     w(rule("RegExpr", attribute="Span Mark", context="#pop", String=r"[ \t]*[<^][ \t]*(?=\|)"))
     w("      </context>")
 
+    w('      <context name="QuotedCaption" attribute="Normal Text" lineEndContext="#pop">')
+    w(rule("DetectSpaces", attribute="Normal Text"))
+    w(rule("DetectChar", attribute="Quote Marker", context="#stay", char=">"))
+    w(rule("DetectChar", attribute="Caption Marker", context="#pop!Caption", char="^"))
+    w("      </context>")
     w('      <context name="Caption" attribute="Caption" lineEndContext="#pop">')
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")

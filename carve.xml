@@ -2354,6 +2354,7 @@
         <RegExpr attribute="Normal Text" context="#pop#pop" String="[ \t]+$" column="0" lookAhead="true"/>
         <DetectSpaces attribute="Normal Text"/>
         <RegExpr attribute="Quote Marker" context="#pop#pop!Q1Continuation" String="&gt;(?=(?: +&gt;){0} +\+.*\|[ \t]*$)" firstNonSpace="true"/>
+        <RegExpr attribute="Quote Marker" context="#pop#pop!QuotedCaption" String="&gt;(?=(?: +&gt;){0} +\^ )" firstNonSpace="true"/>
       </context>
       <context name="Q1TableContinuation" attribute="Normal Text" lineEndContext="Q1AfterTableRow">
         <DetectChar attribute="Table Pipe" context="#stay" char="|"/>
@@ -2376,6 +2377,7 @@
         <RegExpr attribute="Normal Text" context="#pop#pop" String="[ \t]+$" column="0" lookAhead="true"/>
         <DetectSpaces attribute="Normal Text"/>
         <RegExpr attribute="Quote Marker" context="#pop#pop!Q2Continuation" String="&gt;(?=(?: +&gt;){1} +\+.*\|[ \t]*$)" firstNonSpace="true"/>
+        <RegExpr attribute="Quote Marker" context="#pop#pop!QuotedCaption" String="&gt;(?=(?: +&gt;){1} +\^ )" firstNonSpace="true"/>
       </context>
       <context name="Q2TableContinuation" attribute="Normal Text" lineEndContext="Q2AfterTableRow">
         <DetectChar attribute="Table Pipe" context="#stay" char="|"/>
@@ -2398,6 +2400,7 @@
         <RegExpr attribute="Normal Text" context="#pop#pop" String="[ \t]+$" column="0" lookAhead="true"/>
         <DetectSpaces attribute="Normal Text"/>
         <RegExpr attribute="Quote Marker" context="#pop#pop!Q3Continuation" String="&gt;(?=(?: +&gt;){2} +\+.*\|[ \t]*$)" firstNonSpace="true"/>
+        <RegExpr attribute="Quote Marker" context="#pop#pop!QuotedCaption" String="&gt;(?=(?: +&gt;){2} +\^ )" firstNonSpace="true"/>
       </context>
       <context name="Q3TableContinuation" attribute="Normal Text" lineEndContext="Q3AfterTableRow">
         <DetectChar attribute="Table Pipe" context="#stay" char="|"/>
@@ -2420,6 +2423,7 @@
         <RegExpr attribute="Normal Text" context="#pop#pop" String="[ \t]+$" column="0" lookAhead="true"/>
         <DetectSpaces attribute="Normal Text"/>
         <RegExpr attribute="Quote Marker" context="#pop#pop!Q4Continuation" String="&gt;(?=(?: +&gt;){3} +\+.*\|[ \t]*$)" firstNonSpace="true"/>
+        <RegExpr attribute="Quote Marker" context="#pop#pop!QuotedCaption" String="&gt;(?=(?: +&gt;){3} +\^ )" firstNonSpace="true"/>
       </context>
       <context name="Q4TableContinuation" attribute="Normal Text" lineEndContext="Q4AfterTableRow">
         <DetectChar attribute="Table Pipe" context="#stay" char="|"/>
@@ -2442,6 +2446,7 @@
         <RegExpr attribute="Normal Text" context="#pop#pop" String="[ \t]+$" column="0" lookAhead="true"/>
         <DetectSpaces attribute="Normal Text"/>
         <RegExpr attribute="Quote Marker" context="#pop#pop!Q5Continuation" String="&gt;(?=(?: +&gt;){4} +\+.*\|[ \t]*$)" firstNonSpace="true"/>
+        <RegExpr attribute="Quote Marker" context="#pop#pop!QuotedCaption" String="&gt;(?=(?: +&gt;){4} +\^ )" firstNonSpace="true"/>
       </context>
       <context name="Q5TableContinuation" attribute="Normal Text" lineEndContext="Q5AfterTableRow">
         <DetectChar attribute="Table Pipe" context="#stay" char="|"/>
@@ -2464,6 +2469,7 @@
         <RegExpr attribute="Normal Text" context="#pop#pop" String="[ \t]+$" column="0" lookAhead="true"/>
         <DetectSpaces attribute="Normal Text"/>
         <RegExpr attribute="Quote Marker" context="#pop#pop!Q6Continuation" String="&gt;(?=(?: +&gt;){5} +\+.*\|[ \t]*$)" firstNonSpace="true"/>
+        <RegExpr attribute="Quote Marker" context="#pop#pop!QuotedCaption" String="&gt;(?=(?: +&gt;){5} +\^ )" firstNonSpace="true"/>
       </context>
       <context name="Q6TableContinuation" attribute="Normal Text" lineEndContext="Q6AfterTableRow">
         <DetectChar attribute="Table Pipe" context="#stay" char="|"/>
@@ -2488,6 +2494,11 @@
       </context>
       <context name="CellAfterPrefix" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop">
         <RegExpr attribute="Span Mark" context="#pop" String="[ \t]*[&lt;^][ \t]*(?=\|)"/>
+      </context>
+      <context name="QuotedCaption" attribute="Normal Text" lineEndContext="#pop">
+        <DetectSpaces attribute="Normal Text"/>
+        <DetectChar attribute="Quote Marker" context="#stay" char="&gt;"/>
+        <DetectChar attribute="Caption Marker" context="#pop!Caption" char="^"/>
       </context>
       <context name="Caption" attribute="Caption" lineEndContext="#pop">
         <IncludeRules context="Inline"/>

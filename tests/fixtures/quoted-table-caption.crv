@@ -1,0 +1,17 @@
+> |= a |
+> | b |
+> ^ A /caption/
+
+> > | a |
+> > ^ Deeper
+
+> | a |
+> + b |
+> ^ After a continuation
+
+> | a |
+> > ^ no caption here
+
+> | a |
+>
+> ^ no caption

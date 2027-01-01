@@ -5,7 +5,7 @@
 - Frontmatter on line 1 and `---yaml`, `---toml` and `---json` metadata blocks
   below a blank line or an attribute line, with their own language inside
 - Headings (`=` and `#`), the `***` break, divs and admonitions (`:::`)
-- Block quotes, with lists, headings and tables inside them
+- Block quotes, with lists, headings, tables and code fences inside them
 - Lists: `-` and `*`, `1.` and `1)`, letters, roman numerals, the
   auto-numbering `. `, and all task states (`[ ]`, `[x]`, `[_]`, `[/]`, `[!]`,
   `[-]`, `[>]`, `[?]`)
@@ -47,6 +47,8 @@ Emphasis and strong pair the way Carve does, so `and/or`, `/usr/bin` and
   line of a quoted paragraph (`> text` then `> - x`) shows as a block, a
   description line (`: text` below `:: term`) is not marked, and quotes deeper
   than six levels count as six.
+- A code fence inside a quote is plain code: its language is not embedded, and an
+  unclosed one lasts until the end of the quote.
 - A bare `[label]` is colored as a link. Carve makes it one only when a
   definition for the label exists, which a highlighter cannot see.
 - An embedded language that ends in an open construct (an unclosed string, for

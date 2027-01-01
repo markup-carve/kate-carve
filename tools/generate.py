@@ -240,6 +240,8 @@ def block_rules(w, depth, chain=False):
         add("Div", "FigureGroup", rf"(:{{3,}})(?={FIGURE_DIV})")
         add("Div", "#stay", r":{3,}[ \t]*$")
         add("Div", "LineBlock", rf"(:{{3,}})(?={VERSE_DIV})")
+    if chain:
+        add("Div", "ItemLineBlock", rf"(:{{3,}})(?={LINE_BLOCK_DIV})")
     add("Div", "DivLine", DIV_OPEN)
     add("Attribute", "AfterBlank" if anchored else "#stay", ATTR_RUN + r"[ \t]*$")
     # The inline extension rule takes the rest of a leaf extension line (C2-B-238).
@@ -609,9 +611,13 @@ def build():
     w(rule("IncludeRules", context="Blocks"))
     w("      </context>")
     w('      <context name="LineBlock" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')
-    w(rule("RegExpr", attribute="Div", context="#pop!AfterFence", String=r"^\s*%1:*[ \t]*$", dynamic="true"))
+    w(rule("RegExpr", attribute="Div", context="#pop", String=r"^\s*%1:*[ \t]*$", dynamic="true"))
     w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"[ \t]*[|\\][ \t]*$"))
     w(rule("IncludeRules", context="Inline"))
+    w("      </context>")
+    w('      <context name="ItemLineBlock" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')
+    w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r"^[^ \t]", lookAhead="true"))
+    w(rule("IncludeRules", context="LineBlock"))
     w("      </context>")
     w('      <context name="RefDefTail" attribute="Normal Text" lineEndContext="#pop">')
     w(rule("DetectSpaces", attribute="Normal Text"))

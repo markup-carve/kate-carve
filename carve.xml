@@ -2185,9 +2185,13 @@
         <IncludeRules context="Blocks"/>
       </context>
       <context name="LineBlock" attribute="Normal Text" lineEndContext="#stay" dynamic="true">
-        <RegExpr attribute="Div" context="#pop!AfterFence" String="^\s*%1:*[ \t]*$" dynamic="true"/>
+        <RegExpr attribute="Div" context="#pop" String="^\s*%1:*[ \t]*$" dynamic="true"/>
         <RegExpr attribute="Div Name" context="#stay" String="[ \t]*[|\\][ \t]*$"/>
         <IncludeRules context="Inline"/>
+      </context>
+      <context name="ItemLineBlock" attribute="Normal Text" lineEndContext="#stay" dynamic="true">
+        <RegExpr attribute="Normal Text" context="#pop" String="^[^ \t]" lookAhead="true"/>
+        <IncludeRules context="LineBlock"/>
       </context>
       <context name="RefDefTail" attribute="Normal Text" lineEndContext="#pop">
         <DetectSpaces attribute="Normal Text"/>
@@ -2286,6 +2290,7 @@
         <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
         <RegExpr attribute="Thematic Break" context="#pop" String="\*{3,}[ \t]*$"/>
         <RegExpr attribute="Quote Marker" context="#pop!ItemFigureGroup" String="(:{3,})(?= +&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>
+        <RegExpr attribute="Div" context="#pop!ItemLineBlock" String="(:{3,})(?= +\|[ \t]*$)"/>
         <RegExpr attribute="Div" context="#pop!DivLine" String=":{3,}(?=[ A-Za-z0-9_-]|[ \t]*$)"/>
         <RegExpr attribute="Attribute" context="#pop" String="(?:\{ *(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*)(?: +(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*))* *\})+[ \t]*$"/>
         <RegExpr attribute="Extension" context="#pop!InlineLine" String=":(?=:(?!_\[)[A-Za-z_](?:[A-Za-z0-9_-]*[A-Za-z0-9])?(?&lt;leaf&gt;\[(?:[^\[\]\n\\`]|\\.|(?&gt;(?&lt;skip&gt;`++)(?:[^`\n]++|(?!\k&lt;skip&gt;(?!`))`++)*+\k&lt;skip&gt;|`++)|(?&amp;leaf))*+\])(?:(?:\{ *(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*)(?: +(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*))* *\})+|\{ *\})*[ \t]*$)"/>

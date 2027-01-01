@@ -47,8 +47,10 @@ Emphasis and strong pair the way Carve does, so `and/or`, `/usr/bin` and
   line of a quoted paragraph (`> text` then `> - x`) shows as a block, a
   description line (`: text` below `:: term`) is not marked, and quotes deeper
   than six levels count as six.
-- A code fence inside a quote is plain code: its language is not embedded, and an
-  unclosed one lasts until the end of the quote.
+- A code fence inside a quote is plain code: its language is not embedded. An
+  unclosed one lasts until the end of the quote or of its list item, and a line
+  indented less than the opener ends it too. Behind more than 18 columns of
+  quote and list markers a fence is not colored.
 - A bare `[label]` is colored as a link. Carve makes it one only when a
   definition for the label exists, which a highlighter cannot see.
 - An embedded language that ends in an open construct (an unclosed string, for
@@ -63,7 +65,8 @@ Emphasis and strong pair the way Carve does, so `and/or`, `/usr/bin` and
 - A metadata block right behind an unclosed fence in a list item is not colored.
 - Blocks nested in footnotes and descriptions, comments and references that
   wrap, and captions of includes are not followed. A caption below a quote is
-  recognized only after a quoted text line.
+  recognized only after a quoted text line or code fence, and a caption inside a
+  quote is not colored.
 - An indented paragraph is read as part of a list item, so a list marker right
   below it shows as an item even outside a list.
 - In a `php` fence in a list item, HTML after `?>` ends an unclosed fence only at

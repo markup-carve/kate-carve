@@ -699,76 +699,37 @@
         <RegExpr attribute="Table Pipe" context="#pop!Q6TableRow" String="\|" lookAhead="true"/>
       </context>
       <context name="QuotedFence1" attribute="Code" lineEndContext="#stay" lineEmptyContext="#pop" dynamic="true">
-        <RegExpr attribute="Quote Marker" context="#pop!QuotedFenceClose1" String="[ \t]*&gt;(?:[ \t]+&gt;){0}(?=[ \t]|$)(?=[ \t]*%1`*[ \t]*$)" column="0" dynamic="true" endRegion="fence"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuotedFenceClose" String="[ \t]*&gt;(?:[ \t]+&gt;){0}(?=[ \t]|$)(?=[ \t]*%1`*[ \t]*$)" column="0" dynamic="true" endRegion="fence"/>
         <RegExpr attribute="Quote Marker" context="#stay" String="[ \t]*&gt;(?:[ \t]+&gt;){0}(?=[ \t]|$)" column="0"/>
         <RegExpr attribute="Normal Text" context="#pop" String="." column="0" lookAhead="true"/>
       </context>
-      <context name="QuotedFenceClose1" attribute="Fence" lineEndContext="AfterQuotedFence1">
-        <DetectSpaces attribute="Normal Text"/>
-      </context>
-      <context name="AfterQuotedFence1" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">
-        <DetectSpaces attribute="Normal Text"/>
-        <RegExpr attribute="Quote Marker" context="#pop#pop!QuotedCaption" String="&gt;(?=(?: +&gt;){0} +\^ )" firstNonSpace="true"/>
-      </context>
       <context name="QuotedFence2" attribute="Code" lineEndContext="#stay" lineEmptyContext="#pop" dynamic="true">
-        <RegExpr attribute="Quote Marker" context="#pop!QuotedFenceClose2" String="[ \t]*&gt;(?:[ \t]+&gt;){1}(?=[ \t]|$)(?=[ \t]*%1`*[ \t]*$)" column="0" dynamic="true" endRegion="fence"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuotedFenceClose" String="[ \t]*&gt;(?:[ \t]+&gt;){1}(?=[ \t]|$)(?=[ \t]*%1`*[ \t]*$)" column="0" dynamic="true" endRegion="fence"/>
         <RegExpr attribute="Quote Marker" context="#stay" String="[ \t]*&gt;(?:[ \t]+&gt;){1}(?=[ \t]|$)" column="0"/>
         <RegExpr attribute="Normal Text" context="#pop" String="." column="0" lookAhead="true"/>
       </context>
-      <context name="QuotedFenceClose2" attribute="Fence" lineEndContext="AfterQuotedFence2">
-        <DetectSpaces attribute="Normal Text"/>
-      </context>
-      <context name="AfterQuotedFence2" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">
-        <DetectSpaces attribute="Normal Text"/>
-        <RegExpr attribute="Quote Marker" context="#pop#pop!QuotedCaption" String="&gt;(?=(?: +&gt;){1} +\^ )" firstNonSpace="true"/>
-      </context>
       <context name="QuotedFence3" attribute="Code" lineEndContext="#stay" lineEmptyContext="#pop" dynamic="true">
-        <RegExpr attribute="Quote Marker" context="#pop!QuotedFenceClose3" String="[ \t]*&gt;(?:[ \t]+&gt;){2}(?=[ \t]|$)(?=[ \t]*%1`*[ \t]*$)" column="0" dynamic="true" endRegion="fence"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuotedFenceClose" String="[ \t]*&gt;(?:[ \t]+&gt;){2}(?=[ \t]|$)(?=[ \t]*%1`*[ \t]*$)" column="0" dynamic="true" endRegion="fence"/>
         <RegExpr attribute="Quote Marker" context="#stay" String="[ \t]*&gt;(?:[ \t]+&gt;){2}(?=[ \t]|$)" column="0"/>
         <RegExpr attribute="Normal Text" context="#pop" String="." column="0" lookAhead="true"/>
       </context>
-      <context name="QuotedFenceClose3" attribute="Fence" lineEndContext="AfterQuotedFence3">
-        <DetectSpaces attribute="Normal Text"/>
-      </context>
-      <context name="AfterQuotedFence3" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">
-        <DetectSpaces attribute="Normal Text"/>
-        <RegExpr attribute="Quote Marker" context="#pop#pop!QuotedCaption" String="&gt;(?=(?: +&gt;){2} +\^ )" firstNonSpace="true"/>
-      </context>
       <context name="QuotedFence4" attribute="Code" lineEndContext="#stay" lineEmptyContext="#pop" dynamic="true">
-        <RegExpr attribute="Quote Marker" context="#pop!QuotedFenceClose4" String="[ \t]*&gt;(?:[ \t]+&gt;){3}(?=[ \t]|$)(?=[ \t]*%1`*[ \t]*$)" column="0" dynamic="true" endRegion="fence"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuotedFenceClose" String="[ \t]*&gt;(?:[ \t]+&gt;){3}(?=[ \t]|$)(?=[ \t]*%1`*[ \t]*$)" column="0" dynamic="true" endRegion="fence"/>
         <RegExpr attribute="Quote Marker" context="#stay" String="[ \t]*&gt;(?:[ \t]+&gt;){3}(?=[ \t]|$)" column="0"/>
         <RegExpr attribute="Normal Text" context="#pop" String="." column="0" lookAhead="true"/>
       </context>
-      <context name="QuotedFenceClose4" attribute="Fence" lineEndContext="AfterQuotedFence4">
-        <DetectSpaces attribute="Normal Text"/>
-      </context>
-      <context name="AfterQuotedFence4" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">
-        <DetectSpaces attribute="Normal Text"/>
-        <RegExpr attribute="Quote Marker" context="#pop#pop!QuotedCaption" String="&gt;(?=(?: +&gt;){3} +\^ )" firstNonSpace="true"/>
-      </context>
       <context name="QuotedFence5" attribute="Code" lineEndContext="#stay" lineEmptyContext="#pop" dynamic="true">
-        <RegExpr attribute="Quote Marker" context="#pop!QuotedFenceClose5" String="[ \t]*&gt;(?:[ \t]+&gt;){4}(?=[ \t]|$)(?=[ \t]*%1`*[ \t]*$)" column="0" dynamic="true" endRegion="fence"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuotedFenceClose" String="[ \t]*&gt;(?:[ \t]+&gt;){4}(?=[ \t]|$)(?=[ \t]*%1`*[ \t]*$)" column="0" dynamic="true" endRegion="fence"/>
         <RegExpr attribute="Quote Marker" context="#stay" String="[ \t]*&gt;(?:[ \t]+&gt;){4}(?=[ \t]|$)" column="0"/>
         <RegExpr attribute="Normal Text" context="#pop" String="." column="0" lookAhead="true"/>
       </context>
-      <context name="QuotedFenceClose5" attribute="Fence" lineEndContext="AfterQuotedFence5">
-        <DetectSpaces attribute="Normal Text"/>
-      </context>
-      <context name="AfterQuotedFence5" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">
-        <DetectSpaces attribute="Normal Text"/>
-        <RegExpr attribute="Quote Marker" context="#pop#pop!QuotedCaption" String="&gt;(?=(?: +&gt;){4} +\^ )" firstNonSpace="true"/>
-      </context>
       <context name="QuotedFence6" attribute="Code" lineEndContext="#stay" lineEmptyContext="#pop" dynamic="true">
-        <RegExpr attribute="Quote Marker" context="#pop!QuotedFenceClose6" String="[ \t]*&gt;(?:[ \t]+&gt;){5}(?=[ \t]|$)(?=[ \t]*%1`*[ \t]*$)" column="0" dynamic="true" endRegion="fence"/>
+        <RegExpr attribute="Quote Marker" context="#pop!QuotedFenceClose" String="[ \t]*&gt;(?:[ \t]+&gt;){5}(?=[ \t]|$)(?=[ \t]*%1`*[ \t]*$)" column="0" dynamic="true" endRegion="fence"/>
         <RegExpr attribute="Quote Marker" context="#stay" String="[ \t]*&gt;(?:[ \t]+&gt;){5}(?=[ \t]|$)" column="0"/>
         <RegExpr attribute="Normal Text" context="#pop" String="." column="0" lookAhead="true"/>
       </context>
-      <context name="QuotedFenceClose6" attribute="Fence" lineEndContext="AfterQuotedFence6">
+      <context name="QuotedFenceClose" attribute="Fence" lineEndContext="#pop">
         <DetectSpaces attribute="Normal Text"/>
-      </context>
-      <context name="AfterQuotedFence6" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">
-        <DetectSpaces attribute="Normal Text"/>
-        <RegExpr attribute="Quote Marker" context="#pop#pop!QuotedCaption" String="&gt;(?=(?: +&gt;){5} +\^ )" firstNonSpace="true"/>
       </context>
       <context name="QuoteInline" attribute="Normal Text" lineEndContext="AfterQuoteLine">
         <IncludeRules context="Inline"/>

@@ -2196,6 +2196,8 @@
       </context>
       <context name="ItemLineBlock" attribute="Normal Text" lineEndContext="#stay" dynamic="true">
         <RegExpr attribute="Normal Text" context="#pop" String="^[^ \t]" lookAhead="true"/>
+        <RegExpr attribute="Comment" context="CommentBlock" String="(%{3,}).*$" firstNonSpace="true" beginRegion="comment"/>
+        <RegExpr attribute="Comment" context="#stay" String="%%(?!%).*$" firstNonSpace="true"/>
         <IncludeRules context="LineBlock"/>
       </context>
       <context name="RefDefTail" attribute="Normal Text" lineEndContext="#pop">

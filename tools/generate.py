@@ -306,6 +306,12 @@ def item_openers(w, div=""):
     w(rule("RegExpr", attribute="Normal Text", context=f"{div}IndentedItem", String=LIST_MARKER, firstNonSpace="true", lookAhead="true"))
 
 
+def comment_rules(w):
+    w(rule("RegExpr", attribute="Comment", context="CommentBlock",
+           String=r"(%{3,}).*$", firstNonSpace="true", beginRegion="comment"))
+    w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
+
+
 def text_in_container(w):
     """A container reads a metadata opener and a definition (C2-B-081) as text, so these rules come before Blocks."""
     w(rule("RegExpr", attribute="Normal Text", context="Paragraph", String=LINK_DEFINITION, firstNonSpace="true", lookAhead="true"))
@@ -411,9 +417,7 @@ def build():
         w("      </context>")
 
     w('      <context name="Blocks" attribute="Normal Text" lineEndContext="#stay">')
-    w(rule("RegExpr", attribute="Comment", context="CommentBlock",
-           String=r"(%{3,}).*$", firstNonSpace="true", beginRegion="comment"))
-    w(rule("RegExpr", attribute="Comment", context="#stay", String=r"%%(?!%).*$", firstNonSpace="true"))
+    comment_rules(w)
     metadata_openers(w, metadata, "(?<=^-)-- ?")
     fence_openers(w, langs)
     block_rules(w, 0)
@@ -619,6 +623,7 @@ def build():
     w("      </context>")
     w('      <context name="ItemLineBlock" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')
     w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r"^[^ \t]", lookAhead="true"))
+    comment_rules(w)
     w(rule("IncludeRules", context="LineBlock"))
     w("      </context>")
     w('      <context name="RefDefTail" attribute="Normal Text" lineEndContext="#pop">')

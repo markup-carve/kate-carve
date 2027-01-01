@@ -1,0 +1,69 @@
+- a
+||
+List Marker
+ |
+ Normal Text
+  - b
+| ||
+Normal Text
+  ||
+  List Marker
+   |
+   Normal Text
+    - c
+|   ||
+Normal Text
+    ||
+    List Marker
+     |
+     Normal Text
+      - d
+|     ||
+Normal Text
+      ||
+      List Marker
+       |
+       Normal Text
+        - e
+|       ||
+Normal Text
+        ||
+        List Marker
+         |
+         Normal Text
+          - f
+|         ||
+Normal Text|
+          ||
+          List Marker
+           |
+           Normal Text
+            - g
+|           ||
+Normal Text List Marker
+             |
+             Normal Text
+              - h
+|             ||
+Normal Text   List Marker
+               |
+               Normal Text
+
+|
+Normal Text
+                ```text
+|               |
+Normal Text     Fence
+                /code/
+|
+Code
+                ```
+|
+Fence
+              - /i/
+|             |||
+Normal Text   List Marker
+               ||
+               Normal Text
+                |
+                Emphasis

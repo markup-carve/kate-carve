@@ -1,0 +1,63 @@
+::: note
+|  |
+Div|
+   |
+   Div Name
+[x]: /u
+|  |
+Link
+   |
+   Normal Text
+
+|
+Normal Text
+- item
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+[x]: /u
+|  |
+Link
+   |
+   Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+::: >
+|
+Quote Marker
+1. ```
+| ||
+List Marker
+  ||
+  Normal Text
+   |
+   Fence
+[x]: /u
+|  |
+Link
+   |
+   Normal Text
+= Heading below a definition-shaped line
+|
+Normal Text
+:::
+|
+Div
+
+|
+Normal Text
+[x]: /u
+|   ||
+Reference
+    ||
+    Normal Text
+     |
+     URL

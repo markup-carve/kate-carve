@@ -1,0 +1,67 @@
+:::x
+|  |
+Div|
+   |
+   Div Name
+/a/
+|
+Emphasis
+:::
+|
+Div
+
+|
+Normal Text
+---yaml
+|
+Frontmatter Marker
+title: Metadata below the div
+|    |||
+Key  Key Points Operator
+      ||
+      Normal Text
+       |
+       Attribute
+---
+|
+Frontmatter Marker
+
+|
+Normal Text
+::: y
+|  |
+Div|
+   |
+   Div Name
+---yaml
+|  |
+Typography
+   |
+   Normal Text
+text: in the div
+|
+Normal Text
+---
+|
+Typography
+:::
+|
+Div
+
+|
+Normal Text
+---toml
+|
+Frontmatter Marker
+title = "Metadata below the div"
+|    ||||
+Key  Whitespace
+      |||
+      Assignment
+       ||
+       Whitespace
+        |
+        String
+---
+|
+Frontmatter Marker

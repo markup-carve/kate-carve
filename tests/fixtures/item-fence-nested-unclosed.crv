@@ -1,0 +1,42 @@
+- a
+  - b
+    ```
+    - code
+  - c /still a list/
+
+= Topic
+
+1. a
+   - b
+
+     ```text
+     /code/
+
+   *back in the first item*
+
+- a
+  - ```
+    /code/
+- c
+
+  - d
+    ```
+    /code/
+    ```
+  - e
+
+- a
+  ```
+  /code/
+```
+/code without an item/
+```
+
+text /after/
+
+  - a
+    - b
+      - ```
+        /code/
+      - c
+    /in a/

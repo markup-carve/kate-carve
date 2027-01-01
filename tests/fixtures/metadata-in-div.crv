@@ -1,0 +1,98 @@
+::: note
+text
+
+---yaml
+/text/
+---
+
+- a
+  - b
+
+---toml
+/text/
+---
+:::
+
+---yaml
+a: 1
+---
+
+:::: note "Title"
+::: tip
+:: term
+: text
+:::
+
+{.c}
+---yaml
+/text/
+---
+
+::: card
+text
+   
+---json
+/text/
+---
+::::
+::::
+
+---json
+{"a": 1}
+---
+
+::: figure
+:: term
+: text
+
+---yaml
+/text/
+---
+:::
+
+---yaml
+a: 1
+---
+
+:::
+a
+
+:: term
+: text
+
+---yaml
+/text/
+---
+
+| a |
+::::
+
+{.c}
+---yaml
+a: 1
+---
+
+::: note
+:::: tip
+text
+:::
+
+---yaml
+a: 1
+---
+
+- a
+
+  ::: note
+  text
+
+---yaml
+a: 1
+---
+
+::: note
+a
+
+---yaml
+/text/
+---

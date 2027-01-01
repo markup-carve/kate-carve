@@ -1,0 +1,48 @@
+- outer
+  - ::: |
+    text
+  - sibling
+
+1. outer
+   - ::: |
+     text
+   = Heading
+
+- ::: |
+  text
+  - no item
+- next
+
+  > :::!
+  > ***
+  > = Title
+
+- outer
+  - ::: |
+    first
+  second
+    ***
+    :::
+
+- outer
+  - ::: |
+    first
+	 ***
+    :::
+
+- outer
+  - ::: |
+    first
+  > quote
+
+- outer
+  - ::: |
+    first
+  ***
+
+- outer
+  - ::: |
+    first
+  ```
+  code
+  ```

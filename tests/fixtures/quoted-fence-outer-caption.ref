@@ -1,0 +1,72 @@
+> ```
+|||
+Quote Marker
+ ||
+ Normal Text
+  |
+  Fence
+> code
+||
+Quote Marker
+ |
+ Code
+> ```
+|||
+Quote Marker
+ ||
+ Normal Text
+  |
+  Fence
+^ Caption of the quote
+||
+Caption Marker
+ |
+ Caption
+
+|
+Normal Text
+> ```
+|||
+Quote Marker
+ ||
+ Normal Text
+  |
+  Fence
+> code
+||
+Quote Marker
+ |
+ Code
+^ Caption below an open fence
+||
+Caption Marker
+ |
+ Caption
+
+|
+Normal Text
+> ```
+|||
+Quote Marker
+ ||
+ Normal Text
+  |
+  Fence
+> code
+||
+Quote Marker
+ |
+ Code
+> ```
+|||
+Quote Marker
+ ||
+ Normal Text
+  |
+  Fence
+
+|
+Normal Text
+^ A paragraph
+|
+Normal Text

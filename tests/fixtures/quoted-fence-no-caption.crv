@@ -1,0 +1,25 @@
+> ```
+> code
+> ```
+   
+---yaml
+title: Metadata after a quote
+---
+
+> ```
+> code
+> ```
+   
+> ^ A paragraph
+
+> - item
+>
+>   ```
+>   code
+>   ```
+> ^ A paragraph
+
+> ```=html
+> <b>
+> ```
+> ^ A paragraph

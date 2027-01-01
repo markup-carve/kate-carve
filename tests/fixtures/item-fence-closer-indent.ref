@@ -1,0 +1,165 @@
+- a
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+  ```js
+| |
+Normal Text
+  |
+  Fence
+  let x
+| |  |
+Normal Text
+  |  |
+  Reserved
+     |
+     Normal Text
+  ```
+| |
+Normal Text
+  |
+  Fence
+- b
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+1. c
+| |
+List Marker
+  |
+  Normal Text
+   ```carve
+|  |
+Normal Text
+   |
+   Fence
+   = Title
+|  ||
+Code|
+   ||
+   Heading Marker
+    |
+    Heading
+   - item
+|  ||
+Code|
+   ||
+   List Marker
+    |
+    Normal Text
+   ```
+|  |
+Normal Text
+   |
+   Fence
+2. d
+| |
+List Marker
+  |
+  Normal Text
+   ```carve
+|  |
+Normal Text
+   |
+   Fence
+   *strong*
+|  |
+Code
+   |
+   Strong
+   ```
+|  |
+Normal Text
+   |
+   Fence
+3. ```json
+| ||
+List Marker
+  ||
+  Normal Text
+   |
+   Fence
+   {"a": 1,
+|  ||  ||||
+Style_Normal
+   ||  ||||
+   Style_Seperator_Pair
+    |  ||||
+    Style_String_Key
+       ||||
+       Style_Seperator_Pair
+        |||
+        Style_Normal
+         ||
+         Style_Decimal
+          |
+          Style_Seperator_Pair
+    "b": [1, 2]}
+|   |  |||||||||
+Style_Normal|Style_Decimal
+    |  |||||| ||
+    Style_String_Key
+       |||||| ||
+       Style_Seperator_Pair
+        ||||| ||
+        Style_Normal
+         |||| ||
+         Style_Seperator_Array
+          ||| ||
+          Style_Decimal
+           || ||
+           Style_Seperator_Array
+            | ||
+            Style_Normal
+              ||
+              Style_Seperator_Array
+               |
+               Style_Seperator_Pair
+   ```
+|
+Fence
+4. /e/
+| ||
+List Marker
+  ||
+  Normal Text
+   |
+   Emphasis
+
+|
+Normal Text
+text
+|
+Normal Text
+
+|
+Normal Text
+  ```carve
+| |
+Normal Text
+  |
+  Fence
+  *strong*
+| |
+Code
+  |
+  Strong
+  ```
+| |
+Normal Text
+  |
+  Fence
+
+|
+Normal Text
+/after/
+|
+Emphasis

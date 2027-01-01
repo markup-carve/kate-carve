@@ -1,0 +1,35 @@
+1. ```
+| ||
+List Marker
+  ||
+  Normal Text
+   |
+   Fence
+   ```
+|
+Fence
+   [x]: /u
+|  |  |
+Normal Text
+   |  |
+   Link
+      |
+      Normal Text
+
+|
+Normal Text
+- item
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+  [y]: /u
+| |  |
+Normal Text
+  |  |
+  Link
+     |
+     Normal Text

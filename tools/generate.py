@@ -242,7 +242,7 @@ def block_rules(w, depth, chain=False):
         add("Footnote", "InlineLine", r"\[\^(?! *\])(?:\\.|[^\[\]\\])+\]:(?= .*\S)")
         add("Abbreviation", "PlainLine", r"\*\[[A-Za-z0-9]+\]:(?= [ \t]*\S)")
         add("Snippet", "InlineLine", SNIPPET + r":(?= [ \t]*[^ \t])")
-        add("Reference", "RefDefTail", r"\[(?!\^| *\])(?:\\.|[^\[\]\\])+\]:(?=\s)")
+        add("Reference", "RefDefTail", r"^\[(?!\^| *\])(?:\\.|[^\[\]\\])+\]:(?=\s)")
     if not in_quote:
         add("Quote Marker", "QuoteMarks1", r">(?= |$)")
     if anchored:

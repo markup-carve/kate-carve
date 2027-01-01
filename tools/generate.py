@@ -111,13 +111,20 @@ ROW_COMMENT = r"(?<=[ \t])%%[^|]*$"
 ROW_TAIL = rf"(?: ?{ATTR_RUN})?[ \t]*(?:$|{ROW_COMMENT})"
 # C2-B-014, -019, -200: the lines that end a paragraph without a blank line.
 # A sigil (`|`, `>`, `{`, `"`) needs a space before it to open a div.
-# What stands before a fence in a quote says which lines are still in it. %1%2 is the indent of the quote,
-# %3 its marks and %4%5 the indent behind them; %2 and %5 are the space after a list marker, which
-# a line of that item has to be indented past. The lookahead reads the line from its start.
-QUOTED_FENCE_OWNER = (r"^(?=([ \t]*)(?|(?=>)()|[^ \t>][^>]*([ \t])(?=>))(>(?: +>)*) "
-                      r"([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`)))")
-MAX_QUOTED_FENCE_COLUMN = 18
-QUOTED_FENCE_INDENT = "(?|" + "|".join(rf"(?<={QUOTED_FENCE_OWNER}.{{{n}}})" for n in range(2, MAX_QUOTED_FENCE_COLUMN + 1)) + ")"
+# What stands before a block in a quote says which lines are still in it. %1%2 is the indent of the quote
+# and %3 its marks; %4%5 is the indent of a fence behind them. %2 and %5 are the space after a list marker,
+# which a line of that item has to be indented past. The lookahead reads the line from its start.
+QUOTED_FENCE_OWNER = (r"([ \t]*)(?|(?=>)()|[^ \t>][^>]*([ \t])(?=>))(>(?: +>)*) "
+                      r"([ \t]*)(?|(?=`|:::)()|[^ \t`][^`]*([ \t])(?=`))")
+# An indented quote on a line of its own need not be in an item, so for text only the one behind a marker has an indent.
+QUOTED_TEXT_OWNER = r"(?|[ \t]*()()(?=>)|([ \t]*)[^ \t>][^>]*([ \t])(?=>))(>(?: +>)*) "
+MAX_QUOTED_BLOCK_COLUMN = 18
+
+
+def behind(owner):
+    return "(?|" + "|".join(rf"(?<=^(?={owner}).{{{n}}})" for n in range(2, MAX_QUOTED_BLOCK_COLUMN + 1)) + ")"
+
+
 DIV_OPEN = r":{3,}(?=[ A-Za-z0-9_-]|[ \t]*$)"
 ATTR_TAIL = r"[ \t]*(?:\{[^{}]+\}[ \t]*)*$"
 QUOTE_DIV = " +>" + ATTR_TAIL
@@ -219,7 +226,7 @@ def block_rules(w, depth, chain=False):
         w(rule("RegExpr", attribute=attribute, context=go(context), String=string, **where, **extra))
 
     if in_quote:
-        w(rule("RegExpr", attribute="Normal Text", context=go("QuotedFenceOpen"), String=rf"{FENCE_LINE}|:{{3,}}(?={LINE_BLOCK_DIV})", lookAhead="true"))
+        w(rule("RegExpr", attribute="Normal Text", context=go("QuotedBlockOpen"), String=rf"{FENCE_LINE}|:{{3,}}(?={LINE_BLOCK_DIV})", lookAhead="true"))
     if chain:
         for column in ITEM_HEADING_COLUMNS:
             add("Heading Marker", f"ItemHeading{column}", rf"(?<=^.{{{column}}})" + HEADING)
@@ -252,7 +259,7 @@ def block_rules(w, depth, chain=False):
     if chain:
         add("List Marker", "=#stay", LIST_MARKER)
     else:
-        add("List Marker", f"AfterListMarkerInQuote{depth}" if in_quote else "AfterListMarker", LIST_MARKER)
+        add("List Marker", "AfterListMarkerInQuote" if in_quote else "AfterListMarker", LIST_MARKER)
     # Kate ignores a zero-length match even with lookAhead, so this one eats the pipe.
     add("Table Pipe", f"{table_prefix(depth)}TableRow", r"\|", lookAhead="true")
 
@@ -425,25 +432,23 @@ def build():
         w(rule("RegExpr", attribute="Quote Marker", context=f"#pop!QuoteMarks{deeper}", String=r">(?= |$)"))
         w("      </context>")
         w(f'      <context name="QuoteBody{d}" attribute="Normal Text" lineEndContext="#pop" '
-          f'fallthroughContext="#pop!QuoteText{d}">')
+          'fallthroughContext="#pop!QuotedBlockOpen">')
         block_rules(w, d)
         w(rule("RegExpr", attribute="Normal Text", context="#pop!QuoteInline", String="%%", lookAhead="true"))
         w("      </context>")
-        # A quote mark below text opens no quote (C2-B-024), so nothing behind it opens a block.
-        w(f'      <context name="QuoteText{d}" attribute="Normal Text" lineEndContext="AfterQuoteText{d}">')
-        w(rule("RegExpr", attribute="Quote Marker", context="#stay", String=r"[ \t]*>(?: +>)*(?= |$)", column="0"))
-        w(rule("IncludeRules", context="Inline"))
-        w("      </context>")
-        w(f'      <context name="AfterQuoteText{d}" attribute="Normal Text" lineEndContext="#stay" '
-          'lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">')
-        w(rule("RegExpr", attribute="Normal Text", context="#pop", String=rf"[ \t]*>(?: +>){{{d}}}(?= |$)", column="0", lookAhead="true"))
-        w(rule("IncludeRules", context="AfterQuoteLine"))
-        w("      </context>")
     # A fence in a quote is plain code: an embedded language would read the marks. It ends with the
     # quote and with the item that the quote, or the fence in it, stands in. In a line block it is text.
-    w('      <context name="QuotedFenceOpen" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteInline">')
-    w(rule("RegExpr", attribute="Fence", context="#pop!QuotedFence", String=QUOTED_FENCE_INDENT + r"(`{3,})(?=[^`]*$).*$", beginRegion="fence"))
-    w(rule("RegExpr", attribute="Div", context="#pop!QuotedLineBlock", String=QUOTED_FENCE_INDENT + "(:{3,})"))
+    w('      <context name="QuotedBlockOpen" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteInline">')
+    w(rule("RegExpr", attribute="Fence", context="#pop!QuotedFence", String=behind(QUOTED_FENCE_OWNER) + r"(`{3,})(?=[^`]*$).*$", beginRegion="fence"))
+    w(rule("RegExpr", attribute="Div", context="#pop!QuotedLineBlock", String=behind(QUOTED_FENCE_OWNER) + "(:{3,})"))
+    w(rule("RegExpr", attribute="Normal Text", context="#pop!QuoteText", String=behind(QUOTED_TEXT_OWNER) + ".", lookAhead="true"))
+    w("      </context>")
+    # Below text a deeper quote mark, or one left of the quote, opens no quote (C2-B-024), so nothing behind it opens a block.
+    w('      <context name="QuoteText" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop" dynamic="true">')
+    w(rule("RegExpr", attribute="Quote Marker", context="#stay", String=r"(?:%1%2[ \t]*%3 +|(?!%1%2)[ \t]*)>(?: +>)*(?= |$)", column="0", dynamic="true"))
+    w(rule("RegExpr", attribute="Normal Text", context="#stay", String=r"(?!%1%2)\^ ", column="0", dynamic="true"))
+    w(rule("RegExpr", attribute="Normal Text", context="AfterQuoteLine", String=".", column="0", lookAhead="true"))
+    w(rule("IncludeRules", context="Inline"))
     w("      </context>")
     for name, sign, attribute in (("QuotedFence", "`", "Code"), ("QuotedLineBlock", ":", "Normal Text")):
         region = {"endRegion": "fence"} if name == "QuotedFence" else {}
@@ -707,18 +712,14 @@ def build():
     w(rule("RegExpr", attribute="Normal Text", context="#pop!ItemFenceOpen", String=FENCE_LINE, lookAhead="true"))
     block_rules(w, 0, chain=True)
     w("      </context>")
-    for d in range(1, MAX_QUOTE_DEPTH + 1):
-        w(f'      <context name="AfterListMarkerInQuote{d}" attribute="Normal Text" lineEndContext="#pop" '
-          f'fallthroughContext="#pop!QuoteText{d}">')
-        # These are no text: the line below them may open a quote.
-        w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r" +(?=(?:#{1,6}|={1,6}|>) |[|%{]|:::|\*{3,}[ \t]*$)", lookAhead="true"))
-        w(rule("IncludeRules", context="AfterListMarkerInQuote"))
-        w("      </context>")
-    w('      <context name="AfterListMarkerInQuote" attribute="Normal Text" lineEndContext="#pop">')
+    w('      <context name="AfterListMarkerInQuote" attribute="Normal Text" lineEndContext="#pop" '
+      'fallthroughContext="#pop!QuotedBlockOpen">')
+    # These are no text: the line below them may open a quote.
+    w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r" +(?=(?:#{1,6}|={1,6}|>) |[|%{]|:::|\*{3,}[ \t]*$)", lookAhead="true"))
     w(rule("RegExpr", attribute="Task", context="#stay", String=r" \[[ xX_/!\->?]\](?= [ \t]*\S)"))
     w(rule("RegExpr", attribute="Normal Text", context="#stay", String=rf" +(?={LIST_MARKER}|{FENCE_LINE})"))
     w(rule("RegExpr", attribute="List Marker", context="#stay", String=r"(?<= )" + LIST_MARKER))
-    w(rule("RegExpr", attribute="Normal Text", context="#pop!QuotedFenceOpen", String=r"(?<= )" + FENCE_LINE, lookAhead="true"))
+    w(rule("RegExpr", attribute="Normal Text", context="#pop!QuotedBlockOpen", String=r"(?<= )" + FENCE_LINE, lookAhead="true"))
     w("      </context>")
 
     # A lineEndContext that pops (`#pop!X`, `#pop#pop`) leaves the pushed context

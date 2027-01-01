@@ -1,0 +1,184 @@
+> text
+||
+Quote Marker
+ |
+ Normal Text
+> > ```
+|  |
+Quote Marker
+   |
+   Normal Text
+> text
+||
+Quote Marker
+ |
+ Normal Text
+
+|
+Normal Text
+> - item
+||||
+Quote Marker
+ |||
+ Normal Text
+  ||
+  List Marker
+   |
+   Normal Text
+>   > ```
+|    |
+Quote Marker
+     |
+     Normal Text
+> - [x] ```
+||||   ||
+Quote Marker
+ |||   ||
+ Normal Text
+  ||   ||
+  List Marker
+   |   ||
+   Task|Fence
+       |
+       Normal Text
+>   code
+||
+Quote Marker
+ |
+ Code
+
+|
+Normal Text
+> > text
+||||
+Quote Marker
+ |||
+ Normal Text
+  ||
+  Quote Marker
+   |
+   Normal Text
+> > ```
+|||||
+Quote Marker
+ ||||
+ Normal Text
+  |||
+  Quote Marker
+   ||
+   Normal Text
+    |
+    Fence
+> > code
+|  |
+Quote Marker
+   |
+   Code
+> > ```
+|  ||
+Quote Marker
+   ||
+   Normal Text
+    |
+    Fence
+
+|
+Normal Text
+> = Heading
+||||
+Quote Marker
+ |||
+ Normal Text
+  ||
+  Heading Marker
+   |
+   Heading
+> > ```
+|||||
+Quote Marker
+ ||||
+ Normal Text
+  |||
+  Quote Marker
+   ||
+   Normal Text
+    |
+    Fence
+> > code
+|  |
+Quote Marker
+   |
+   Code
+> > ```
+|  ||
+Quote Marker
+   ||
+   Normal Text
+    |
+    Fence
+
+|
+Normal Text
+> text
+||
+Quote Marker
+ |
+ Normal Text
+> > more text
+|  |
+Quote Marker
+   |
+   Normal Text
+> > ```
+|  |
+Quote Marker
+   |
+   Normal Text
+
+|
+Normal Text
+- = Heading
+||||
+List Marker
+ |||
+ Normal Text
+  ||
+  Heading Marker
+   |
+   Heading
+   > ```
+|
+Heading
+
+|
+Normal Text
+- = Heading
+||||
+List Marker
+ |||
+ Normal Text
+  ||
+  Heading Marker
+   |
+   Heading
+  > ```
+| |||
+Normal Text
+  |||
+  Quote Marker
+   ||
+   Normal Text
+    |
+    Fence
+  > code
+|  |
+Quote Marker
+   |
+   Code
+  > ```
+|  ||
+Quote Marker
+   ||
+   Normal Text
+    |
+    Fence

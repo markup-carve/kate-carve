@@ -278,6 +278,11 @@ def fence_head_attrs(w, item=""):
     w(rule("RegExpr", attribute="Attribute", context="#stay", String=rf"(?<={ticks}{head})(?=\{{){none}{FENCE_ATTRS}", dynamic="true"))
 
 
+def quoted_caption(w, depth):
+    w(rule("RegExpr", attribute="Quote Marker", context="#pop#pop!QuotedCaption",
+           String=rf">(?=(?: +>){{{depth - 1}}} +\^ )", firstNonSpace="true"))
+
+
 def item_openers(w, div=""):
     w(rule("RegExpr", attribute="Normal Text", context=f"{div}Item", String=marker_indent("") + LIST_MARKER, firstNonSpace="true", lookAhead="true"))
     w(rule("RegExpr", attribute="Normal Text", context=f"{div}IndentedItem", String=LIST_MARKER, firstNonSpace="true", lookAhead="true"))
@@ -415,14 +420,19 @@ def build():
     for d in range(1, MAX_QUOTE_DEPTH + 1):
         marks = rf"[ \t]*>(?:[ \t]+>){{{d - 1}}}(?=[ \t]|$)"
         w(f'      <context name="QuotedFence{d}" attribute="Code" lineEndContext="#stay" lineEmptyContext="#pop" dynamic="true">')
-        w(rule("RegExpr", attribute="Quote Marker", context="#pop!QuotedFenceClose", String=marks + r"(?=[ \t]*%1`*[ \t]*$)",
+        w(rule("RegExpr", attribute="Quote Marker", context=f"#pop!QuotedFenceClose{d}", String=marks + r"(?=[ \t]*%1`*[ \t]*$)",
                column="0", dynamic="true", endRegion="fence"))
         w(rule("RegExpr", attribute="Quote Marker", context="#stay", String=marks, column="0"))
         w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r".", column="0", lookAhead="true"))
         w("      </context>")
-    w('      <context name="QuotedFenceClose" attribute="Fence" lineEndContext="#pop">')
-    w(rule("DetectSpaces", attribute="Normal Text"))
-    w("      </context>")
+        w(f'      <context name="QuotedFenceClose{d}" attribute="Fence" lineEndContext="AfterQuotedFence{d}">')
+        w(rule("DetectSpaces", attribute="Normal Text"))
+        w("      </context>")
+        w(f'      <context name="AfterQuotedFence{d}" attribute="Normal Text" lineEndContext="#stay" '
+          'lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">')
+        w(rule("DetectSpaces", attribute="Normal Text"))
+        quoted_caption(w, d)
+        w("      </context>")
     w('      <context name="QuoteInline" attribute="Normal Text" lineEndContext="AfterQuoteLine">')
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
@@ -693,8 +703,7 @@ def build():
         if d:
             w(rule("RegExpr", attribute="Quote Marker", context=f"#pop#pop!{q}Continuation",
                    String=rf">(?=(?: +>){{{d - 1}}} +\+.*\|[ \t]*$)", firstNonSpace="true"))
-            w(rule("RegExpr", attribute="Quote Marker", context="#pop#pop!QuotedCaption",
-                   String=rf">(?=(?: +>){{{d - 1}}} +\^ )", firstNonSpace="true"))
+            quoted_caption(w, d)
         else:
             w(rule("RegExpr", attribute="Table Pipe", context="#pop#pop!TableContinuation",
                    String=r"\+(?=.*\|[ \t]*$)", firstNonSpace="true"))

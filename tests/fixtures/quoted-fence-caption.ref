@@ -1,0 +1,110 @@
+> ```js
+|||
+Quote Marker
+ ||
+ Normal Text
+  |
+  Fence
+> let a
+||
+Quote Marker
+ |
+ Code
+> ```
+|||
+Quote Marker
+ ||
+ Normal Text
+  |
+  Fence
+> ^ A /caption/
+||||  |
+Quote Marker
+ |||  |
+ Normal Text
+  ||  |
+  Caption Marker
+   |  |
+   Caption
+      |
+      Emphasis
+
+|
+Normal Text
+- a
+||
+List Marker
+ |
+ Normal Text
+
+|
+Normal Text
+  > > ```
+| |||||
+Normal Text
+  |||||
+  Quote Marker
+   ||||
+   Normal Text
+    |||
+    Quote Marker
+     ||
+     Normal Text
+      |
+      Fence
+  > > a
+|    |
+Quote Marker
+     |
+     Code
+  > > ```
+|    ||
+Quote Marker
+     ||
+     Normal Text
+      |
+      Fence
+  > > ^ Deeper
+| ||||||
+Normal Text
+  ||||||
+  Quote Marker
+   |||||
+   Normal Text
+    ||||
+    Quote Marker
+     |||
+     Normal Text
+      ||
+      Caption Marker
+       |
+       Caption
+
+|
+Normal Text
+> ```
+|||
+Quote Marker
+ ||
+ Normal Text
+  |
+  Fence
+> a
+||
+Quote Marker
+ |
+ Code
+> ```
+|||
+Quote Marker
+ ||
+ Normal Text
+  |
+  Fence
+> /text/
+|||
+Quote Marker
+ ||
+ Normal Text
+  |
+  Emphasis

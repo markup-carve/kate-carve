@@ -41,6 +41,7 @@
         <RegExpr attribute="Div" context="DivLine" String="(?&lt;=:::)[ A-Za-z0-9_-]" lookAhead="true"/>
         <RegExpr attribute="Div" context="#pop" String="%1:*[ \t]*$" firstNonSpace="true" dynamic="true"/>
         <RegExpr attribute="Div" context="#pop" String="%2:*[ \t]*$" firstNonSpace="true" lookAhead="true" dynamic="true"/>
+        <RegExpr attribute="Normal Text" context="Paragraph" String="^\[(?!\^| *\])(?:\\.|[^\[\]\\])+\]:(?=\s)" firstNonSpace="true" lookAhead="true"/>
         <RegExpr attribute="Attribute" context="#stay" String="(?:\{ *(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*)(?: +(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*))* *\})+[ \t]*$" firstNonSpace="true"/>
         <RegExpr attribute="Definition Marker" context="DivDefList" String="::(?= )" firstNonSpace="true" lookAhead="true"/>
         <RegExpr attribute="Normal Text" context="DivItem" String="(?|(?&lt;=^( {0}))|(?&lt;=^( {1}))|(?&lt;=^( {2}))|(?&lt;=^( {3}))|(?&lt;=^( {4}))|(?&lt;=^( {5}))|(?&lt;=^( {6}))|(?&lt;=^( {7}))|(?&lt;=^( {8}))|(?&lt;=^( {9}))|(?&lt;=^( {10}))|(?&lt;=^( {11}))|(?&lt;=^( {12})))(?:[-*](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?:\{[^{}]+\})*(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S)|\.(?=\{)(?:\{[^{}]+\})+(?= (?!\. )[ \t]*\S))" firstNonSpace="true" lookAhead="true"/>
@@ -74,6 +75,7 @@
         <IncludeRules context="Blocks"/>
       </context>
       <context name="DivItem" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#stay">
+        <RegExpr attribute="Normal Text" context="Paragraph" String="^\[(?!\^| *\])(?:\\.|[^\[\]\\])+\]:(?=\s)" firstNonSpace="true" lookAhead="true"/>
         <RegExpr attribute="Attribute" context="#stay" String="(?:\{ *(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*)(?: +(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*))* *\})+[ \t]*$" firstNonSpace="true"/>
         <RegExpr attribute="Definition Marker" context="DivDefList" String="::(?= )" firstNonSpace="true" lookAhead="true"/>
         <RegExpr attribute="Normal Text" context="#pop" String="(?&lt;!%1)(?&lt;!\t)[^ \t]|(?&lt;=^%1)(?!(?:[-*](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?:\{[^{}]+\})*(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S)|\.(?=\{)(?:\{[^{}]+\})+(?= (?!\. )[ \t]*\S)))[^ \t]" firstNonSpace="true" lookAhead="true" dynamic="true"/>
@@ -86,6 +88,7 @@
         <IncludeRules context="Blocks"/>
       </context>
       <context name="DivIndentedItem" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#stay">
+        <RegExpr attribute="Normal Text" context="Paragraph" String="^\[(?!\^| *\])(?:\\.|[^\[\]\\])+\]:(?=\s)" firstNonSpace="true" lookAhead="true"/>
         <RegExpr attribute="Attribute" context="#stay" String="(?:\{ *(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*)(?: +(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*))* *\})+[ \t]*$" firstNonSpace="true"/>
         <RegExpr attribute="Definition Marker" context="DivDefList" String="::(?= )" firstNonSpace="true" lookAhead="true"/>
         <RegExpr attribute="Normal Text" context="#pop" String="^(?!(?:[-*](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:[0-9]{1,9}|(?=[mdclxvi]{2,9}[.)])m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})|[a-z])[.)](?:\{[^{}]+\})*(?= [ \t]*\S)|(?:(?=[MDCLXVI]{2,9}[.)])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})|[A-Z])(?:\)(?:\{[^{}]+\})*(?= [ \t]*\S)|\.(?=  [ \t]*\S))|\.(?= (?!\. )[ \t]*\S)|\.(?=\{)(?:\{[^{}]+\})+(?= (?!\. )[ \t]*\S)))[^ \t]" lookAhead="true"/>
@@ -2139,6 +2142,7 @@
         <RegExpr attribute="Attribute" context="#stay" String="[ \t]*\{[^{}]+\}"/>
         <RegExpr attribute="Quote Marker" context="NestedDiv" String="(:{3,})(?= +&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)" firstNonSpace="true"/>
         <RegExpr attribute="Div" context="NestedDiv" String="(:{3,}(?=[ A-Za-z0-9_-]|[ \t]*$))(?! +\|[ \t]*$)(?=[ \t]*\S)" firstNonSpace="true"/>
+        <RegExpr attribute="Normal Text" context="Paragraph" String="^\[(?!\^| *\])(?:\\.|[^\[\]\\])+\]:(?=\s)" firstNonSpace="true" lookAhead="true"/>
         <RegExpr attribute="Attribute" context="#stay" String="(?:\{ *(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*)(?: +(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*))* *\})+[ \t]*$" firstNonSpace="true"/>
         <RegExpr attribute="Definition Marker" context="DivDefList" String="::(?= )" firstNonSpace="true" lookAhead="true"/>
         <IncludeRules context="Blocks"/>
@@ -2180,6 +2184,7 @@
         <RegExpr attribute="Div" context="#pop" String="^\s*%1:*[ \t]*$" dynamic="true"/>
         <RegExpr attribute="Quote Marker" context="NestedDiv" String="(:{3,})(?= +&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)" firstNonSpace="true"/>
         <RegExpr attribute="Div" context="NestedDiv" String="(:{3,}(?=[ A-Za-z0-9_-]|[ \t]*$))(?! +\|[ \t]*$)(?=[ \t]*\S)" firstNonSpace="true"/>
+        <RegExpr attribute="Normal Text" context="Paragraph" String="^\[(?!\^| *\])(?:\\.|[^\[\]\\])+\]:(?=\s)" firstNonSpace="true" lookAhead="true"/>
         <RegExpr attribute="Attribute" context="#stay" String="(?:\{ *(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*)(?: +(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*))* *\})+[ \t]*$" firstNonSpace="true"/>
         <RegExpr attribute="Definition Marker" context="DivDefList" String="::(?= )" firstNonSpace="true" lookAhead="true"/>
         <IncludeRules context="Blocks"/>

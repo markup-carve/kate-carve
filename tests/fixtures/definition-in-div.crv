@@ -1,0 +1,15 @@
+::: note
+[x]: /u
+
+- item
+
+[x]: /u
+:::
+
+::: >
+1. ```
+[x]: /u
+= Heading below a definition-shaped line
+:::
+
+[x]: /u

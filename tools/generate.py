@@ -134,6 +134,7 @@ LINE_BLOCK_DIV = r" +\|[ \t]*$"
 HEADING = r"(?:#{1,6}|={1,6})(?= [ \t]*\S)"
 # A quote mark indented past a heading's marker goes on in the heading (C2-B-234); these are the columns below `- ` and `1. `.
 ITEM_HEADING_COLUMNS = (2, 3)
+LINK_DEFINITION = r"^\[(?!\^| *\])(?:\\.|[^\[\]\\])+\]:(?=\s)"
 # Any other div; a context of its own follows it at the top level.
 PLAIN_DIV = rf"(?!{QUOTE_DIV}|{FIGURE_DIV}|{VERSE_DIV})(?:(?=[A-Za-z0-9_-]| +[^ \t])|[ \t]*$)"
 FENCE_LINE = r"`{3,}(?=[^`]*$)"
@@ -251,7 +252,7 @@ def block_rules(w, depth, chain=False):
         add("Footnote", "InlineLine", r"\[\^(?! *\])(?:\\.|[^\[\]\\])+\]:(?= .*\S)")
         add("Abbreviation", "PlainLine", r"\*\[[A-Za-z0-9]+\]:(?= [ \t]*\S)")
         add("Snippet", "InlineLine", SNIPPET + r":(?= [ \t]*[^ \t])")
-        add("Reference", "RefDefTail", r"^\[(?!\^| *\])(?:\\.|[^\[\]\\])+\]:(?=\s)")
+        add("Reference", "RefDefTail", LINK_DEFINITION)
     if not in_quote:
         add("Quote Marker", "QuoteMarks1", r">(?= |$)")
     if anchored:
@@ -305,8 +306,9 @@ def item_openers(w, div=""):
     w(rule("RegExpr", attribute="Normal Text", context=f"{div}IndentedItem", String=LIST_MARKER, firstNonSpace="true", lookAhead="true"))
 
 
-def no_metadata(w):
-    """The Blocks rules that lead to metadata, for a container where its opener is text."""
+def text_in_container(w):
+    """A container reads a metadata opener and a definition (C2-B-081) as text, so these rules come before Blocks."""
+    w(rule("RegExpr", attribute="Normal Text", context="Paragraph", String=LINK_DEFINITION, firstNonSpace="true", lookAhead="true"))
     w(rule("RegExpr", attribute="Attribute", context="#stay", String=ATTR_RUN + r"[ \t]*$", firstNonSpace="true"))
     w(rule("RegExpr", attribute="Definition Marker", context="DivDefList", String=r"::(?= )", firstNonSpace="true", lookAhead="true"))
 
@@ -362,7 +364,7 @@ def build():
     w(rule("RegExpr", attribute="Div", context="DivLine", String="(?<=:::)[ A-Za-z0-9_-]", lookAhead="true"))
     w(rule("RegExpr", attribute="Div", context="#pop", String=r"%1:*[ \t]*$", firstNonSpace="true", dynamic="true"))
     w(rule("RegExpr", attribute="Div", context="#pop", String=r"%2:*[ \t]*$", firstNonSpace="true", lookAhead="true", dynamic="true"))
-    no_metadata(w)
+    text_in_container(w)
     item_openers(w, "Div")
     w(rule("RegExpr", attribute="Div", context="Div", String=r"(:{3,})(?<=(%2))" + PLAIN_DIV, firstNonSpace="true", dynamic="true"))
     w(rule("RegExpr", attribute="Div", context="Div", String=r"(?=(:{3,}))(:{3,})" + PLAIN_DIV, firstNonSpace="true"))
@@ -384,7 +386,7 @@ def build():
         blank = "#stay" if div else "AfterBlank"
         w(f'      <context name="{div}{name}" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="{blank}">')
         if div:
-            no_metadata(w)
+            text_in_container(w)
         else:
             w(rule("RegExpr", attribute="Normal Text", context="AfterBlank", String=r"[ \t]+$", column="0"))
             w(rule("RegExpr", attribute="Normal Text", context="#pop", String="(?<=^-)--", lookAhead="true"))
@@ -581,7 +583,7 @@ def build():
     w(rule("RegExpr", attribute="Quote Marker", context="NestedDiv",
            String=r"(:{3,})(?= +>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)", firstNonSpace="true"))
     w(rule("RegExpr", attribute="Div", context="NestedDiv", String=rf"({DIV_OPEN})(?!{LINE_BLOCK_DIV})(?=[ \t]*\S)", firstNonSpace="true"))
-    no_metadata(w)
+    text_in_container(w)
     w(rule("IncludeRules", context="Blocks"))
     w("      </context>")
     w('      <context name="ItemFigureGroup" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')
@@ -607,7 +609,7 @@ def build():
     w(rule("RegExpr", attribute="Quote Marker", context="NestedDiv",
            String=r"(:{3,})(?= +>[ \t]*(?:\{[^{}]+\}[ \t]*)*$)", firstNonSpace="true"))
     w(rule("RegExpr", attribute="Div", context="NestedDiv", String=rf"({DIV_OPEN})(?!{LINE_BLOCK_DIV})(?=[ \t]*\S)", firstNonSpace="true"))
-    no_metadata(w)
+    text_in_container(w)
     w(rule("IncludeRules", context="Blocks"))
     w("      </context>")
     w('      <context name="LineBlock" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')

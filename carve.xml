@@ -579,6 +579,9 @@
         <RegExpr attribute="Fence" context="Fence_erb" String="(`{3,})(?=[^`]*$)( ?(?:erb)(?=$|[\s&quot;\[{])(?:(?: +&quot;(?:[^&quot;\\%]|\\[^%])*&quot;)?(?: +\[[^\]%]*\])? *(?=(?:\{ *(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*)(?: +(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*))* *\})+[ \t]*$)|(?&lt;=(.)).*$)())" beginRegion="fence" firstNonSpace="true"/>
         <RegExpr attribute="Fence" context="Fence_haml" String="(`{3,})(?=[^`]*$)( ?(?:haml)(?=$|[\s&quot;\[{])(?:(?: +&quot;(?:[^&quot;\\%]|\\[^%])*&quot;)?(?: +\[[^\]%]*\])? *(?=(?:\{ *(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*)(?: +(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*))* *\})+[ \t]*$)|(?&lt;=(.)).*$)())" beginRegion="fence" firstNonSpace="true"/>
         <RegExpr attribute="Fence" context="FenceGeneric" String="(`{3,})(?=[^`]*$)((?:(?!=) ?(?:(?:[-#+./0-9A-Za-z_]+(?: +&quot;(?:[^&quot;\\%]|\\[^%])*&quot;)?(?: +\[[^\]%]*\])?|&quot;(?:[^&quot;\\%]|\\[^%])*&quot;(?: +\[[^\]%]*\])?|\[[^\]%]*\]) *)?(?=(?:\{ *(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*)(?: +(?:[.#][-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:&quot;(?:[^&quot;\\]|\\.)*&quot;|'(?:[^'\\]|\\.)*'|[^\t &quot;'\\|}]+)|[A-Za-z][-0-9A-Za-z_]*))* *\})+[ \t]*$)|(?&lt;=(.)).*$)())" beginRegion="fence" firstNonSpace="true"/>
+        <RegExpr attribute="Heading Marker" context="Heading0" String="(?&lt;=^.{0})(?:#{1,6}|={1,6})(?= [ \t]*\S)" firstNonSpace="true"/>
+        <RegExpr attribute="Heading Marker" context="Heading2" String="(?&lt;=^.{2})(?:#{1,6}|={1,6})(?= [ \t]*\S)" firstNonSpace="true"/>
+        <RegExpr attribute="Heading Marker" context="Heading3" String="(?&lt;=^.{3})(?:#{1,6}|={1,6})(?= [ \t]*\S)" firstNonSpace="true"/>
         <RegExpr attribute="Heading Marker" context="Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)" firstNonSpace="true"/>
         <RegExpr attribute="Thematic Break" context="#stay" String="\*{3,}[ \t]*$" firstNonSpace="true"/>
         <RegExpr attribute="Quote Marker" context="FigureGroup" String="(:{3,})(?= +&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)" firstNonSpace="true"/>
@@ -1743,16 +1746,22 @@
       <context name="Heading" attribute="Heading" lineEndContext="#pop">
         <IncludeRules context="Inline"/>
       </context>
-      <context name="ItemHeading2" attribute="Heading" lineEndContext="AfterItemHeading2">
+      <context name="Heading0" attribute="Heading" lineEndContext="AfterHeading0">
         <IncludeRules context="Inline"/>
       </context>
-      <context name="AfterItemHeading2" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">
+      <context name="AfterHeading0" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">
+        <RegExpr attribute="Normal Text" context="#pop" String=" {1,}&gt;" column="0" lookAhead="true"/>
+      </context>
+      <context name="Heading2" attribute="Heading" lineEndContext="AfterHeading2">
+        <IncludeRules context="Inline"/>
+      </context>
+      <context name="AfterHeading2" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">
         <RegExpr attribute="Normal Text" context="#pop" String=" {3,}&gt;" column="0" lookAhead="true"/>
       </context>
-      <context name="ItemHeading3" attribute="Heading" lineEndContext="AfterItemHeading3">
+      <context name="Heading3" attribute="Heading" lineEndContext="AfterHeading3">
         <IncludeRules context="Inline"/>
       </context>
-      <context name="AfterItemHeading3" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">
+      <context name="AfterHeading3" attribute="Normal Text" lineEndContext="#stay" lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">
         <RegExpr attribute="Normal Text" context="#pop" String=" {4,}&gt;" column="0" lookAhead="true"/>
       </context>
       <context name="DivLine" attribute="Div" lineEndContext="#pop">
@@ -2292,8 +2301,9 @@
         <RegExpr attribute="Normal Text" context="#pop!ItemFenceOpen4" lookAhead="true" String="(?|(?&lt;=^( {0})[^ \t].{3})|(?&lt;=^( {1})[^ \t].{3})|(?&lt;=^( {2})[^ \t].{3})|(?&lt;=^( {3})[^ \t].{3})|(?&lt;=^( {4})[^ \t].{3})|(?&lt;=^( {5})[^ \t].{3})|(?&lt;=^( {6})[^ \t].{3})|(?&lt;=^( {7})[^ \t].{3})|(?&lt;=^( {8})[^ \t].{3})|(?&lt;=^( {9})[^ \t].{3})|(?&lt;=^( {10})[^ \t].{3})|(?&lt;=^( {11})[^ \t].{3})|(?&lt;=^( {12})[^ \t].{3}))`{3,}(?=[^`]*$)"/>
         <RegExpr attribute="Normal Text" context="#pop!ItemFenceOpen6" lookAhead="true" String="(?|(?&lt;=^( {0})[^ \t].{5})|(?&lt;=^( {1})[^ \t].{5})|(?&lt;=^( {2})[^ \t].{5})|(?&lt;=^( {3})[^ \t].{5})|(?&lt;=^( {4})[^ \t].{5})|(?&lt;=^( {5})[^ \t].{5})|(?&lt;=^( {6})[^ \t].{5})|(?&lt;=^( {7})[^ \t].{5})|(?&lt;=^( {8})[^ \t].{5})|(?&lt;=^( {9})[^ \t].{5})|(?&lt;=^( {10})[^ \t].{5})|(?&lt;=^( {11})[^ \t].{5})|(?&lt;=^( {12})[^ \t].{5}))`{3,}(?=[^`]*$)"/>
         <RegExpr attribute="Normal Text" context="#pop!ItemFenceOpen" String="`{3,}(?=[^`]*$)" lookAhead="true"/>
-        <RegExpr attribute="Heading Marker" context="#pop!ItemHeading2" String="(?&lt;=^.{2})(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
-        <RegExpr attribute="Heading Marker" context="#pop!ItemHeading3" String="(?&lt;=^.{3})(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
+        <RegExpr attribute="Heading Marker" context="#pop!Heading0" String="(?&lt;=^.{0})(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
+        <RegExpr attribute="Heading Marker" context="#pop!Heading2" String="(?&lt;=^.{2})(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
+        <RegExpr attribute="Heading Marker" context="#pop!Heading3" String="(?&lt;=^.{3})(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
         <RegExpr attribute="Heading Marker" context="#pop!Heading" String="(?:#{1,6}|={1,6})(?= [ \t]*\S)"/>
         <RegExpr attribute="Thematic Break" context="#pop" String="\*{3,}[ \t]*$"/>
         <RegExpr attribute="Quote Marker" context="#pop!ItemFigureGroup" String="(:{3,})(?= +&gt;[ \t]*(?:\{[^{}]+\}[ \t]*)*$)"/>

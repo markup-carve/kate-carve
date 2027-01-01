@@ -132,8 +132,9 @@ FIGURE_DIV = " *figure" + ATTR_TAIL
 VERSE_DIV = r" +[|\\][ \t]*$"
 LINE_BLOCK_DIV = r" +\|[ \t]*$"
 HEADING = r"(?:#{1,6}|={1,6})(?= [ \t]*\S)"
-# A quote mark indented past a heading's marker goes on in the heading (C2-B-234); these are the columns below `- ` and `1. `.
-ITEM_HEADING_COLUMNS = (2, 3)
+# A quote mark indented past a heading's marker goes on in the heading (C2-B-234); these are the columns at the top
+# level and behind `- ` and `1. `.
+LABEL_COLUMNS = (0, 2, 3)
 LINK_DEFINITION = r"^\[(?!\^| *\])(?:\\.|[^\[\]\\])+\]:(?=\s)"
 # Any other div; a context of its own follows it at the top level.
 PLAIN_DIV = rf"(?!{QUOTE_DIV}|{FIGURE_DIV}|{VERSE_DIV})(?:(?=[A-Za-z0-9_-]| +[^ \t])|[ \t]*$)"
@@ -228,9 +229,9 @@ def block_rules(w, depth, chain=False):
 
     if in_quote:
         w(rule("RegExpr", attribute="Normal Text", context=go("QuotedBlockOpen"), String=rf"{FENCE_LINE}|:{{3,}}(?={LINE_BLOCK_DIV})", lookAhead="true"))
-    if chain:
-        for column in ITEM_HEADING_COLUMNS:
-            add("Heading Marker", f"ItemHeading{column}", rf"(?<=^.{{{column}}})" + HEADING)
+    if not in_quote:
+        for column in LABEL_COLUMNS:
+            add("Heading Marker", f"Heading{column}", rf"(?<=^.{{{column}}})" + HEADING)
     add("Heading Marker", "Heading", HEADING)
     add("Thematic Break", "#stay", r"\*{3,}[ \t]*$")
     # Of the divs only a figure group and a quote (`::: >`) take a caption (C2-B-147).
@@ -568,11 +569,11 @@ def build():
     w(rule("IncludeRules", context="Inline"))
     w("      </context>")
 
-    for column in ITEM_HEADING_COLUMNS:
-        w(f'      <context name="ItemHeading{column}" attribute="Heading" lineEndContext="AfterItemHeading{column}">')
+    for column in LABEL_COLUMNS:
+        w(f'      <context name="Heading{column}" attribute="Heading" lineEndContext="AfterHeading{column}">')
         w(rule("IncludeRules", context="Inline"))
         w("      </context>")
-        w(f'      <context name="AfterItemHeading{column}" attribute="Normal Text" lineEndContext="#stay" '
+        w(f'      <context name="AfterHeading{column}" attribute="Normal Text" lineEndContext="#stay" '
           'lineEmptyContext="#pop#pop" fallthroughContext="#pop#pop">')
         w(rule("RegExpr", attribute="Normal Text", context="#pop", String=rf" {{{column + 1},}}>", column="0", lookAhead="true"))
         w("      </context>")

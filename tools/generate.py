@@ -243,7 +243,8 @@ def block_rules(w, depth, chain=False):
         add("Div", "#stay", r":{3,}[ \t]*$")
         add("Div", "LineBlock", rf"(:{{3,}})(?={VERSE_DIV})")
     if chain:
-        add("Div", "ItemLineBlock", rf"(:{{3,}})(?={LINE_BLOCK_DIV})")
+        markers = "|".join(marker_indent("", behind=f"[^ ].{{{gap - 1}}}")[3:-1] for gap in FENCE_GAPS)
+        add("Div", "ItemLineBlock", rf"(?|{markers}|())(:{{3,}})(?={LINE_BLOCK_DIV})")
     add("Div", "DivLine", DIV_OPEN)
     add("Attribute", "AfterBlank" if anchored else "#stay", ATTR_RUN + r"[ \t]*$")
     # The inline extension rule takes the rest of a leaf extension line (C2-B-238).
@@ -449,7 +450,7 @@ def build():
     # quote and with the item that the quote, or the fence in it, stands in. In a line block it is text.
     w('      <context name="QuotedBlockOpen" attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!QuoteInline">')
     w(rule("RegExpr", attribute="Fence", context="#pop!QuotedFence", String=behind(QUOTED_FENCE_OWNER) + r"(`{3,})(?=[^`]*$).*$", beginRegion="fence"))
-    w(rule("RegExpr", attribute="Div", context="#pop!QuotedLineBlock", String=behind(QUOTED_FENCE_OWNER) + "(:{3,})"))
+    w(rule("RegExpr", attribute="Div", context="#pop!QuotedLineBlock", String=behind(QUOTED_FENCE_OWNER) + f"(:{{3,}})(?={LINE_BLOCK_DIV})"))
     w(rule("RegExpr", attribute="Normal Text", context="#pop!QuoteText", String=behind(QUOTED_TEXT_OWNER) + ".", lookAhead="true"))
     w("      </context>")
     # Below text a deeper quote mark, or one left of the quote, opens no quote (C2-B-024), so nothing behind it opens a block.
@@ -624,8 +625,11 @@ def build():
     w("      </context>")
     w('      <context name="ItemLineBlock" attribute="Normal Text" lineEndContext="#stay" dynamic="true">')
     w(rule("RegExpr", attribute="Normal Text", context="#pop", String=r"^[^ \t]", lookAhead="true"))
+    w(rule("RegExpr", attribute="Normal Text", context="#pop", String=LEAVE_ITEM, firstNonSpace="true", lookAhead="true", dynamic="true"))
     comment_rules(w)
-    w(rule("IncludeRules", context="LineBlock"))
+    w(rule("RegExpr", attribute="Div", context="#pop", String=r"^\s*%2:*[ \t]*$", dynamic="true"))
+    w(rule("RegExpr", attribute="Div Name", context="#stay", String=r"[ \t]*[|\\][ \t]*$"))
+    w(rule("IncludeRules", context="Inline"))
     w("      </context>")
     w('      <context name="RefDefTail" attribute="Normal Text" lineEndContext="#pop">')
     w(rule("DetectSpaces", attribute="Normal Text"))

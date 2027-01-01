@@ -1,0 +1,18 @@
+- outer
+  - ::: |
+    text
+  - sibling
+
+1. outer
+   - ::: |
+     text
+   = Heading
+
+- ::: |
+  text
+  - no item
+- next
+
+  > :::!
+  > ***
+  > = Title
